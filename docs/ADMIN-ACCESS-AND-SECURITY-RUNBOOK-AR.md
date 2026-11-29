@@ -77,6 +77,31 @@
 - اجعل صلاحيات GITHUB_TOKEN الافتراضية Read-only، وقلّص صلاحيات كل job إلى الحد المطلوب. راجع صلاحيات بيئة النشر وأي موافقات مطلوبة.
 - راجع قائمة Collaborators/Teams وDeploy keys وOAuth/GitHub Apps وActions Secrets وEnvironments دوريًا، وأزل أي وصول غير معروف.
 
+## 6.1 روابط الإدارة المباشرة
+
+### GitHub — المصدر والتوزيع
+
+- مستودع المصدر: https://github.com/nasreldinkbk09260-art/Alwaha-Pro
+- مستودع التوزيع العام: https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution
+- سجل البناء والاختبارات: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/actions
+- أسرار Actions (للمالك فقط): https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/secrets/actions
+- حماية الفروع: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/branches
+- ميزات الأمن: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/security_analysis
+- إعداد Pages الحالي: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/pages
+- طلب فصل التوزيع رقم 36: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/pull/36
+- إصدارات Android العامة: https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases
+
+### Supabase — الخلفية وقاعدة البيانات
+
+- لوحة المشروع: https://supabase.com/dashboard/project/kjuixjdtqwcsnxefftrt
+- Auth users: https://supabase.com/dashboard/project/kjuixjdtqwcsnxefftrt/auth/users
+- إعدادات Auth وكلمات المرور: https://supabase.com/dashboard/project/kjuixjdtqwcsnxefftrt/auth/providers
+- Storage buckets: https://supabase.com/dashboard/project/kjuixjdtqwcsnxefftrt/storage/buckets
+- Edge Functions: https://supabase.com/dashboard/project/kjuixjdtqwcsnxefftrt/functions
+- Database tables: https://supabase.com/dashboard/project/kjuixjdtqwcsnxefftrt/editor
+
+هذه الروابط تفتح واجهات الإدارة بعد أن يسجل المالك الدخول إلى حسابه؛ لا تحتوي على جلسة أو كلمة مرور أو صلاحية دخول بذاتها. لا تشارك جلسة المتصفح أو رموز الاسترداد مع أي شخص.
+
 ## 7. المسار التشغيلي المقترح
 
 - `work`: تطوير واختبارات داخلية.
