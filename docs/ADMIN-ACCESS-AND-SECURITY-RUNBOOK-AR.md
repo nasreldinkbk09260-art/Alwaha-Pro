@@ -12,7 +12,7 @@
 | شفرة التطبيق والخادم | [Alwaha-Pro](https://github.com/nasreldinkbk09260-art/Alwaha-Pro) | المصدر، الواجهة، Android، Supabase migrations وEdge Functions |
 | توزيع Android العام | [Alwaha-Pro-Distribution](https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution) | APK وSHA-256 وشهادة التوقيع المنشورة للجمهور |
 | مشروع Supabase | `kjuixjdtqwcsnxefftrt` | قاعدة البيانات والمصادقة والتخزين وEdge Functions |
-| الموقع الحالي | [GitHub Pages](https://nasreldinkbk09260-art.github.io/Alwaha-Pro/) | الواجهة العامة والموقع الرسمي؛ ما زال نشر Pages مرتبطًا بمستودع المصدر |
+| الاستضافة العامة المستهدفة | Cloudflare Pages (الرابط النهائي قيد الإنشاء) | بناء مجلد dist من مستودع خاص؛ لا ينشر مستودع المصدر للجمهور |
 | التطبيق العام | `pro.alwaha.app` | هوية Android العامة؛ الاسم `Alwaha-Pro` ومجلد الويب `dist` |
 | تطبيق الإدارة | `pro.alwaha.admin` | تطبيق منفصل؛ تثبيته لا يمنح صلاحية إدارية |
 
@@ -62,12 +62,13 @@
 
 ## 5. بوابات إلزامية قبل تحويل المصدر إلى Private
 
-1. أضف وتحقق من `DISTRIBUTION_REPO_TOKEN` وشغّل PR #36 حتى ينجح النشر من `main` إلى مستودع التوزيع.
-2. أنشئ مستودعًا عامًا مستقلاً للموقع/الويب أو انقل نشر Pages إلى مستودع عام آخر. الموقع الحالي يعتمد على Pages المرتبط بمستودع المصدر؛ جعل هذا المصدر خاصًا قد يوقف Pages حسب خطة GitHub وإعداداته.
-3. اختبر الموقع وروابط APK وشهادة التوقيع من جلسة غير مسجلة، ثم اختبر التحديث على هاتف Android مع مقارنة شهادة التطبيق المثبت.
-4. افحص كامل تاريخ Git وكل الفروع والحزم والـArtifacts بحثًا عن أسرار. أي سر تاريخي حقيقي يعامل كمكشوف ويُدوّر، حتى لو حُذف من أحدث commit.
-5. احسم الترخيص: `package.json` يعلن `MIT` بينما لا يوجد ملف `LICENSE` في الجذر. لا تغيّر الترخيص أو تدّعِ ملكية حصرية قبل مراجعة نية المالك وحقوق المساهمين والاعتمادات.
-6. بعد اكتمال ما سبق فقط، غيّر مصدر الشفرة إلى Private، ثم اختبر أن صفحات الجمهور والتنزيل والتحديث لا تزال تعمل.
+1. أضف `DISTRIBUTION_REPO_TOKEN` بصلاحية Contents: Read and write على مستودع `Alwaha-Pro-Distribution` فقط، ثم تأكد من أن بناء `main` ينشر APK وSHA-256 وشهادة التوقيع ويختبر تنزيلها دون تسجيل دخول.
+2. أنشئ مشروع Cloudflare Pages باستخدام Git integration واربطه بمستودع `Alwaha-Pro` الخاص بعد تحويله إلى Private، أو اربطه مؤقتًا الآن وهو ما يزال عامًا. يدعم Cloudflare Pages الربط بمستودعات GitHub الخاصة. اختر الفرع الإنتاجي `main`، والجذر `/`، وأمر البناء `npm run build`، ومجلد الإخراج `dist`، وإصدار Node من ملف `.node-version`.
+3. عطّل معاينات الفروع العامة أو احمها عبر Cloudflare Access؛ لا تعرض إصدارات PR غير المعتمدة على روابط معاينة عامة. اسمح بنشر الإنتاج من `main` فقط.
+4. بعد أول نشر، افتح رابط `*.pages.dev` من نافذة غير مسجلة، واختبر التطبيق والصفحات الرسمية والتسجيل والدخول والروابط وسياسة الخصوصية وشروط الاستخدام وتنزيل APK. أضف نطاق Cloudflare الجديد إلى Supabase Auth URL Configuration وRedirect URLs قبل إزالة النطاق القديم.
+5. افحص كامل تاريخ Git وكل الفروع والحزم والـArtifacts بحثًا عن أسرار. أي سر حقيقي في التاريخ يُعامل كمكشوف ويُدوّر. نتائج البحث النصي المحدود لا تثبت خلو التاريخ بالكامل.
+6. بعد تحقق Cloudflare والتوزيع العام، غيّر مستودع المصدر إلى Private. لا تحذف أي فرع قبل فرزه. أعد اختبار النشر من `main` بعد الخصوصية.
+7. حدّث الرابط المختصر `is.gd` وأي روابط خارجية لتشير إلى نطاق Cloudflare الجديد؛ لا يمكن تحويل الرابط تلقائيًا قبل معرفة العنوان النهائي.
 
 ## 6. إعدادات حساب GitHub المطلوبة يدويًا
 
@@ -87,7 +88,8 @@
 - أسرار Actions (للمالك فقط): https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/secrets/actions
 - حماية الفروع: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/branches
 - ميزات الأمن: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/security_analysis
-- إعداد Pages الحالي: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/pages
+- إعداد الموقع الحالي في GitHub Pages (سيُوقف بعد الانتقال الناجح): https://github.com/nasreldinkbk09260-art/Alwaha-Pro/settings/pages
+- لوحة Cloudflare لإعداد Pages: https://dash.cloudflare.com/
 - طلب فصل التوزيع رقم 36: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/pull/36
 - إصدارات Android العامة: https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases
 
@@ -109,6 +111,15 @@
 - لا يعني `UNLICENSED` أن مستودع GitHub أصبح Private؛ هذان إعدادان منفصلان. تحويل المستودع إلى Private يتطلب إجراءً مستقلاً من إعدادات GitHub.
 - التغييرات الجديدة لا تلغي حقوق أي طرف قد يكون حصل على نسخة أو اعتمادًا قانونيًا سابقًا. GitHub يوضح أن النسخ العامة المتفرعة تبقى عامة ومنفصلة بعد التحويل إلى Private؛ كما يتيح شروط الخدمة مشاهدة المستودع العام وتفريعه أثناء بقائه عامًا. لا يوجد سحب تقني مضمون للنسخ المحلية أو الأرشيفات السابقة.
 - قبل إطلاق بيع تجاري، اجمع اتفاقيات المساهمين وحقوق الأصول والخطوط والصوتيات والصور والاعتمادات في مراجعة ملكية موثقة.
+
+## 6.3 تشغيل الموقع العام من مصدر خاص عبر Cloudflare
+
+- مستودع المصدر يبقى خاصًا؛ Cloudflare Pages يصل إليه عبر Git integration. لا يلزم إنشاء مستودع شفرة عام إضافي.
+- اضبط المشروع كما يلي: Root directory `/`، Production branch `main`، Build command `npm run build`، Output directory `dist`، Node `24.18.0` حسب `.node-version`.
+- اربط GitHub عبر Cloudflare Workers & Pages app وحدد مستودع Alwaha-Pro فقط، لا تمنح Cloudflare وصولًا إلى كل مستودعات الحساب.
+- عطّل نشر Preview للفروع أو احمِ الروابط بـCloudflare Access. معاينات PR ليست نسخة عامة معتمدة.
+- رابط الموقع النهائي سيظهر بعد إنشاء المشروع، لذلك لا يوضع رابط تخميني في مستودع التوزيع. بعد إنشائه حدّث README العام والرابط المختصر وروابط Supabase Auth.
+- GitHub Pages القديم قد يتوقف عند جعل مصدر الشفرة خاصًا على GitHub Free؛ لا تنفذ تحويل الخصوصية قبل نجاح اختبار الموقع البديل.
 
 ## 7. المسار التشغيلي المقترح
 
