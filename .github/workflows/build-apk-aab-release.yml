@@ -941,6 +941,26 @@ jobs:
           retention-days: 30
 
 
+  security-history-scan:
+    name: Scan complete Git history for exposed secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout full repository history and refs
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Scan all fetched Git refs with redacted output
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -v "${GITHUB_WORKSPACE}:/repo" ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact=100 --no-banner --log-opts="--all" /repo
+          echo "No secret findings in the fetched Git refs."
+
+
   publish-release:
     name: Publish verified public Android beta APK release
     if: github.ref == 'refs/heads/main' && needs.detect-release-changes.outputs.publish == 'true'
@@ -948,6 +968,7 @@ jobs:
       - detect-release-changes
       - sql-regression
       - build-android
+      - security-history-scan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -1009,6 +1030,7 @@ jobs:
       - detect-release-changes
       - sql-regression
       - build-android
+      - security-history-scan
       - publish-release
     runs-on: ubuntu-latest
     timeout-minutes: 30
