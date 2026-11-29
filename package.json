@@ -8,7 +8,7 @@
     "start": "npx serve .",
     "build": "node scripts/build-web.mjs",
     "cap:sync": "npx cap sync",
-    "audit:release": "node scripts/release-preflight.mjs && npm run audit:offline-cache && npm run audit:security-definers && npm run audit:marketplace-delivery",
+    "audit:release": "node scripts/proprietary-license-audit.mjs && node scripts/release-preflight.mjs && npm run audit:offline-cache && npm run audit:security-definers && npm run audit:marketplace-delivery",
     "prebuild": "node scripts/vendor-assets.mjs && node scripts/generate-notification-tones.mjs",
     "audit:performance": "node scripts/performance-audit.mjs",
     "audit:field-repair": "node scripts/field-repair-audit.mjs",
@@ -41,7 +41,8 @@
     "audit:notification-tones": "node scripts/notification-tone-audit.mjs",
     "audit:reels": "node scripts/reels-metrics-acceptance.mjs",
     "audit:auth-login": "node scripts/auth-login-runtime-test.mjs",
-    "audit:update": "node scripts/update-checker-audit.mjs"
+    "audit:update": "node scripts/update-checker-audit.mjs",
+    "audit:proprietary-license": "node scripts/proprietary-license-audit.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -60,5 +61,5 @@
     "esbuild": "^0.28.2"
   },
   "author": "Nasreldin",
-  "license": "MIT"
-}
+  "license": "UNLICENSED"
+}\n
