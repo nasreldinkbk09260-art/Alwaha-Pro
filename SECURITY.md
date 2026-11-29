@@ -5,7 +5,7 @@
 Please do not publish exploit details, credentials, personal data, or an unpatched vulnerability in a public issue or discussion.
 
 Use GitHub's **Report a vulnerability** action in the repository Security tab (private vulnerability reporting):
-https://github.com/nasreldinkbk09260-art/security/advisories/new
+https://github.com/nasreldinkbk09260-art/Alwaha-Pro/security/advisories/new
 
 The repository owner must enable private vulnerability reporting in repository Settings → Security before this route is available. If GitHub does not offer a private report form, do not post technical exploit details publicly; contact the repository owner through a verified private channel and ask for a secure reporting route.
 
