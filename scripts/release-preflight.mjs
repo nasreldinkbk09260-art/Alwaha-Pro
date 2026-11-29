@@ -7,10 +7,12 @@ const updateChecker=read('alwaha-update-checker.mjs'), updateEntry=read('scripts
 if(!html.includes('alwaha-update-checker.js?v=3.0.4-beta-distribution-repo-20261129')||!read('sw.js').includes("'./alwaha-update-checker.js'")||!updateEntry.includes("@capacitor/app")||!updateChecker.includes("releases?per_page=20")||!updateChecker.includes("Alwaha-Pro-Distribution")||!updateChecker.includes("Alwaha-Pro-Android.apk")||!updateChecker.includes("appStateChange")||!updateChecker.includes("window.open(url")||!updateAudit.includes('UPDATE_CHECKER_AUDIT=PASS'))fail('Public beta update checker or regression audit is incomplete.');
 if(!pkg.scripts?.['audit:update'])fail('Update checker audit is not registered.');
 const pagesWorkflow=read('.github/workflows/build-apk-aab-release.yml');
+const cloudflareWebJob=pagesWorkflow.slice(pagesWorkflow.indexOf('  verify-web-build:'));
 if(!pagesWorkflow.includes('DISTRIBUTION_REPO_TOKEN')||!pagesWorkflow.includes('Alwaha-Pro-Distribution')||
    !pagesWorkflow.includes('security-history-scan:')||!pagesWorkflow.includes('gitleaks/gitleaks:v8.24.2')||
    !pagesWorkflow.includes('--redact=100')||!pagesWorkflow.includes('verify-web-build:')||
-   !pagesWorkflow.includes('path: dist/')||!pagesWorkflow.includes('retention-days: 7')||
+   !cloudflareWebJob.includes('Build final web application')||!cloudflareWebJob.includes('test -s dist/index.html')||
+   cloudflareWebJob.includes('uses: actions/upload-artifact@')||
    pagesWorkflow.includes('uses: actions/deploy-pages@v4')||pagesWorkflow.includes('pages: write')||
    !fs.existsSync('.node-version')||fs.readFileSync('.node-version','utf8').trim()!=='24.18.0')fail('Private-source Cloudflare Pages build and full-history redacted secret scan are not correctly configured.');
 const officialSite=read('official-site/index.html');
