@@ -130,6 +130,36 @@
 - رابط الموقع النهائي سيظهر بعد إنشاء المشروع، لذلك لا يوضع رابط تخميني في مستودع التوزيع. بعد إنشائه حدّث README العام والرابط المختصر وروابط Supabase Auth.
 - GitHub Pages القديم قد يتوقف عند جعل مصدر الشفرة خاصًا على GitHub Free؛ لا تنفذ تحويل الخصوصية قبل نجاح اختبار الموقع البديل.
 
+## 6.4 أوامر Termux النهائية
+
+نفّذها بعد ربط Cloudflare Pages ونشره بنجاح، وبعد التأكد من وجود سر النشر باسمه فقط:
+
+```bash
+gh auth status
+gh secret list --repo nasreldinkbk09260-art/Alwaha-Pro
+gh repo view nasreldinkbk09260-art/Alwaha-Pro --json visibility --jq .visibility
+```
+
+يجب أن يظهر `DISTRIBUTION_REPO_TOKEN` ضمن أسماء الأسرار. لا تعرض قيمة أي Secret ولا ترسلها في المحادثة. ثم غيّر مستودع المصدر إلى Private:
+
+```bash
+gh repo edit nasreldinkbk09260-art/Alwaha-Pro --visibility private --accept-visibility-change-consequences
+gh repo view nasreldinkbk09260-art/Alwaha-Pro --json visibility --jq .visibility
+```
+
+الأمر الأخير للتحقق يجب أن يعيد `PRIVATE`. هذه الخطوة لا تنفذها قبل أن يعمل عنوان Cloudflare العام من جلسة غير مسجلة. توثيق GitHub CLI يفرض العلم `--accept-visibility-change-consequences` عند تغيير الخصوصية، ويذكر عواقب منها فصل الـforks العامة وإزالة النجوم والمتابعين. 
+
+### قواعد حماية الفروع بعد التحويل
+
+من GitHub → Settings → Branches أنشئ Rule للمسارين `main` و`release`:
+- Require a pull request before merging.
+- Require status checks to pass (اختَر checks التي تظهر بعد نجاح run الجديد).
+- Block force pushes وbranch deletion.
+- لا تشترط موافقة مراجع مستقل إذا كان الحساب مالكًا واحدًا فقط ولا يوجد مراجع ثانٍ؛ استخدم فحص CI ومراجعة المالك بدل قفل الدمج.
+- اجعل `work` فرع التطوير ولا تسمح له بالنشر العام.
+
+لا يمكن تأكيد تفعيل هذه القواعد من تكامل GitHub الحالي؛ يجب أن تظهر في إعدادات المستودع بعد ضبطها.
+
 ## 7. المسار التشغيلي المقترح
 
 - `work`: تطوير واختبارات داخلية.
