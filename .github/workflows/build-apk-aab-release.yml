@@ -933,6 +933,7 @@ jobs:
           echo 'Signed APK, AAB and release verification files checked; no source archive is included.'
 
       - name: Upload verified Android artifacts (no source archive)
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: Alwaha-Pro-3.0.4-build-${{ github.run_number }}
@@ -1158,10 +1159,3 @@ jobs:
           node -e "const m=require('./dist/manifest.json'); if(m.version!=='3.0.4') process.exit(1)"
           echo 'Alwaha-Pro 3.0.4 web output verified; private build material excluded.'
 
-      - name: Upload verified web build as a private workflow artifact
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: Alwaha-Pro-3.0.4-web-${{ github.run_number }}
-          path: dist/
-          if-no-files-found: error
-          retention-days: 7
