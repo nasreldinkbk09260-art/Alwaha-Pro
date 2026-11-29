@@ -1,4 +1,6 @@
 version: 2
+
+# Keep npm and GitHub Actions updates in reviewed pull requests; do not auto-merge security-sensitive changes.
 updates:
   - package-ecosystem: "npm"
     directory: "/"
