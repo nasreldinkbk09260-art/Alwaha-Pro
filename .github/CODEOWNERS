@@ -1,0 +1,8 @@
+# Every change requires owner review when CODEOWNERS review is enforced by branch rules.
+* @nasreldinkbk09260-art
+
+# Protect the most sensitive project surfaces.
+ /.github/ @nasreldinkbk09260-art
+/supabase/ @nasreldinkbk09260-art
+/admin-app/ @nasreldinkbk09260-art
+/official-site/ @nasreldinkbk09260-art
