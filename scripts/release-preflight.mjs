@@ -4,11 +4,11 @@ const fail = (message) => { console.error('FAIL:', message); process.exitCode = 
 const read = (file) => { const full=path.join(process.cwd(),file); if(!fs.existsSync(full)){fail(`Missing required file: ${file}`);return '';} return fs.readFileSync(full,'utf8'); };
 const html=read('index.html'), games=read('games.js'), pkg=JSON.parse(read('package.json')||'{}'), cap=JSON.parse(read('capacitor.config.json')||'{}'), lock=JSON.parse(read('package-lock.json')||'{}'), manifest=JSON.parse(read('manifest.json')||'{}');
 const updateChecker=read('alwaha-update-checker.mjs'), updateEntry=read('scripts/alwaha-update-checker-entry.mjs'), updateAudit=read('scripts/update-checker-audit.mjs');
-if(!html.includes('alwaha-update-checker.js?v=3.0.4-beta-update-checker-20261123')||!read('sw.js').includes("'./alwaha-update-checker.js'")||!updateEntry.includes("@capacitor/app")||!updateChecker.includes("releases?per_page=20")||!updateChecker.includes("Alwaha-Pro-Android.apk")||!updateChecker.includes("appStateChange")||!updateChecker.includes("window.open(url")||!updateAudit.includes('UPDATE_CHECKER_AUDIT=PASS'))fail('Public beta update checker or regression audit is incomplete.');
+if(!html.includes('alwaha-update-checker.js?v=3.0.4-beta-update-checker-20261123')||!read('sw.js').includes("'./alwaha-update-checker.js'")||!updateEntry.includes("@capacitor/app")||!updateChecker.includes("releases?per_page=20")||!updateChecker.includes("Alwaha-Pro-Distribution")||!updateChecker.includes("Alwaha-Pro-Android.apk")||!updateChecker.includes("appStateChange")||!updateChecker.includes("window.open(url")||!updateAudit.includes('UPDATE_CHECKER_AUDIT=PASS'))fail('Public beta update checker or regression audit is incomplete.');
 if(!pkg.scripts?.['audit:update'])fail('Update checker audit is not registered.');
 const pagesWorkflow=read('.github/workflows/build-apk-aab-release.yml');
 const uniquePagesArtifact = 'github-pages-${{ github.run_id }}-${{ github.run_attempt }}';
-if(!pagesWorkflow.includes('uses: actions/upload-pages-artifact@v4')||
+if(!pagesWorkflow.includes('DISTRIBUTION_REPO_TOKEN')||!pagesWorkflow.includes('Alwaha-Pro-Distribution')||!pagesWorkflow.includes('uses: actions/upload-pages-artifact@v4')||
    !pagesWorkflow.includes('uses: actions/deploy-pages@v4')||
    !pagesWorkflow.includes('name: '+uniquePagesArtifact)||
    !pagesWorkflow.includes('artifact_name: '+uniquePagesArtifact))fail('GitHub Pages artifact must be unique per workflow attempt and the deploy job must consume that exact artifact name.');
@@ -55,7 +55,7 @@ const workflow=read('.github/workflows/build-apk-aab-release.yml');
 if(!workflow.includes('npm run audit:account-deletion')||!workflow.includes('deno check --node-modules-dir=auto supabase/functions/account-deletion/index.ts'))fail('Account deletion checks missing from release CI.');
 if(!workflow.includes('--print-certs')||!workflow.includes('APK-SIGNING-CERTIFICATE.txt')||!workflow.includes('certificate_sha256='))fail('Public APK signing certificate metadata is not included in the verified build/release artifacts.');
 if(!workflow.includes('> release/BUILD-INFO.txt')||!workflow.includes('BUILD-INFO.txt APK-SIGNING-CERTIFICATE.txt > SHA256SUMS.txt'))fail('Build metadata and certificate must both be written and included in the verified checksum manifest.');
-if(!officialSite.includes('APK-SIGNING-CERTIFICATE.txt')||!officialSite.includes('Alwaha-Pro-Android.apk.sha256'))fail('Official site must expose the APK signing certificate fingerprint and checksum verification links.');
+if(!officialSite.includes('Alwaha-Pro-Distribution/releases/')||!officialSite.includes('APK-SIGNING-CERTIFICATE.txt')||!officialSite.includes('Alwaha-Pro-Android.apk.sha256'))fail('Official site must expose the APK signing certificate fingerprint and checksum verification links.');
 if(!html.includes('apple-touch-icon')||!html.includes('apple-mobile-web-app-title')||!html.includes('viewport-fit=cover'))fail('iPhone Safari PWA home-screen metadata is incomplete.');
 if(!officialSite.includes('Safari')||!officialSite.includes('إضافة إلى الشاشة الرئيسية')||!officialSite.includes('ليست تطبيقًا أصليًا منشورًا في App Store'))fail('Official guide must document iPhone Safari PWA installation without claiming native App Store availability.');
 
