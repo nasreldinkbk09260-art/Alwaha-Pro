@@ -12,6 +12,11 @@ on:
     paths-ignore:
       - '**/*.md'
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
 
 permissions:
   contents: read
@@ -127,21 +132,6 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/profile-update/index.ts
       - name: Type-check authenticated support ticket API
         run: deno check --node-modules-dir=auto supabase/functions/support-tickets/index.ts
-
-      - name: Verify distribution assets are publicly downloadable without authentication
-        env:
-          APP_VERSION: ${{ env.APP_VERSION }}
-          DISTRIBUTION_REPOSITORY: nasreldinkbk09260-art/Alwaha-Pro-Distribution
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="v${APP_VERSION}-beta.${GITHUB_RUN_NUMBER}"
-          for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
-            URL="https://github.com/${DISTRIBUTION_REPOSITORY}/releases/download/${TAG}/${ASSET}"
-            echo "Checking anonymous access: ${ASSET}"
-            curl --fail --location --silent --show-error --retry 2 --output /dev/null "${URL}"
-          done
-          echo "All required public distribution assets are anonymously downloadable."
 
       - name: Setup Node.js
         uses: actions/setup-node@v7.1.0
@@ -1032,6 +1022,21 @@ jobs:
     steps:
       - name: Checkout verified release source
         uses: actions/checkout@v7.0.1
+
+      - name: Verify published distribution assets are publicly downloadable without authentication
+        env:
+          APP_VERSION: ${{ env.APP_VERSION }}
+          DISTRIBUTION_REPOSITORY: nasreldinkbk09260-art/Alwaha-Pro-Distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="v${APP_VERSION}-beta.${GITHUB_RUN_NUMBER}"
+          for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
+            URL="https://github.com/${DISTRIBUTION_REPOSITORY}/releases/download/${TAG}/${ASSET}"
+            echo "Checking anonymous access after release publication: ${ASSET}"
+            curl --fail --location --silent --show-error --retry 2 --output /dev/null "${URL}"
+          done
+          echo "All required newly published distribution assets are anonymously downloadable."
 
       - name: Pin public website downloads to this exact verified beta
         env:
