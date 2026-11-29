@@ -1051,16 +1051,20 @@ jobs:
           gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk'
           gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk.sha256'
           gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'APK-SIGNING-CERTIFICATE.txt'
+          for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
+            URL="https://github.com/${DISTRIBUTION_REPOSITORY}/releases/download/${TAG}/${ASSET}"
+            echo "Verifying public unauthenticated access after publish: ${ASSET}"
+            curl --fail --location --silent --show-error --retry 2 --output /dev/null "${URL}"
+          done
+          echo "Public distribution APK, checksum and signing certificate are anonymously accessible."
 
   verify-web-build:
     name: Verify public web build for Cloudflare Pages
-    if: github.ref == 'refs/heads/main' && needs.detect-release-changes.outputs.publish == 'true'
     needs:
       - detect-release-changes
       - sql-regression
       - build-android
       - security-history-scan
-      - publish-release
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -1068,21 +1072,6 @@ jobs:
     steps:
       - name: Checkout verified release source
         uses: actions/checkout@v7.0.1
-
-      - name: Verify published distribution assets are publicly downloadable without authentication
-        env:
-          APP_VERSION: ${{ env.APP_VERSION }}
-          DISTRIBUTION_REPOSITORY: nasreldinkbk09260-art/Alwaha-Pro-Distribution
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="v${APP_VERSION}-beta.${GITHUB_RUN_NUMBER}"
-          for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
-            URL="https://github.com/${DISTRIBUTION_REPOSITORY}/releases/download/${TAG}/${ASSET}"
-            echo "Checking anonymous access after release publication: ${ASSET}"
-            curl --fail --location --silent --show-error --retry 2 --output /dev/null "${URL}"
-          done
-          echo "All required newly published distribution assets are anonymously downloadable."
 
       - name: Pin public website downloads to this exact verified beta
         env:
