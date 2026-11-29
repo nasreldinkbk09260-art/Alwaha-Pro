@@ -128,6 +128,21 @@ jobs:
       - name: Type-check authenticated support ticket API
         run: deno check --node-modules-dir=auto supabase/functions/support-tickets/index.ts
 
+      - name: Verify distribution assets are publicly downloadable without authentication
+        env:
+          APP_VERSION: ${{ env.APP_VERSION }}
+          DISTRIBUTION_REPOSITORY: nasreldinkbk09260-art/Alwaha-Pro-Distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="v${APP_VERSION}-beta.${GITHUB_RUN_NUMBER}"
+          for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
+            URL="https://github.com/${DISTRIBUTION_REPOSITORY}/releases/download/${TAG}/${ASSET}"
+            echo "Checking anonymous access: ${ASSET}"
+            curl --fail --location --silent --show-error --retry 2 --output /dev/null "${URL}"
+          done
+          echo "All required public distribution assets are anonymously downloadable."
+
       - name: Setup Node.js
         uses: actions/setup-node@v7.1.0
         with:
@@ -946,7 +961,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Download this run's verified Android artifact
         uses: actions/download-artifact@v4
@@ -964,11 +979,16 @@ jobs:
           (cd release-artifact && sha256sum Alwaha-Pro-Android.apk > Alwaha-Pro-Android.apk.sha256)
       - name: Create the public latest release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DISTRIBUTION_REPO_TOKEN }}
+          DISTRIBUTION_REPOSITORY: nasreldinkbk09260-art/Alwaha-Pro-Distribution
           APP_VERSION: ${{ env.APP_VERSION }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "Missing Actions secret DISTRIBUTION_REPO_TOKEN; refusing to publish without a scoped distribution credential." >&2
+            exit 1
+          fi
           TAG="v$APP_VERSION-beta.$GITHUB_RUN_NUMBER"
           APK="release-artifact/Alwaha-Pro-Android.apk"
           CHECKSUM="release-artifact/Alwaha-Pro-Android.apk.sha256"
@@ -982,15 +1002,15 @@ jobs:
           This is a public beta APK built from main after all configured SQL, security, compatibility, performance and release checks passed. CI verified the Android APK signature and artifact SHA-256 checksums. The public certificate fingerprint is attached for Android developer/package verification.
 
           The AAB is reserved for store distribution and is not attached as a direct-install APK."
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" "$CHECKSUM" "$CERTIFICATE" --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Alwaha-Pro $APP_VERSION Beta $GITHUB_RUN_NUMBER" --notes "$NOTES" --prerelease
+          if gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" "$CHECKSUM" "$CERTIFICATE" --repo "$DISTRIBUTION_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --title "Alwaha-Pro $APP_VERSION Beta $GITHUB_RUN_NUMBER" --notes "$NOTES" --prerelease
           else
-            gh release create "$TAG" "$APK" "$CHECKSUM" "$CERTIFICATE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Alwaha-Pro $APP_VERSION Beta $GITHUB_RUN_NUMBER" --notes "$NOTES" --prerelease
+            gh release create "$TAG" "$APK" "$CHECKSUM" "$CERTIFICATE" --repo "$DISTRIBUTION_REPOSITORY" --title "Alwaha-Pro $APP_VERSION Beta $GITHUB_RUN_NUMBER" --notes "$NOTES" --prerelease
           fi
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk'
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk.sha256'
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'APK-SIGNING-CERTIFICATE.txt'
+          gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk'
+          gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk.sha256'
+          gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'APK-SIGNING-CERTIFICATE.txt'
 
   publish-web:
     name: Publish Alwaha-Pro 3.0.4 website
@@ -1025,7 +1045,7 @@ jobs:
           tag = sys.argv[1]
           path = pathlib.Path("official-site/index.html")
           content = path.read_text(encoding="utf-8")
-          base = "https://github.com/nasreldinkbk09260-art/Alwaha-Pro/releases/"
+          base = "https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/"
           import re
           release_prefix = re.escape(base)
           content = re.sub(
@@ -1073,6 +1093,9 @@ jobs:
           grep -Fq "releases/download/${RELEASE_TAG}/Alwaha-Pro-Android.apk" dist/official/index.html
           grep -Fq "releases/download/${RELEASE_TAG}/Alwaha-Pro-Android.apk.sha256" dist/official/index.html
           grep -Fq "releases/download/${RELEASE_TAG}/APK-SIGNING-CERTIFICATE.txt" dist/official/index.html
+          for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
+            grep -Fq "https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/download/${RELEASE_TAG}/${ASSET}" dist/official/index.html
+          done
           if grep -Fq 'releases/latest/download/' dist/official/index.html; then
             echo 'Unstable latest-download URL remains in the published site.' >&2
             exit 1
