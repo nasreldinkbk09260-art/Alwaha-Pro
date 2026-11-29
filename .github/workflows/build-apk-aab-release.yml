@@ -957,7 +957,36 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm -v "${GITHUB_WORKSPACE}:/repo" ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact=100 --no-banner --log-opts="--all" /repo
+          REPORT="$RUNNER_TEMP/gitleaks-redacted-report.json"
+          set +e
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/repo" \
+            -v "${RUNNER_TEMP}:/scan" \
+            ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact=100 --no-banner \
+            --report-format json --report-path /scan/gitleaks-redacted-report.json \
+            --log-opts="--all" /repo
+          SCAN_STATUS=$?
+          set -e
+          if [[ -s "$REPORT" ]]; then
+            python3 - "$REPORT" <<'PY'
+          import json, pathlib, sys
+          findings = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          print(f"GITLEAKS_FINDINGS={len(findings)}")
+          for item in findings:
+              print(
+                  "REDACTED_FINDING"
+                  f" file={item.get('File','unknown')}"
+                  f" line={item.get('StartLine','?')}"
+                  f" rule={item.get('RuleID','unknown')}"
+                  f" commit={str(item.get('Commit',''))[:12]}"
+                  f" fingerprint={item.get('Fingerprint','')}"
+              )
+          PY
+          fi
+          if [[ "$SCAN_STATUS" -ne 0 ]]; then
+            echo "Potential secrets were detected. Review the redacted file/line/rule list and rotate any real exposed credential."
+            exit "$SCAN_STATUS"
+          fi
           echo "No secret findings in the fetched Git refs."
 
 
