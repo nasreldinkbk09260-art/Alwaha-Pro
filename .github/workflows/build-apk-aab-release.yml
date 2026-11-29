@@ -1020,7 +1020,7 @@ jobs:
 
       - name: Verify published distribution assets are publicly downloadable without authentication
         env:
-          APP_VERSION: ${ env.APP_VERSION }}
+          APP_VERSION: ${{ env.APP_VERSION }}
           DISTRIBUTION_REPOSITORY: nasreldinkbk09260-art/Alwaha-Pro-Distribution
         shell: bash
         run: |
@@ -1035,7 +1035,7 @@ jobs:
 
       - name: Pin public website downloads to this exact verified beta
         env:
-          APP_VERSION: ${ env.APP_VERSION }}
+          APP_VERSION: ${{ env.APP_VERSION }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1103,17 +1103,25 @@ jobs:
             echo 'Unstable latest-download URL remains in the published site.' >&2
             exit 1
           fi
-          if find dist -type f \( -name '.env' -o -name '.env.*' -o -name '*.jks' -o -name 'keystore.properties' -o -name '*.pem' -o -name '*.key' -o -name '*.map' \) | grep -q .; then
-            echo 'Private config, keystore or source map found in public web output.' >&2
-            exit 1
-          fi
+          python3 <<'PY'
+          from pathlib import Path
+          forbidden = {'.jks', '.pem', '.key', '.map'}
+          bad = []
+          for path in Path('dist').rglob('*'):
+              if not path.is_file():
+                  continue
+              if path.name == 'keystore.properties' or path.name == '.env' or path.name.startswith('.env.') or path.suffix.lower() in forbidden:
+                  bad.append(str(path))
+          if bad:
+              raise SystemExit('Private config, keystore or source map found in public web output: ' + ', '.join(bad[:10]))
+          PY
           node -e "const m=require('./dist/manifest.json'); if(m.version!=='3.0.4') process.exit(1)"
           echo 'Alwaha-Pro 3.0.4 web output verified; private build material excluded.'
 
       - name: Upload verified web build as a private workflow artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Alwaha-Pro-3.0.4-web-${ github.run_number }}
+          name: Alwaha-Pro-3.0.4-web-${{ github.run_number }}
           path: dist/
           if-no-files-found: error
           retention-days: 7
