@@ -162,6 +162,7 @@ check('only the public APK release is gated to main while Cloudflare web build s
   (workflow.match(/^\s*if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true'\s*$/gm)||[]).length===1 &&
   workflow.includes('publish-release:') &&
   workflow.includes('verify-web-build:') &&
+  verifyWebBuildSection.includes('Verify public website links to the distribution release list') &&
   verifyWebBuildSection.includes('Build final web application') &&
   verifyWebBuildSection.includes('test -s dist/index.html') &&
   !verifyWebBuildSection.includes('uses: actions/upload-artifact@') &&
