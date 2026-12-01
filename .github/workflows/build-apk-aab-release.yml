@@ -134,7 +134,7 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/support-tickets/index.ts
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -1092,7 +1092,7 @@ jobs:
           print("Official website release-list links verified; all public assets are documented.")
           PY
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
