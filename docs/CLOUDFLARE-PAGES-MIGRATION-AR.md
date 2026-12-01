@@ -16,7 +16,7 @@
    - Build output directory: `dist`
    - Node.js: `24.18.0`، مثبت أيضًا في `.node-version`
 5. لا تُضف أي سر Supabase أو توقيع Android إلى Variables الخاصة بالبناء. مفتاح `service_role` لا يدخل في واجهة العميل مطلقًا.
-6. أنشئ أول Deployment من `main`، وانتظر نجاحه، ثم احفظ عنوان `*.pages.dev` الفعلي في دليل الإدارة. لا تفترض اسم النطاق قبل أن يعرضه Cloudflare.
+6. **تم التحقق:** عنوان الإنتاج هو `https://alwaha-pro.pages.dev`، ونشر commit `8ea61a688df7bd74e1e22a8993245e68cf1c45d0` اكتمل بنجاح بعد نقل التوزيع. اختُبرت صفحة `/official/` وصفحات الخصوصية والشروط وحذف الحساب من متصفح غير مسجل.
 
 ## لماذا ليس GitHub Pages؟
 

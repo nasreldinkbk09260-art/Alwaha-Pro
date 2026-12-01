@@ -63,7 +63,7 @@ jobs:
           mapfile -t changed_files < <(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")
           if (("${#changed_files[@]}" == 0)); then
             echo "publish=false" >> "$GITHUB_OUTPUT"
-          elif printf '%s\n' "${changed_files[@]}" | grep -Eqv '(^docs/|(^|/)[^/]+\.md$|^\.github/workflows/.*\.ya?ml$|^scripts/(release-preflight|performance-audit|reconciliation-audit|call-controls-runtime-test|smart-assistant-runtime-test|button-route-inventory-audit|critical-action-route-runtime-test)\.mjs$)'; then
+          elif printf '%s\n' "${changed_files[@]}" | grep -Eqv '(^docs/|^official-site/|(^|/)[^/]+\.md$|^\.github/workflows/.*\.ya?ml$|^scripts/(release-preflight|performance-audit|reconciliation-audit|call-controls-runtime-test|smart-assistant-runtime-test|button-route-inventory-audit|critical-action-route-runtime-test)\.mjs$)'; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -1074,36 +1074,23 @@ jobs:
       - name: Checkout verified release source
         uses: actions/checkout@v7.0.1
 
-      - name: Pin public website downloads to this exact verified beta
-        env:
-          APP_VERSION: ${{ env.APP_VERSION }}
+      - name: Verify public website links to the distribution release list
         shell: bash
         run: |
           set -euo pipefail
-          TAG="v${APP_VERSION}-beta.${GITHUB_RUN_NUMBER}"
-          python3 - "${TAG}" <<'PY'
-          import pathlib, sys
-          tag = sys.argv[1]
-          path = pathlib.Path("official-site/index.html")
-          content = path.read_text(encoding="utf-8")
-          base = "https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/"
-          import re
-          release_prefix = re.escape(base)
-          content = re.sub(
-              release_prefix + r"(?:latest/download/|download/[^/]+/)",
-              base + "download/" + tag + "/",
-              content,
-          )
-          if "releases/latest/download/" in content:
-              raise SystemExit("Official website still contains an unstable latest-download URL")
-          required = ["Alwaha-Pro-Android.apk", "Alwaha-Pro-Android.apk.sha256", "APK-SIGNING-CERTIFICATE.txt"]
-          for asset in required:
-              if base + "download/" + tag + "/" + asset not in content:
-                  raise SystemExit("Missing exact-beta download link: " + asset)
-          path.write_text(content, encoding="utf-8")
-          print("Pinned official website assets to", tag)
+          python3 <<'PY'
+          from pathlib import Path
+          content = Path("official-site/index.html").read_text(encoding="utf-8")
+          releases = "https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases"
+          if releases not in content:
+              raise SystemExit("Official website must link to the public distribution release list")
+          if "releases/latest/download/" in content or "releases/download/" in content:
+              raise SystemExit("Official website must not use stable-only or stale direct-download URLs")
+          for asset in ("Alwaha-Pro-Android.apk", "Alwaha-Pro-Android.apk.sha256", "APK-SIGNING-CERTIFICATE.txt"):
+              if asset not in content:
+                  raise SystemExit("Official website does not document release asset: " + asset)
+          print("Official website release-list links verified; all public assets are documented.")
           PY
-
       - name: Setup Node.js
         uses: actions/setup-node@v7.1.0
         with:
@@ -1133,15 +1120,13 @@ jobs:
           test ! -e dist/.git
           grep -Fq '<title>Alwaha-Pro 3.0.4</title>' dist/index.html
           grep -Fq '<title>Alwaha-Pro | الموقع الرسمي</title>' dist/official/index.html
-          RELEASE_TAG="v${APP_VERSION}-beta.${GITHUB_RUN_NUMBER}"
-          grep -Fq "releases/download/${RELEASE_TAG}/Alwaha-Pro-Android.apk" dist/official/index.html
-          grep -Fq "releases/download/${RELEASE_TAG}/Alwaha-Pro-Android.apk.sha256" dist/official/index.html
-          grep -Fq "releases/download/${RELEASE_TAG}/APK-SIGNING-CERTIFICATE.txt" dist/official/index.html
+          RELEASES_URL="https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases"
+          grep -Fq "$RELEASES_URL" dist/official/index.html
           for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
-            grep -Fq "https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/download/${RELEASE_TAG}/${ASSET}" dist/official/index.html
+            grep -Fq "$ASSET" dist/official/index.html
           done
-          if grep -Fq 'releases/latest/download/' dist/official/index.html; then
-            echo 'Unstable latest-download URL remains in the published site.' >&2
+          if grep -Fq 'releases/latest/download/' dist/official/index.html || grep -Fq 'releases/download/' dist/official/index.html; then
+            echo 'Unstable or stale direct-download URL remains in the public website.' >&2
             exit 1
           fi
           python3 <<'PY'
