@@ -1,0 +1,28 @@
+ALWAHA-PRO — PROPRIETARY SOFTWARE NOTICE
+
+Copyright (c) 2026 Alwaha-Pro and its respective rights holders.
+All rights reserved.
+
+The original Alwaha-Pro application source code, application-specific
+designs, interfaces, documentation, original assets, and project materials
+are proprietary unless a component is expressly identified as third-party
+software and accompanied by its own license or notice.
+
+No license or permission is granted by this notice to copy, reproduce,
+modify, adapt, publish, distribute, sublicense, sell, or create derivative
+works from the proprietary Alwaha-Pro materials without prior written
+permission from the relevant rights holder.
+
+THIRD-PARTY MATERIALS ARE EXCLUDED.
+Third-party libraries, vendored code, fonts, icons, and other separately
+identified materials remain subject to their own upstream licenses and
+copyright notices. This notice does not remove, replace, or restrict rights
+granted by those third-party licenses. See package-lock.json and the
+individual LICENSE/NOTICE files accompanying vendored or bundled materials.
+
+Public availability of a download, website, APK, or repository page is not
+a grant of permission to access private source code or reuse proprietary
+materials beyond applicable law and the express terms presented to users.
+
+For commercial licensing or written permission, contact the Alwaha-Pro
+rights holder through a verified official support channel.

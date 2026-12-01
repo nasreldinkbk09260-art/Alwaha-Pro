@@ -4,14 +4,17 @@ const fail = (message) => { console.error('FAIL:', message); process.exitCode = 
 const read = (file) => { const full=path.join(process.cwd(),file); if(!fs.existsSync(full)){fail(`Missing required file: ${file}`);return '';} return fs.readFileSync(full,'utf8'); };
 const html=read('index.html'), games=read('games.js'), pkg=JSON.parse(read('package.json')||'{}'), cap=JSON.parse(read('capacitor.config.json')||'{}'), lock=JSON.parse(read('package-lock.json')||'{}'), manifest=JSON.parse(read('manifest.json')||'{}');
 const updateChecker=read('alwaha-update-checker.mjs'), updateEntry=read('scripts/alwaha-update-checker-entry.mjs'), updateAudit=read('scripts/update-checker-audit.mjs');
-if(!html.includes('alwaha-update-checker.js?v=3.0.4-beta-update-checker-20261123')||!read('sw.js').includes("'./alwaha-update-checker.js'")||!updateEntry.includes("@capacitor/app")||!updateChecker.includes("releases?per_page=20")||!updateChecker.includes("Alwaha-Pro-Android.apk")||!updateChecker.includes("appStateChange")||!updateChecker.includes("window.open(url")||!updateAudit.includes('UPDATE_CHECKER_AUDIT=PASS'))fail('Public beta update checker or regression audit is incomplete.');
+if(!html.includes('alwaha-update-checker.js?v=3.0.4-beta-distribution-repo-20261129')||!read('sw.js').includes("'./alwaha-update-checker.js'")||!updateEntry.includes("@capacitor/app")||!updateChecker.includes("releases?per_page=20")||!updateChecker.includes("Alwaha-Pro-Distribution")||!updateChecker.includes("Alwaha-Pro-Android.apk")||!updateChecker.includes("appStateChange")||!updateChecker.includes("window.open(url")||!updateAudit.includes('UPDATE_CHECKER_AUDIT=PASS'))fail('Public beta update checker or regression audit is incomplete.');
 if(!pkg.scripts?.['audit:update'])fail('Update checker audit is not registered.');
 const pagesWorkflow=read('.github/workflows/build-apk-aab-release.yml');
-const uniquePagesArtifact = 'github-pages-${{ github.run_id }}-${{ github.run_attempt }}';
-if(!pagesWorkflow.includes('uses: actions/upload-pages-artifact@v4')||
-   !pagesWorkflow.includes('uses: actions/deploy-pages@v4')||
-   !pagesWorkflow.includes('name: '+uniquePagesArtifact)||
-   !pagesWorkflow.includes('artifact_name: '+uniquePagesArtifact))fail('GitHub Pages artifact must be unique per workflow attempt and the deploy job must consume that exact artifact name.');
+const cloudflareWebJob=pagesWorkflow.slice(pagesWorkflow.indexOf('  verify-web-build:'));
+if(!pagesWorkflow.includes('DISTRIBUTION_REPO_TOKEN')||!pagesWorkflow.includes('Alwaha-Pro-Distribution')||
+   !pagesWorkflow.includes('security-history-scan:')||!pagesWorkflow.includes('gitleaks/gitleaks:v8.24.2')||
+   !pagesWorkflow.includes('--redact=100')||!pagesWorkflow.includes('verify-web-build:')||
+   !cloudflareWebJob.includes('Build final web application')||!cloudflareWebJob.includes('test -s dist/index.html')||
+   cloudflareWebJob.includes('uses: actions/upload-artifact@')||
+   pagesWorkflow.includes('uses: actions/deploy-pages@v4')||pagesWorkflow.includes('pages: write')||
+   !fs.existsSync('.node-version')||fs.readFileSync('.node-version','utf8').trim()!=='24.18.0')fail('Private-source Cloudflare Pages build and full-history redacted secret scan are not correctly configured.');
 const officialSite=read('official-site/index.html');
 const versionedScript=(asset)=>{
   const marker='src="./'+asset+'?v=';
@@ -55,7 +58,7 @@ const workflow=read('.github/workflows/build-apk-aab-release.yml');
 if(!workflow.includes('npm run audit:account-deletion')||!workflow.includes('deno check --node-modules-dir=auto supabase/functions/account-deletion/index.ts'))fail('Account deletion checks missing from release CI.');
 if(!workflow.includes('--print-certs')||!workflow.includes('APK-SIGNING-CERTIFICATE.txt')||!workflow.includes('certificate_sha256='))fail('Public APK signing certificate metadata is not included in the verified build/release artifacts.');
 if(!workflow.includes('> release/BUILD-INFO.txt')||!workflow.includes('BUILD-INFO.txt APK-SIGNING-CERTIFICATE.txt > SHA256SUMS.txt'))fail('Build metadata and certificate must both be written and included in the verified checksum manifest.');
-if(!officialSite.includes('APK-SIGNING-CERTIFICATE.txt')||!officialSite.includes('Alwaha-Pro-Android.apk.sha256'))fail('Official site must expose the APK signing certificate fingerprint and checksum verification links.');
+if(!officialSite.includes('Alwaha-Pro-Distribution/releases/')||!officialSite.includes('APK-SIGNING-CERTIFICATE.txt')||!officialSite.includes('Alwaha-Pro-Android.apk.sha256'))fail('Official site must expose the APK signing certificate fingerprint and checksum verification links.');
 if(!html.includes('apple-touch-icon')||!html.includes('apple-mobile-web-app-title')||!html.includes('viewport-fit=cover'))fail('iPhone Safari PWA home-screen metadata is incomplete.');
 if(!officialSite.includes('Safari')||!officialSite.includes('إضافة إلى الشاشة الرئيسية')||!officialSite.includes('ليست تطبيقًا أصليًا منشورًا في App Store'))fail('Official guide must document iPhone Safari PWA installation without claiming native App Store availability.');
 
@@ -287,7 +290,13 @@ const watchedBranches=branchList.split('\n').map(line=>line.trim()).filter(line=
 const mainOnlyPublishCount=(workflow.match(/^\s*if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true'\s*$/gm)||[]).length;
 if(!['call-controls-runtime-test','smart-assistant-runtime-test','critical-action-route-runtime-test'].every(name=>workflow.includes(name))||!workflow.includes('Exercise call-control button routing')||!workflow.includes('Exercise critical notification, friend, chat and home routes'))fail('UI click-route regression tests must run in CI without forcing a public republish.');
 if(!fs.existsSync('scripts/button-route-inventory-audit.mjs')||!workflow.includes('Audit complete static button-to-handler routing')||!workflow.includes('button-route-inventory-audit'))fail('Complete static button route and accessible-name audit must run in CI without forcing a public republish.');
-if(watchedBranches.length!==3||!['main','release','work'].every(branch=>watchedBranches.includes(branch))||mainOnlyPublishCount!==2||workflow.includes('ALWAHA_PUBLIC_RELEASE_ENABLED')||!workflow.includes('--prerelease')||!workflow.includes('TAG="v$APP_VERSION-beta.$GITHUB_RUN_NUMBER"'))fail('CI must watch exactly main/release/work while public beta publication remains main-only and source-change gated.');
+if(watchedBranches.length!==3||!['main','release','work'].every(branch=>watchedBranches.includes(branch))||mainOnlyPublishCount!==1||workflow.includes('ALWAHA_PUBLIC_RELEASE_ENABLED')||!workflow.includes('--prerelease')||!workflow.includes('TAG="v$APP_VERSION-beta.$GITHUB_RUN_NUMBER"'))fail('CI must watch exactly main/release/work while public beta publication remains main-only and source-change gated.');
+const buildWorkflowSection=workflow.slice(workflow.indexOf('  build-android:'),workflow.indexOf('  publish-release:'));
+const publishReleaseSection=workflow.slice(workflow.indexOf('  publish-release:'),workflow.indexOf('  verify-web-build:'));
+const verifyWebSection=workflow.slice(workflow.indexOf('  verify-web-build:'));
+const verifyWebHeader=verifyWebSection.split('    steps:')[0];
+const androidArtifactUpload=buildWorkflowSection.slice(buildWorkflowSection.indexOf('Upload verified Android artifacts'),buildWorkflowSection.indexOf('publish-release'));
+if(!workflow.includes("  pull_request:\n    branches:\n      - main")||buildWorkflowSection.includes('Verify published distribution assets')||!androidArtifactUpload.includes("if: github.ref == 'refs/heads/main'")||!publishReleaseSection.includes('curl --fail --location --silent --show-error')||!verifyWebHeader.includes('- security-history-scan')||verifyWebHeader.includes('if: github.ref ==')||!verifyWebSection.includes('Pin public website downloads to this exact verified beta')||!verifyWebSection.includes('Build final web application')||!verifyWebSection.includes('dist/')||verifyWebSection.includes('uses: actions/upload-artifact@'))fail('Distribution migration CI must validate PRs without exposing Android/web build artifacts; main-only publication stays separately gated.');
 
 if(!read('scripts/ci-validate-supabase-sql.sh').includes('20261121042759_alwaha_mesh_public_keys.sql')||!read('scripts/ci-validate-supabase-sql.sh').includes('supabase/tests/20261121042759_alwaha_mesh_public_keys.sql'))fail('Alwaha Mesh public-key directory migration and regression are not included in disposable PostgreSQL CI.');
 const supportTicketIndexMigration=read('supabase/migrations/20261118050000_support_tickets_assigned_to_index.sql');

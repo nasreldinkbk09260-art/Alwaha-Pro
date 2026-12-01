@@ -12,6 +12,11 @@ on:
     paths-ignore:
       - '**/*.md'
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
 
 permissions:
   contents: read
@@ -928,12 +933,62 @@ jobs:
           echo 'Signed APK, AAB and release verification files checked; no source archive is included.'
 
       - name: Upload verified Android artifacts (no source archive)
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: Alwaha-Pro-3.0.4-build-${{ github.run_number }}
           path: release/
           if-no-files-found: error
           retention-days: 30
+
+
+  security-history-scan:
+    name: Scan complete Git history for exposed secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout full repository history and refs
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Scan all fetched Git refs with redacted output
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPORT="$RUNNER_TEMP/gitleaks-redacted-report.json"
+          set +e
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/repo" \
+            -v "${RUNNER_TEMP}:/scan" \
+            ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact=100 --no-banner \
+            --report-format json --report-path /scan/gitleaks-redacted-report.json \
+            --log-opts="--all" /repo
+          SCAN_STATUS=$?
+          set -e
+          if [[ -s "$REPORT" ]]; then
+            python3 - "$REPORT" <<'PY'
+          import json, pathlib, sys
+          findings = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          print(f"GITLEAKS_FINDINGS={len(findings)}")
+          for item in findings:
+              print(
+                  "REDACTED_FINDING"
+                  f" file={item.get('File','unknown')}"
+                  f" line={item.get('StartLine','?')}"
+                  f" rule={item.get('RuleID','unknown')}"
+                  f" commit={str(item.get('Commit',''))[:12]}"
+                  f" fingerprint={item.get('Fingerprint','')}"
+              )
+          PY
+          fi
+          if [[ "$SCAN_STATUS" -ne 0 ]]; then
+            echo "Potential secrets were detected. Review the redacted file/line/rule list and rotate any real exposed credential."
+            exit "$SCAN_STATUS"
+          fi
+          echo "No secret findings in the fetched Git refs."
 
 
   publish-release:
@@ -943,10 +998,11 @@ jobs:
       - detect-release-changes
       - sql-regression
       - build-android
+      - security-history-scan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Download this run's verified Android artifact
         uses: actions/download-artifact@v4
@@ -964,11 +1020,16 @@ jobs:
           (cd release-artifact && sha256sum Alwaha-Pro-Android.apk > Alwaha-Pro-Android.apk.sha256)
       - name: Create the public latest release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DISTRIBUTION_REPO_TOKEN }}
+          DISTRIBUTION_REPOSITORY: nasreldinkbk09260-art/Alwaha-Pro-Distribution
           APP_VERSION: ${{ env.APP_VERSION }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "Missing Actions secret DISTRIBUTION_REPO_TOKEN; refusing to publish without a scoped distribution credential." >&2
+            exit 1
+          fi
           TAG="v$APP_VERSION-beta.$GITHUB_RUN_NUMBER"
           APK="release-artifact/Alwaha-Pro-Android.apk"
           CHECKSUM="release-artifact/Alwaha-Pro-Android.apk.sha256"
@@ -982,33 +1043,33 @@ jobs:
           This is a public beta APK built from main after all configured SQL, security, compatibility, performance and release checks passed. CI verified the Android APK signature and artifact SHA-256 checksums. The public certificate fingerprint is attached for Android developer/package verification.
 
           The AAB is reserved for store distribution and is not attached as a direct-install APK."
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" "$CHECKSUM" "$CERTIFICATE" --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Alwaha-Pro $APP_VERSION Beta $GITHUB_RUN_NUMBER" --notes "$NOTES" --prerelease
+          if gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" "$CHECKSUM" "$CERTIFICATE" --repo "$DISTRIBUTION_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --title "Alwaha-Pro $APP_VERSION Beta $GITHUB_RUN_NUMBER" --notes "$NOTES" --prerelease
           else
-            gh release create "$TAG" "$APK" "$CHECKSUM" "$CERTIFICATE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Alwaha-Pro $APP_VERSION Beta $GITHUB_RUN_NUMBER" --notes "$NOTES" --prerelease
+            gh release create "$TAG" "$APK" "$CHECKSUM" "$CERTIFICATE" --repo "$DISTRIBUTION_REPOSITORY" --title "Alwaha-Pro $APP_VERSION Beta $GITHUB_RUN_NUMBER" --notes "$NOTES" --prerelease
           fi
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk'
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk.sha256'
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'APK-SIGNING-CERTIFICATE.txt'
+          gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk'
+          gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'Alwaha-Pro-Android.apk.sha256'
+          gh release view "$TAG" --repo "$DISTRIBUTION_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'APK-SIGNING-CERTIFICATE.txt'
+          for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
+            URL="https://github.com/${DISTRIBUTION_REPOSITORY}/releases/download/${TAG}/${ASSET}"
+            echo "Verifying public unauthenticated access after publish: ${ASSET}"
+            curl --fail --location --silent --show-error --retry 2 --output /dev/null "${URL}"
+          done
+          echo "Public distribution APK, checksum and signing certificate are anonymously accessible."
 
-  publish-web:
-    name: Publish Alwaha-Pro 3.0.4 website
-    if: github.ref == 'refs/heads/main' && needs.detect-release-changes.outputs.publish == 'true'
+  verify-web-build:
+    name: Verify public web build for Cloudflare Pages
     needs:
       - detect-release-changes
       - sql-regression
       - build-android
-      - publish-release
+      - security-history-scan
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: alwaha-pro-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout verified release source
         uses: actions/checkout@v7.0.1
@@ -1020,12 +1081,12 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v${APP_VERSION}-beta.${GITHUB_RUN_NUMBER}"
-          python3 - "$TAG" <<'PY'
+          python3 - "${TAG}" <<'PY'
           import pathlib, sys
           tag = sys.argv[1]
           path = pathlib.Path("official-site/index.html")
           content = path.read_text(encoding="utf-8")
-          base = "https://github.com/nasreldinkbk09260-art/Alwaha-Pro/releases/"
+          base = "https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/"
           import re
           release_prefix = re.escape(base)
           content = re.sub(
@@ -1058,7 +1119,7 @@ jobs:
       - name: Build final web application
         run: npm run build
 
-      - name: Verify exact 3.0.4 website output
+      - name: Verify exact 3.0.4 website output and exclude private build material
         shell: bash
         run: |
           set -euo pipefail
@@ -1067,30 +1128,34 @@ jobs:
           test -s dist/sw.js
           test -s dist/icon.png
           test -s dist/alwaha-theme-system.css
+          test ! -e dist/supabase
+          test ! -e dist/admin-app
+          test ! -e dist/.git
           grep -Fq '<title>Alwaha-Pro 3.0.4</title>' dist/index.html
           grep -Fq '<title>Alwaha-Pro | الموقع الرسمي</title>' dist/official/index.html
           RELEASE_TAG="v${APP_VERSION}-beta.${GITHUB_RUN_NUMBER}"
           grep -Fq "releases/download/${RELEASE_TAG}/Alwaha-Pro-Android.apk" dist/official/index.html
           grep -Fq "releases/download/${RELEASE_TAG}/Alwaha-Pro-Android.apk.sha256" dist/official/index.html
           grep -Fq "releases/download/${RELEASE_TAG}/APK-SIGNING-CERTIFICATE.txt" dist/official/index.html
+          for ASSET in Alwaha-Pro-Android.apk Alwaha-Pro-Android.apk.sha256 APK-SIGNING-CERTIFICATE.txt; do
+            grep -Fq "https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/download/${RELEASE_TAG}/${ASSET}" dist/official/index.html
+          done
           if grep -Fq 'releases/latest/download/' dist/official/index.html; then
             echo 'Unstable latest-download URL remains in the published site.' >&2
             exit 1
           fi
+          python3 <<'PY'
+          from pathlib import Path
+          forbidden = {'.jks', '.pem', '.key', '.map'}
+          bad = []
+          for path in Path('dist').rglob('*'):
+              if not path.is_file():
+                  continue
+              if path.name == 'keystore.properties' or path.name == '.env' or path.name.startswith('.env.') or path.suffix.lower() in forbidden:
+                  bad.append(str(path))
+          if bad:
+              raise SystemExit('Private config, keystore or source map found in public web output: ' + ', '.join(bad[:10]))
+          PY
           node -e "const m=require('./dist/manifest.json'); if(m.version!=='3.0.4') process.exit(1)"
-          echo 'Alwaha-Pro 3.0.4 website output verified.'
+          echo 'Alwaha-Pro 3.0.4 web output verified; private build material excluded.'
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload verified website
-        uses: actions/upload-pages-artifact@v4
-        with:
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-          path: dist/
-
-      - name: Publish website
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

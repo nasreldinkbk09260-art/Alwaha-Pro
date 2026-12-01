@@ -157,9 +157,16 @@ const branchListBlock=pushBlock.slice(pushBlock.indexOf('branches:'),pushBlock.i
 const watchedBranches=branchListBlock.split('\n').map(line=>line.trim()).filter(line=>line.startsWith('- ')).map(line=>line.slice(2).trim());
 check('CI watches exactly the three permanent branches',
   watchedBranches.length===3 && ['main','release','work'].every(name=>watchedBranches.includes(name)));
-check('public website and APK publication are gated to main and source changes',
-  (workflow.match(/^\s*if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true'\s*$/gm)||[]).length===2 &&
-  workflow.includes('name: Publish Alwaha-Pro 3.0.4 website'));
+const verifyWebBuildSection=workflow.slice(workflow.indexOf('  verify-web-build:'));
+check('only the public APK release is gated to main while Cloudflare web build stays private and artifact-free on PRs',
+  (workflow.match(/^\s*if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true'\s*$/gm)||[]).length===1 &&
+  workflow.includes('publish-release:') &&
+  workflow.includes('verify-web-build:') &&
+  verifyWebBuildSection.includes('Build final web application') &&
+  verifyWebBuildSection.includes('test -s dist/index.html') &&
+  !verifyWebBuildSection.includes('uses: actions/upload-artifact@') &&
+  !workflow.includes('uses: actions/deploy-pages@v4') &&
+  !workflow.includes('pages: write'));
 check('obsolete 3.0.0 web-build workflow is retired',
   !fs.existsSync('.github/workflows/pages-web-300.yml'));
 check('Supabase migration workflow remains manual and non-deploying',
