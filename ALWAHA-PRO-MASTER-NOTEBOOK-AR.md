@@ -46,8 +46,8 @@
 
 ### الموقع العام
 
-- الموقع: https://nasreldinkbk09260-art.github.io/Alwaha-Pro/
-- الموقع الرسمي: https://nasreldinkbk09260-art.github.io/Alwaha-Pro/official/
+- الموقع: https://alwaha-pro.pages.dev/
+- الموقع الرسمي: https://alwaha-pro.pages.dev/official/
 - وظيفة GitHub Pages ضمن Run `45657424010` اكتملت **SUCCESS**. Artifact الموقع: `github-pages-45657424010-1`، ID `15042429131`.
 
 ### إدارة الواحة
@@ -60,8 +60,8 @@
 
 ### روابط الاستخدام العام
 
-- تنزيل Android العام: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/releases/latest/download/Alwaha-Pro-Android.apk
-- الإصدارات وبصمات التحقق: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/releases
+- تنزيل Android العام: افتح قائمة الإصدارات العامة واختر أحدث إصدار تجريبي، ثم نزّل APK من أصول الإصدار: https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases
+- ملفات SHA-256 وشهادة التوقيع موجودة ضمن أصول الإصدار نفسه.
 
 ## 4. ما أُنجز في آخر توحيد واختبار
 
