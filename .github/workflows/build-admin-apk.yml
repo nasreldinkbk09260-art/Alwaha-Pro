@@ -103,7 +103,7 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk release/Alwaha-Admin-1.0.0.apk
           cp android/app/build/outputs/bundle/release/app-release.aab release/Alwaha-Admin-1.0.0.aab
           (cd release && sha256sum Alwaha-Admin-1.0.0.apk Alwaha-Admin-1.0.0.aab > SHA256SUMS.txt)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Alwaha-Admin-1.0.0-${{ github.run_number }}
           path: admin-app/release/*
