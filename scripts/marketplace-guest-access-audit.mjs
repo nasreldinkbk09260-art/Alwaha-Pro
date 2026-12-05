@@ -17,7 +17,7 @@ const details=slice('async function openMarketProductDetails','function closeMar
 const switchMarket=slice('async function switchMarketSubView','async function detectMarketLifecycleSchema');
 
 check('market visitor Auth is isolated from the primary app session',html.includes("storageKey: 'alwaha-pro-auth'")&&html.includes("storageKey: 'alwaha-market-guest-auth'")&&html.includes('const marketGuestClient'));
-check('guest sessions are only created explicitly by the buyer contact path',guestStart.includes('marketGuestClient.auth.signInAnonymously()')&&sellerStart.includes("requireMarketActor('سجّل الدخول للتواصل مع البائع.',true)"));
+check('guest sessions are only created explicitly by the buyer contact path',guestStart.includes('marketGuestClient.auth.signInAnonymously({')&&sellerStart.includes("requireMarketActor('سجّل الدخول للتواصل مع البائع.',true)"));
 check('market requests use the selected market actor token while preserving primary Auth for all other requests',html.includes('__alwahaAuthClient')&&html.includes('requestAuthClient?.auth.getSession()')&&html.includes('requestAuthClient.auth.refreshSession()')&&html.includes('function marketFetch(actor, endpoint, options = {})'));
 check('anonymous visitors can browse listings and open buyer-side conversations',html.includes('تصفّح الإعلانات وتواصل مع البائع للشراء كزائر')&&html.includes('تواصل للشراء')&&sellerStart.includes('buyer_id:me.id')&&sellerStart.includes('fetchMarket'));
 check('guest messages use the temporary Auth token and stay conversation-scoped',loader.includes('marketFetch(me,')&&loader.includes('conversation_id=eq.')&&sender.includes("marketFetch(me,'market_messages'")&&sender.includes('بقي النص في خانة الكتابة'));
