@@ -28,7 +28,7 @@
     "audit:navigation-dock": "node scripts/navigation-dock-runtime-test.mjs",
     "audit:home": "node scripts/home-section-acceptance.mjs",
     "audit:smart-assistant": "node scripts/smart-assistant-runtime-test.mjs",
-    "audit:marketplace-ui": "node scripts/marketplace-ui-acceptance.mjs && node scripts/marketplace-offline-cache-runtime-test.mjs",
+    "audit:marketplace-ui": "node scripts/marketplace-ui-acceptance.mjs && node scripts/marketplace-offline-cache-runtime-test.mjs && npm run audit:marketplace-guest",
     "audit:profile": "node scripts/profile-ui-acceptance.mjs",
     "audit:offline-cache": "node scripts/offline-cache-audit.mjs",
     "audit:security-definers": "node scripts/security-definer-audit.mjs",
@@ -41,7 +41,8 @@
     "audit:notification-tones": "node scripts/notification-tone-audit.mjs",
     "audit:reels": "node scripts/reels-metrics-acceptance.mjs",
     "audit:auth-login": "node scripts/auth-login-runtime-test.mjs",
-    "audit:update": "node scripts/update-checker-audit.mjs"
+    "audit:update": "node scripts/update-checker-audit.mjs",
+    "audit:marketplace-guest": "node scripts/marketplace-guest-access-audit.mjs"
   },
   "engines": {
     "node": ">=22"

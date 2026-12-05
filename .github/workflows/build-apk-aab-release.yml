@@ -169,6 +169,9 @@ jobs:
           test -s scripts/offline-cache-audit.mjs
           test -s alwaha-kids-room.js
           test -s scripts/marketplace-ui-acceptance.mjs
+          test -s scripts/marketplace-guest-access-audit.mjs
+          test -s supabase/migrations/20261206010000_marketplace_guest_buyer_permanent_seller.sql
+          test -s supabase/tests/20261206010000_marketplace_guest_buyer_permanent_seller.sql
           test -s docs/MARKETPLACE-CHECKPOINT-20261109-AR.md
           test -s scripts/compatibility-audit.mjs
           test -s assets/sounds/saffron_tide.mp3

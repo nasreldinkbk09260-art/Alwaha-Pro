@@ -701,7 +701,7 @@ img,video,canvas{max-width:100%}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h2 style="font-size:18px; color:#ffd700; margin:0;"><i class="fa-solid fa-store"></i> سوق Alwaha-Pro</h2>
             <div style="display:flex; gap:8px;">
-                <button class="btn-action" style="background:rgba(255,255,255,0.05); color:#00ffff; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('buy')">الشراء</button>
+                <button class="btn-action" style="background:rgba(255,255,255,0.05); color:#00ffff; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('buy')">تسوّق</button>
                 <button class="btn-action" style="background:rgba(255,255,255,0.05); color:#ffd700; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('sell')">بيع سلعة</button>
                 <button class="btn-action" style="background:rgba(255,255,255,0.05); color:#00ff88; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('my-items')">سلعي</button>
                 <button type="button" class="btn-action" id="market-conversations-open" onclick="openMarketConversationsPage()" style="background:linear-gradient(135deg,#17354a,#214b54);color:#8bf4ff;padding:6px 10px;border-radius:8px;font-size:11px;border:1px solid #8bf4ff55;"><i class="fa-solid fa-comments"></i> محادثات السوق</button>
@@ -709,6 +709,7 @@ img,video,canvas{max-width:100%}
         </div>
 
         <div id="market-buy-view">
+            <p style="margin:0 0 10px;padding:8px 10px;border:1px solid #8bf4ff25;border-radius:10px;background:#8bf4ff08;color:#c7e9f4;font-size:10px;line-height:1.8;">تصفّح الإعلانات وتواصل مع البائع للشراء كزائر دون إنشاء حساب. نشر إعلان أو إدارة سلعك يتطلب حسابًا مسجّلًا.</p>
             <input type="search" id="market-search-input" name="alwaha-market-public-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ابحث عن منتج أو تصنيف أو منطقة..." oninput="searchProducts()" class="keyboard-target" style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:10px; border-radius:8px; color:#fff; font-size:12px; margin-bottom:8px; outline:none;">
             <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
                 <select id="market-radius-select" aria-label="نطاق البحث عن المنتجات" onchange="searchProducts(true)" style="flex:1;min-width:115px;background:#101a2b;color:#fff;border:1px solid #ffffff2a;border-radius:9px;padding:9px;font-size:11px;">
@@ -1415,6 +1416,15 @@ img,video,canvas{max-width:100%}
                 storageKey: 'alwaha-pro-auth'
             }
         }) : null;
+        // Guest sessions are isolated to marketplace browsing/chat. They never replace the app account session.
+        const marketGuestClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: false,
+                storageKey: 'alwaha-market-guest-auth'
+            }
+        }) : null;
 
         let localUploadedProductBase64 = "";
         let localUploadedAvatarBase64 = "";
@@ -1440,7 +1450,10 @@ img,video,canvas{max-width:100%}
         let marketActionFormRequestId = 0;
         let marketActionFormBusy = false;
         let marketConversationChannel = null;
+        let marketConversationClient = null;
         let marketInboxChannel = null;
+        let marketInboxClient = null;
+        let marketInboxActorId = '';
         let currentActiveCommentPostId = null;
         let callTimerInterval = null;
         let callStartedAt = 0;
@@ -2005,7 +2018,8 @@ async function editActiveReelTitle(){if(!activeReelContext.id)return triggerToas
             seen.set(cacheKey,pulse);return true;
         }
         async function supabaseFetch(endpoint, options = {}) {
-            const {__alwahaBackgroundRefresh=false,...fetchOptions}=options;
+            const {__alwahaBackgroundRefresh=false,__alwahaAuthClient=null,...fetchOptions}=options;
+            const requestAuthClient=__alwahaAuthClient||supabaseClient;
             const requestMethod = String(fetchOptions.method || 'GET').toUpperCase();
             const tableName = String(endpoint).split('?')[0];
             const safePublicTables = new Set(['posts','reels','products','post_like_counts','reel_like_counts']);
@@ -2048,7 +2062,7 @@ async function editActiveReelTitle(){if(!activeReelContext.id)return triggerToas
             let hasUserSession = false;
             try {
                 // Do not silently downgrade an authenticated request to the anon key on a short UI timeout.
-                const sessionResult = await alwahaUiDeadline(supabaseClient?.auth.getSession(), 5000, null);
+                const sessionResult = await alwahaUiDeadline(requestAuthClient?.auth.getSession(), 5000, null);
                 const session = sessionResult?.data?.session;
                 if (session?.access_token) { accessToken = session.access_token; hasUserSession = true; }
             } catch (e) {}
@@ -2073,9 +2087,9 @@ async function editActiveReelTitle(){if(!activeReelContext.id)return triggerToas
                     let contentType = response.headers.get('content-type') || '';
                     let data = contentType.includes('application/json') ? await response.json() : await response.text();
                     // Refresh an expired session once after a 401; never bypass RLS or use service-role credentials.
-                    if (response.status === 401 && hasUserSession && supabaseClient?.auth?.refreshSession) {
+                    if (response.status === 401 && hasUserSession && requestAuthClient?.auth?.refreshSession) {
                         try {
-                            const refreshed = await supabaseClient.auth.refreshSession();
+                            const refreshed = await requestAuthClient.auth.refreshSession();
                             const freshToken = refreshed?.data?.session?.access_token;
                             if (!refreshed?.error && freshToken) {
                                 requestOptions.headers = { ...requestOptions.headers, Authorization: `Bearer ${freshToken}` };
@@ -2484,6 +2498,63 @@ async function editActiveReelTitle(){if(!activeReelContext.id)return triggerToas
             return await window.AlwahaLocalVault?.getProfileCache?.(user.id) || null;
         }
 
+        async function getCurrentMarketActor({ createGuest = false } = {}) {
+            // A real app account always takes precedence. The separate guest session is market-only.
+            const account = await getCurrentAuthUser();
+            if (account && account.is_anonymous !== true) return account;
+            if (!marketGuestClient) return null;
+            try {
+                const { data: { session }, error } = await marketGuestClient.auth.getSession();
+                if (!error && session?.user?.is_anonymous === true) return session.user;
+            } catch (error) {
+                console.warn('[Alwaha Market] Guest session lookup failed:', error?.message || error);
+            }
+            if (!createGuest) return null;
+            if (navigator.onLine === false || window.AlwahaLocalMesh?.isEnabled()) {
+                triggerToastNotification('مراسلة الزائر تحتاج إلى اتصال بالإنترنت. استخدم حسابك المسجل للمحادثات المحلية.','info');
+                return null;
+            }
+            try {
+                const { data, error } = await marketGuestClient.auth.signInAnonymously();
+                if (error || !data?.user?.is_anonymous) {
+                    const detail = String(error?.message || error?.name || '');
+                    const providerDisabled = /anonymous.*(disabled|not enabled)|sign.?in.*disabled/i.test(detail);
+                    triggerToastNotification(
+                        providerDisabled
+                            ? 'دخول الزائر لم يُفعّل بعد في Supabase: Authentication ← Sign In / Providers ← Anonymous Sign-ins.'
+                            : 'تعذر إنشاء جلسة زائر مؤقتة. تحقق من الاتصال وإعدادات Auth ثم أعد المحاولة.',
+                        'error'
+                    );
+                    console.warn('[Alwaha Market] Anonymous sign-in failed:', error || data);
+                    return null;
+                }
+                return data.user;
+            } catch (error) {
+                console.warn('[Alwaha Market] Anonymous sign-in error:', error);
+                triggerToastNotification('تعذر بدء جلسة الزائر. تحقق من الاتصال ثم أعد المحاولة.','error');
+                return null;
+            }
+        }
+
+        function marketFetch(actor, endpoint, options = {}) {
+            return supabaseFetch(endpoint, actor?.is_anonymous === true
+                ? { ...options, __alwahaAuthClient: marketGuestClient }
+                : options);
+        }
+
+        function marketDataClient(actor) {
+            return actor?.is_anonymous === true ? marketGuestClient : supabaseClient;
+        }
+
+        async function requireMarketActor(message = 'تعذر فتح وظيفة السوق.', createGuest = false) {
+            const actor = await getCurrentMarketActor({ createGuest });
+            if (!actor) {
+                if (!createGuest) triggerToastNotification(message,'info');
+                return null;
+            }
+            return actor;
+        }
+
         async function requireAuthenticatedUser(message = 'سجل الدخول أولاً لتنفيذ هذه العملية.') {
             const user = await getCurrentAuthUser();
             if (!user) {
@@ -2539,8 +2610,11 @@ async function editActiveReelTitle(){if(!activeReelContext.id)return triggerToas
 
         async function signOutAlwaha() {
             if (!supabaseClient) return;
-            for (const channel of [marketConversationChannel, marketInboxChannel]) { if (channel) { try { await supabaseClient.removeChannel(channel); } catch (e) {} } }
-            marketConversationChannel = null; marketInboxChannel = null; currentMarketConversationId = '';
+            if(marketConversationChannel&&marketConversationClient){try{await marketConversationClient.removeChannel(marketConversationChannel);}catch(e){}}
+            if(marketInboxChannel&&marketInboxClient){try{await marketInboxClient.removeChannel(marketInboxChannel);}catch(e){}}
+            marketConversationChannel = null; marketConversationClient = null;
+            marketInboxChannel = null; marketInboxClient = null; marketInboxActorId = '';
+            currentMarketConversationId = '';
             marketMyItemsRenderRequestId++;
             marketConversationsRenderRequestId++;
             marketTransactionsRenderRequestId++;
@@ -4085,17 +4159,17 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
 
         async function loadMarketMessages() {
             const requestId=++marketMessagesRequestId,conversationId=String(currentMarketConversationId||'');
-            const holder=document.getElementById('market-chat-messages'),me=await getCurrentAuthUser();
+            const holder=document.getElementById('market-chat-messages'),me=await getCurrentMarketActor();
             if(!holder||!me||!conversationId||requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
-            if(navigator.onLine!==false&&currentMarketPeerId)void ensureAlwahaMeshPeerPinned(currentMarketPeerId,'جهة اتصال السوق').catch(error=>console.warn('[Alwaha Mesh] market peer key sync:',error?.message||error));
+            if(navigator.onLine!==false&&currentMarketPeerId&&!me.is_anonymous)void ensureAlwahaMeshPeerPinned(currentMarketPeerId,'جهة اتصال السوق').catch(error=>console.warn('[Alwaha Mesh] market peer key sync:',error?.message||error));
             holder.innerHTML='<div style="text-align:center;color:#8bf4ff;padding:16px;font-size:11px;">جاري تحميل رسائل الإعلان...</div>';
             let rows=null,fromLocal=!navigator.onLine||Boolean(window.AlwahaLocalMesh?.isEnabled());
             if(fromLocal)rows=await window.AlwahaLocalVault?.getMarketChatCache?.(me.id,conversationId)||null;
             else{
-                rows=await supabaseFetch(`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at,reply_to_id&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
+                rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at,reply_to_id&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
                 if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
                 marketReplySchemaAvailable=Array.isArray(rows);
-                if(!Array.isArray(rows))rows=await supabaseFetch(`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
+                if(!Array.isArray(rows))rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
             }
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
             if(!Array.isArray(rows)){
@@ -4108,12 +4182,12 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 if(localPending.length)rows=[...rows,...localPending].sort((a,b)=>Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
             }
             if(!Array.isArray(rows)){const e=window.__alwahaLastApiError||{};holder.innerHTML=`<div style="color:#ffb1c5;text-align:center;padding:16px;font-size:11px;">تعذر تحميل رسائل السوق (${escapeHtml(e.status||'اتصال')}) ولا توجد نسخة محلية محفوظة.</div>`;return;}
-            const activeUser=await getCurrentAuthUser();
+            const activeUser=await getCurrentMarketActor();
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||'')||activeUser?.id!==me.id)return;
             currentMarketMessages=rows;
             if(!fromLocal){
                 window.AlwahaLocalVault?.saveMarketChatCache?.(me.id,conversationId,rows).catch(error=>console.warn('[Alwaha Vault] market chat cache failed:',error));
-                await supabaseFetch(`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:new Date().toISOString()}),prefer:'return=minimal'});
+                await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:new Date().toISOString()}),prefer:'return=minimal'});
             }
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
             if(!rows.length){holder.innerHTML=fromLocal?'<div style="color:#ffd88b;text-align:center;padding:22px;font-size:11px;">لا توجد رسائل سوق محفوظة محليًا بعد.</div>':'<div style="color:#9fb1c8;text-align:center;padding:22px;font-size:11px;">ابدأ المحادثة بخصوص هذا الإعلان.</div>';renderMarketReplyPreview();return;}
@@ -4128,29 +4202,17 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             holder.innerHTML=(fromLocal?'<div role="status" style="padding:7px;text-align:center;color:#ffd88b;font-size:10px;">نسخة محلية مشفّرة — الإرسال والمزامنة متوقفان حتى عودة الإنترنت.</div>':'')+renderedRows.join('');
             renderMarketReplyPreview();holder.scrollTop=holder.scrollHeight;
         }
-        function renderMarketReplyPreview(){
-            const host=document.getElementById('market-reply-preview');if(!host)return;
-            if(!currentMarketReplyTarget){host.style.display='none';host.innerHTML='';return;}
-            host.style.display='flex';host.style.alignItems='center';host.style.justifyContent='space-between';host.style.gap='8px';
-            host.innerHTML=`<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">رداً على: ${escapeHtml(currentMarketReplyTarget.message)}</span><button type="button" onclick="clearMarketMessageReply()" aria-label="إلغاء الرد" style="border:0;background:transparent;color:#ffb1c5;font-size:16px;">×</button>`;
-        }
-        function setMarketMessageReply(messageId){
-            if(!marketReplySchemaAvailable)return triggerToastNotification('ميزة الرد تتطلب تحديث قاعدة البيانات.','info');
-            const row=currentMarketMessages.find(m=>String(m.id)===String(messageId));if(!row)return;
-            currentMarketReplyTarget={id:row.id,message:String(row.message||'').slice(0,500)};renderMarketReplyPreview();
-            document.getElementById('market-chat-input')?.focus({preventScroll:true});
-        }
-        function clearMarketMessageReply(){currentMarketReplyTarget=null;renderMarketReplyPreview();}
+
         async function sendMarketMessage() {
             if(marketMessageSendInFlight)return;
-            const me=await requireAuthenticatedUser('سجّل الدخول لإرسال رسالة للبائع.');if(!me||!currentMarketConversationId)return;
+            const me=await requireMarketActor('سجّل الدخول لإرسال رسالة للبائع.',false);if(!me||!currentMarketConversationId)return;
             const input=document.getElementById('market-chat-input'),message=input?.value?.trim()||'';
             if(!message)return triggerToastNotification('اكتب رسالتك أولاً.','info');
             if(currentMarketReplyTarget&&!marketReplySchemaAvailable)return triggerToastNotification('الرد غير متاح قبل تحديث قاعدة الرسائل؛ لم نرسل الرسالة دون مرجعها.','error');
             const modal=document.getElementById('market-chat-modal'),button=modal?.querySelector('button[onclick="sendMarketMessage()"]');
             marketMessageSendInFlight=true;if(button){button.disabled=true;button.textContent='جارٍ الإرسال…';}
             try{
-                if(window.AlwahaLocalMesh?.isEnabled()){
+                if(window.AlwahaLocalMesh?.isEnabled()&&!me.is_anonymous){
                     if(!currentMarketPeerId)throw new Error('لم يتم تحديد الطرف الآخر في محادثة السوق.');
                     const result=await window.AlwahaLocalMesh.sendToAccount(currentMarketPeerId,{type:'market-text',text:message,conversationId:currentMarketConversationId,replyToId:currentMarketReplyTarget?.id||null});
                     const row={id:'mesh-'+result.id,conversation_id:currentMarketConversationId,sender_id:me.id,message,created_at:new Date().toISOString(),read_at:null,reply_to_id:currentMarketReplyTarget?.id||null,local_mesh:true};
@@ -4159,22 +4221,26 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                     triggerToastNotification(result.sent?'أُرسلت الرسالة عبر الشبكة المحلية مباشرة.':'حُفظت كحزمة مشفّرة للتمرير المرحّل.','success');return;
                 }
                 const payload={conversation_id:currentMarketConversationId,sender_id:me.id,message};if(currentMarketReplyTarget)payload.reply_to_id=currentMarketReplyTarget.id;
-                const result=await supabaseFetch('market_messages',{method:'POST',body:JSON.stringify(payload),prefer:'return=representation'});
+                const result=await marketFetch(me,'market_messages',{method:'POST',body:JSON.stringify(payload),prefer:'return=representation'});
                 if(!Array.isArray(result)||!result.length){const e=window.__alwahaLastApiError||{};const detail=String(e.message||e.details||'');const friendly=detail.includes('ALWAHA_QUOTA_EXCEEDED')?'وصلت إلى حد رسائل السوق المجانية اليومي أو الأسبوعي. يتجدد الحد في الفترة التالية.':(e.status===403?'لا تملك صلاحية الإرسال في هذه المحادثة.':(e.status===0?'انقطع الاتصال؛ بقي النص في خانة الكتابة ويمكن إعادة إرساله.':'تعذر إرسال الرسالة ('+(e.status||'خطأ اتصال')+'). بقي النص في خانة الكتابة.'));triggerToastNotification(friendly,'error');return;}
                 if(input)input.value='';currentMarketReplyTarget=null;renderMarketReplyPreview();
-                triggerToastNotification('تم إرسال رسالتك إلى البائع.','success');
+                triggerToastNotification(me.is_anonymous?'أُرسلت رسالتك إلى البائع من جلسة زائر مؤقتة.':'تم إرسال رسالتك إلى البائع.','success');
                 void loadMarketMessages();void renderMarketConversationsList();
             }finally{marketMessageSendInFlight=false;if(button){button.disabled=false;button.textContent='إرسال';}}
         }
+
 async function subscribeToMarketConversation() {
-            if(!supabaseClient||!currentMarketConversationId)return;
-            const me=await getCurrentAuthUser();if(!me)return;
-            if(marketConversationChannel){try{await supabaseClient.removeChannel(marketConversationChannel);}catch(e){}marketConversationChannel=null;}
+            if(!currentMarketConversationId)return;
+            const me=await getCurrentMarketActor();if(!me)return;
+            const client=marketDataClient(me);if(!client)return;
+            if(marketConversationChannel&&marketConversationClient){try{await marketConversationClient.removeChannel(marketConversationChannel);}catch(e){}marketConversationChannel=null;marketConversationClient=null;}
             const id=currentMarketConversationId;
-            marketConversationChannel=supabaseClient.channel(`market-conversation-${id}`)
+            marketConversationClient=client;
+            marketConversationChannel=client.channel(`market-conversation-${id}-${me.id}`)
                 .on('postgres_changes',{event:'INSERT',schema:'public',table:'market_messages',filter:`conversation_id=eq.${id}`},async payload=>{if(payload?.new?.sender_id&&payload.new.sender_id!==me.id)playAlwahaInboundSound('message');if(currentMarketConversationId===id)await loadMarketMessages();await renderMarketConversationsList();})
                 .subscribe();
         }
+        
         function openMarketConversationsPage() {
             const panel=document.getElementById('market-conversations-panel');if(!panel)return;
             let page=document.getElementById('market-conversations-page');
@@ -4228,16 +4294,16 @@ async function subscribeToMarketConversation() {
         }
 
         async function openMarketConversationChat(conversationId,title,peerId) {
-            const me=await requireAuthenticatedUser('سجّل الدخول لفتح محادثة السوق.');if(!me||!conversationId)return;
+            const me=await requireMarketActor('سجّل الدخول لفتح محادثة السوق.',false);if(!me||!conversationId)return;
             let c=null;
             if(navigator.onLine&&!window.AlwahaLocalMesh?.isEnabled()){
-                const rows=await supabaseFetch(`market_conversations?id=eq.${encodeURIComponent(conversationId)}&select=id,product_id,buyer_id,seller_id,archived_at&limit=1`);
+                const rows=await marketFetch(me,'market_conversations?id=eq.'+encodeURIComponent(conversationId)+'&select=id,product_id,buyer_id,seller_id,archived_at,listing_snapshot&limit=1');
                 c=Array.isArray(rows)?rows[0]:null;
-            }else{
+            }else if(!me.is_anonymous){
                 const cached=await window.AlwahaLocalVault?.getMarketConversationIndex?.(me.id)||[];
                 c=cached.find(row=>String(row.id)===String(conversationId))||null;
             }
-            const activeUser=await getCurrentAuthUser();
+            const activeUser=await getCurrentMarketActor();
             if(activeUser?.id!==me.id)return;
             if(!c||(c.buyer_id!==me.id&&c.seller_id!==me.id))return triggerToastNotification('هذه المحادثة غير متاحة لهذا الحساب.','error');
             currentMarketPeerId=String(peerId||'');
@@ -4246,26 +4312,38 @@ async function subscribeToMarketConversation() {
             let modal=document.getElementById('market-chat-modal');
             if(!modal){
                 modal=document.createElement('div');modal.id='market-chat-modal';modal.className='game-modal-overlay alwaha-fullscreen-layer';modal.style.zIndex='2147483200';
-                modal.innerHTML=`<section role="dialog" aria-modal="true" aria-label="محادثة السوق" style="box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#0c1728;border:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:none;">
-                    <header style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #ffffff18;"><div style="min-width:0;"><div style="font-size:13px;font-weight:800;color:#8bf4ff;">محادثة السوق</div><div id="market-chat-title" style="font-size:10px;color:#a9b9cd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div></div><div style="display:flex;gap:6px;align-items:center;flex-shrink:0;"><button type="button" class="btn-action" onclick="callCurrentMarketConversation()" aria-label="اتصال صوتي بطرف محادثة السوق" title="اتصال صوتي" style="background:#174c42;color:#d8fff5;border-radius:10px;padding:7px 10px;"><i class="fa-solid fa-phone"></i> اتصال</button><button type="button" class="btn-action" onclick="closeMarketConversationChat()" aria-label="إغلاق" style="background:#ffffff13;color:#fff;border-radius:10px;padding:7px 12px;">إغلاق</button></div></header>
-                    <div id="market-chat-messages" aria-live="polite" style="flex:1;min-height:120px;overflow:auto;padding:9px 3px;overscroll-behavior:contain;"></div>
-                    <div id="market-reply-preview" style="display:none;padding:7px 9px;border-top:1px solid #ffffff14;background:#ffffff08;color:#cbd8e8;font-size:10px;"></div>
-                    <div style="display:flex;gap:7px;align-items:flex-end;flex-wrap:wrap;border-top:1px solid #ffffff18;padding-top:10px;"><textarea id="market-chat-input" rows="2" maxlength="4000" placeholder="اكتب رسالتك بخصوص الإعلان..." style="flex:1;min-width:120px;resize:vertical;background:#ffffff0d;color:#fff;border:1px solid #ffffff25;border-radius:12px;padding:10px;font:12px Cairo,sans-serif;outline:none;"></textarea><button type="button" data-alwaha-mesh-toggle aria-pressed="false" onclick="toggleAlwahaLocalChatMode()" title="الشبكة الحرة المحلية" style="border:1px solid #8bf4ff55;background:#102e3a;color:#8bf4ff;border-radius:10px;padding:7px 9px;font:10px Cairo,sans-serif;">شبكة حرة</button><button type="button" onclick="sendMarketMessage()" style="background:linear-gradient(120deg,#8bf4ff,#a8ffd7);color:#09202b;border:0;border-radius:12px;padding:11px 14px;font:800 11px Cairo,sans-serif;min-height:42px;">إرسال</button><button type="button" class="alwaha-chat-icon-btn" onclick="document.getElementById('market-chat-media-input').click()" aria-label="إرسال صورة أو فيديو للبائع" title="صورة أو فيديو"><i class="fa-solid fa-image"></i></button><button type="button" class="alwaha-chat-icon-btn" id="market-chat-voice-button" onclick="toggleChatVoiceRecording('market')" aria-label="تسجيل رسالة صوتية للبائع" title="رسالة صوتية"><i class="fa-solid fa-microphone"></i></button><input type="file" id="market-chat-media-input" accept="image/*,video/*" hidden onchange="handleMarketChatFileInput(this)"></div>
-                    <div style="font-size:9px;color:#8294aa;padding:5px 2px 0;">رسائل السوق مستقلة عن طلبات الصداقة ودردشة الأصدقاء.</div></section>`;
+                modal.innerHTML='<section role="dialog" aria-modal="true" aria-label="محادثة السوق" style="box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#0c1728;border:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:none;">'+
+                    '<header style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #ffffff18;"><div style="min-width:0;"><div style="font-size:13px;font-weight:800;color:#8bf4ff;">محادثة السوق</div><div id="market-chat-title" style="font-size:10px;color:#a9b9cd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div></div><div style="display:flex;gap:6px;align-items:center;flex-shrink:0;"><button type="button" id="market-chat-call-button" class="btn-action" onclick="callCurrentMarketConversation()" aria-label="اتصال صوتي بطرف محادثة السوق" title="اتصال صوتي" style="background:#174c42;color:#d8fff5;border-radius:10px;padding:7px 10px;"><i class="fa-solid fa-phone"></i> اتصال</button><button type="button" class="btn-action" onclick="closeMarketConversationChat()" aria-label="إغلاق" style="background:#ffffff13;color:#fff;border-radius:10px;padding:7px 12px;">إغلاق</button></div></header>'+
+                    '<div id="market-guest-note" role="status" style="display:none;padding:7px 9px;border:1px solid #ffd88b33;border-radius:9px;background:#ffd88b0a;color:#ffe3a3;font-size:9px;line-height:1.7;margin-top:7px;">هوية زائر مؤقتة خاصة بالسوق. تبقى المحادثة على هذا الجهاز والمتصفح ما دامت جلسة الزائر محفوظة؛ اربط حسابًا دائمًا للاحتفاظ بها على المدى الطويل.</div>'+
+                    '<div id="market-chat-messages" aria-live="polite" style="flex:1;min-height:120px;overflow:auto;padding:9px 3px;overscroll-behavior:contain;"></div><div id="market-reply-preview" style="display:none;padding:7px 9px;border-top:1px solid #ffffff14;background:#ffffff08;color:#cbd8e8;font-size:10px;"></div>'+
+                    '<div style="display:flex;gap:7px;align-items:flex-end;flex-wrap:wrap;border-top:1px solid #ffffff18;padding-top:10px;"><textarea id="market-chat-input" rows="2" maxlength="4000" placeholder="اكتب رسالتك بخصوص الإعلان..." style="flex:1;min-width:120px;resize:vertical;background:#ffffff0d;color:#fff;border:1px solid #ffffff25;border-radius:12px;padding:10px;font:12px Cairo,sans-serif;outline:none;"></textarea><button type="button" id="market-chat-mesh-toggle" data-alwaha-mesh-toggle aria-pressed="false" onclick="toggleAlwahaLocalChatMode()" title="الشبكة الحرة المحلية" style="border:1px solid #8bf4ff55;background:#102e3a;color:#8bf4ff;border-radius:10px;padding:7px 9px;font:10px Cairo,sans-serif;">شبكة حرة</button><button type="button" onclick="sendMarketMessage()" style="background:linear-gradient(120deg,#8bf4ff,#a8ffd7);color:#09202b;border:0;border-radius:12px;padding:11px 14px;font:800 11px Cairo,sans-serif;min-height:42px;">إرسال</button><button type="button" id="market-chat-media-button" class="alwaha-chat-icon-btn" onclick="document.getElementById(\'market-chat-media-input\').click()" aria-label="إرسال صورة أو فيديو للبائع" title="صورة أو فيديو"><i class="fa-solid fa-image"></i></button><button type="button" id="market-chat-voice-button" class="alwaha-chat-icon-btn" onclick="toggleChatVoiceRecording(\'market\')" aria-label="تسجيل رسالة صوتية للبائع" title="رسالة صوتية"><i class="fa-solid fa-microphone"></i></button><input type="file" id="market-chat-media-input" accept="image/*,video/*" hidden onchange="handleMarketChatFileInput(this)"></div>'+
+                    '<div style="font-size:9px;color:#8294aa;padding:5px 2px 0;">رسائل السوق مستقلة عن طلبات الصداقة ودردشة الأصدقاء.</div></section>';
                 modal.addEventListener('click',event=>{if(event.target===modal)closeMarketConversationChat();});document.body.appendChild(modal);
             }
+            const guestMode=me.is_anonymous===true;
+            const callButton=document.getElementById('market-chat-call-button'),meshButton=document.getElementById('market-chat-mesh-toggle'),mediaButton=document.getElementById('market-chat-media-button'),voiceButton=document.getElementById('market-chat-voice-button'),guestNote=document.getElementById('market-guest-note');
+            if(callButton)callButton.style.display=guestMode?'none':'inline-flex';
+            if(meshButton)meshButton.style.display=guestMode?'none':'inline-block';
+            if(mediaButton)mediaButton.style.display=guestMode?'none':'inline-flex';
+            if(voiceButton)voiceButton.style.display=guestMode?'none':'inline-flex';
+            if(guestNote)guestNote.style.display=guestMode?'block':'none';
             const titleEl=document.getElementById('market-chat-title');if(titleEl)titleEl.textContent=title||'إعلان السوق';
             modal.classList.add('is-open');modal.style.display='flex';document.body.classList.add('modal-active');window.AlwahaModalShell?.sync?.();await loadMarketMessages();if(navigator.onLine&&!window.AlwahaLocalMesh?.isEnabled())await subscribeToMarketConversation();const input=document.getElementById('market-chat-input');if(input){input.onkeydown=event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMarketMessage();}};input.focus({preventScroll:true});}
         }
+
         function closeMarketConversationChat() {marketMessagesRequestId++;currentMarketReplyTarget=null;currentMarketMessages=[];renderMarketReplyPreview();
             const modal=document.getElementById('market-chat-modal');if(modal)modal.remove();
-            if(marketConversationChannel&&supabaseClient){supabaseClient.removeChannel(marketConversationChannel).catch(()=>{});marketConversationChannel=null;}
+            if(marketConversationChannel&&marketConversationClient){marketConversationClient.removeChannel(marketConversationChannel).catch(()=>{});marketConversationChannel=null;marketConversationClient=null;}
             currentMarketConversationId='';syncAlwahaModalBodyLock();window.AlwahaModalShell?.sync?.();void renderMarketConversationsList();
         }
         async function subscribeToMarketInbox() {
             if(window.AlwahaLocalMesh?.isEnabled())return;
-            const me=await getCurrentAuthUser();if(!me||!supabaseClient||marketInboxChannel)return;
-            marketInboxChannel=supabaseClient.channel(`market-inbox-${me.id}`)
+            const me=await getCurrentMarketActor();if(!me)return;
+            const client=marketDataClient(me);if(!client)return;
+            if(marketInboxChannel&&marketInboxClient===client&&marketInboxActorId===me.id)return;
+            if(marketInboxChannel&&marketInboxClient){try{await marketInboxClient.removeChannel(marketInboxChannel);}catch(e){}marketInboxChannel=null;marketInboxClient=null;marketInboxActorId='';}
+            marketInboxClient=client;marketInboxActorId=me.id;
+            marketInboxChannel=client.channel('market-inbox-'+me.id)
                 .on('postgres_changes',{event:'*',schema:'public',table:'market_messages'},async payload=>{
                     if(currentMarketConversationId&&payload?.new?.conversation_id===currentMarketConversationId)await loadMarketMessages();
                     if(document.getElementById('market-section')?.classList.contains('active-section'))await renderMarketConversationsList();
@@ -4273,10 +4351,12 @@ async function subscribeToMarketConversation() {
                 .on('postgres_changes',{event:'INSERT',schema:'public',table:'market_conversations'},async()=>{if(document.getElementById('market-section')?.classList.contains('active-section'))await renderMarketConversationsList();})
                 .subscribe();
         }
+
         async function renderMarketConversationsList() {
             const requestId=++marketConversationsRenderRequestId;
             const holder=document.getElementById('market-conversations-container');if(!holder)return;
-            const me=await requireAuthenticatedUser('سجّل الدخول لعرض محادثات السوق.');if(!me||requestId!==marketConversationsRenderRequestId)return;
+            const me=await getCurrentMarketActor();if(requestId!==marketConversationsRenderRequestId)return;if(!me){holder.innerHTML='<div style="text-align:center;color:#9fb1c8;font-size:11px;padding:14px;">افتح إعلانًا واضغط «تواصل للشراء» لبدء محادثة زائر، وستظهر محادثاتك هنا.</div>';return;}
+            const fetchMarket=(endpoint,options={})=>marketFetch(me,endpoint,options);
             holder.innerHTML='<div style="text-align:center;color:#8bf4ff;font-size:11px;padding:12px;">جاري تحميل محادثات السوق...</div>';
             if(!navigator.onLine||window.AlwahaLocalMesh?.isEnabled()){
                 const cached=await window.AlwahaLocalVault?.getMarketConversationIndex?.(me.id)||[];
@@ -4286,21 +4366,21 @@ async function subscribeToMarketConversation() {
             }
 
             const filter=`or=(buyer_id.eq.${encodeURIComponent(me.id)},seller_id.eq.${encodeURIComponent(me.id)})&order=created_at.desc&limit=100`;
-            let rows=await supabaseFetch(`market_conversations?select=id,product_id,buyer_id,seller_id,created_at,archived_at,retention_until,retention_notice_sent_at,delete_approved_by_buyer_at,delete_approved_by_seller_at&${filter}`);
+            let rows=await fetchMarket(`market_conversations?select=id,product_id,buyer_id,seller_id,created_at,archived_at,retention_until,retention_notice_sent_at,delete_approved_by_buyer_at,delete_approved_by_seller_at&${filter}`);
             if(requestId!==marketConversationsRenderRequestId)return;
-            if(!Array.isArray(rows))rows=await supabaseFetch(`market_conversations?select=id,product_id,buyer_id,seller_id,created_at&${filter}`);
+            if(!Array.isArray(rows))rows=await fetchMarket(`market_conversations?select=id,product_id,buyer_id,seller_id,created_at&${filter}`);
             if(requestId!==marketConversationsRenderRequestId)return;
             if(!Array.isArray(rows)){const e=window.__alwahaLastApiError||{};holder.innerHTML=`<div style="text-align:center;color:#ffb1c5;font-size:11px;padding:14px;">تعذر تحميل محادثات السوق (${escapeHtml(e.status||'اتصال')}).</div>`;return;}
-            if(!rows.length){holder.innerHTML='<div style="text-align:center;color:#9fb1c8;font-size:11px;padding:14px;">لا توجد محادثات سوق بعد. افتح إعلاناً واضغط «هل ما زال متوفرًا؟» لبدء محادثة مع البائع.</div>';return;}
+            if(!rows.length){holder.innerHTML='<div style="text-align:center;color:#9fb1c8;font-size:11px;padding:14px;">لا توجد محادثات سوق بعد. افتح إعلانًا واضغط «تواصل للشراء» لبدء محادثة مع البائع.</div>';return;}
             const ids=rows.map(r=>String(r.id)),productIds=[...new Set(rows.map(r=>r.product_id).filter(v=>v!==null&&v!==undefined).map(String))],peerIds=[...new Set(rows.map(r=>r.buyer_id===me.id?r.seller_id:r.buyer_id))],idFilter=ids.map(encodeURIComponent).join(',');
             const [products,users,messages,transactions,snapshots]=await Promise.all([
-                productIds.length?supabaseFetch(`products?id=in.(${productIds.map(encodeURIComponent).join(',')})&select=id,title,status`):Promise.resolve([]),
-                peerIds.length?supabaseFetch(`user_directory?id=in.(${peerIds.map(encodeURIComponent).join(',')})&select=id,first_name,last_name,avatar_url,username`):Promise.resolve([]),
-                supabaseFetch(`market_messages?conversation_id=in.(${idFilter})&select=id,conversation_id,sender_id,message,created_at,read_at&order=created_at.desc&limit=500`),
-                supabaseFetch(`market_transactions?conversation_id=in.(${idFilter})&select=id,conversation_id,listing_snapshot,guarantee_days,guarantee_expires_at,retention_until,status,retention_notice_sent_at,delete_approved_by_buyer_at,delete_approved_by_seller_at&order=created_at.desc&limit=100`),
-                supabaseFetch(`market_conversations?id=in.(${idFilter})&select=id,listing_snapshot`)
+                productIds.length?fetchMarket(`products?id=in.(${productIds.map(encodeURIComponent).join(',')})&select=id,title,status`):Promise.resolve([]),
+                !me.is_anonymous&&peerIds.length?fetchMarket(`user_directory?id=in.(${peerIds.map(encodeURIComponent).join(',')})&select=id,first_name,last_name,avatar_url,username`):Promise.resolve([]),
+                fetchMarket(`market_messages?conversation_id=in.(${idFilter})&select=id,conversation_id,sender_id,message,created_at,read_at&order=created_at.desc&limit=500`),
+                fetchMarket(`market_transactions?conversation_id=in.(${idFilter})&select=id,conversation_id,listing_snapshot,guarantee_days,guarantee_expires_at,retention_until,status,retention_notice_sent_at,delete_approved_by_buyer_at,delete_approved_by_seller_at&order=created_at.desc&limit=100`),
+                fetchMarket(`market_conversations?id=in.(${idFilter})&select=id,listing_snapshot`)
             ]);
-            const activeUser=await getCurrentAuthUser();
+            const activeUser=await getCurrentMarketActor();
             if(requestId!==marketConversationsRenderRequestId||activeUser?.id!==me.id)return;
             const pm=new Map((Array.isArray(products)?products:[]).map(r=>[String(r.id),r])),um=new Map((Array.isArray(users)?users:[]).map(r=>[String(r.id),r])),txm=new Map((Array.isArray(transactions)?transactions:[]).map(r=>[String(r.conversation_id),r])),sm=new Map((Array.isArray(snapshots)?snapshots:[]).map(r=>[String(r.id),r.listing_snapshot||{}])),latest=new Map(),unread=new Map();
             (Array.isArray(messages)?messages:[]).forEach(m=>{const id=String(m.conversation_id);if(!latest.has(id))latest.set(id,m);if(m.sender_id!==me.id&&!m.read_at)unread.set(id,(unread.get(id)||0)+1);});
@@ -4311,19 +4391,20 @@ async function subscribeToMarketConversation() {
             window.AlwahaLocalVault?.saveMarketConversationIndex?.(me.id,cachedIndex).catch(error=>console.warn('[Alwaha Vault] market index cache failed:',error));
             holder.innerHTML=rows.map(c=>{
                 const id=String(c.id),peerId=c.buyer_id===me.id?c.seller_id:c.buyer_id,peer=um.get(String(peerId))||{},product=pm.get(String(c.product_id))||{},transaction=txm.get(id),snapshot=transaction?.listing_snapshot||sm.get(id)||{};
-                const name=([peer.first_name||'',peer.last_name||''].join(' ').trim()||peer.username||'مستخدم'),last=latest.get(id),preview=last?.message||'بدأت محادثة بخصوص الإعلان',productTitle=product.title||snapshot.title||'إعلان محفوظ بعد الحذف';
+                const name=me.is_anonymous?'البائع':([peer.first_name||'',peer.last_name||''].join(' ').trim()||peer.username||'مستخدم'),last=latest.get(id),preview=last?.message||'بدأت محادثة بخصوص الإعلان',productTitle=product.title||snapshot.title||'إعلان محفوظ بعد الحذف';
                 const badge=unread.get(id)?`<span style="background:#ff5d9e;color:#160915;border-radius:12px;padding:3px 7px;font-size:9px;font-weight:800;">${unread.get(id)} جديدة</span>`:'';
                 const buyer=c.buyer_id===me.id,ownConsent=buyer?c.delete_approved_by_buyer_at:c.delete_approved_by_seller_at,otherConsent=buyer?c.delete_approved_by_seller_at:c.delete_approved_by_buyer_at;
-                const consentUi=c.retention_notice_sent_at?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;margin-top:5px;border:1px solid #ffd86b33;border-radius:9px;background:#ffd86b0a;font-size:9px;color:#d9c99c;"><span>الأرشيف: ${ownConsent?'وافقتَ على الحذف':'لم توافق بعد'} · الطرف الآخر: ${otherConsent?'وافق':'لم يوافق بعد'}</span><button type="button" onclick="approveMarketArchiveDeletion('conversation','${escapeJs(id)}',${ownConsent?'false':'true'})" style="border:0;border-radius:7px;padding:6px 9px;background:${ownConsent?'#493044':'#173a2b'};color:${ownConsent?'#ffd1df':'#a8ffd7'};font:10px Cairo,sans-serif;">${ownConsent?'إلغاء موافقتي':'الموافقة على حذف الأرشيف'}</button></div>`:'';
+                const consentUi=!me.is_anonymous&&c.retention_notice_sent_at?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;margin-top:5px;border:1px solid #ffd86b33;border-radius:9px;background:#ffd86b0a;font-size:9px;color:#d9c99c;"><span>الأرشيف: ${ownConsent?'وافقتَ على الحذف':'لم توافق بعد'} · الطرف الآخر: ${otherConsent?'وافق':'لم يوافق بعد'}</span><button type="button" onclick="approveMarketArchiveDeletion('conversation','${escapeJs(id)}',${ownConsent?'false':'true'})" style="border:0;border-radius:7px;padding:6px 9px;background:${ownConsent?'#493044':'#173a2b'};color:${ownConsent?'#ffd1df':'#a8ffd7'};font:10px Cairo,sans-serif;">${ownConsent?'إلغاء موافقتي':'الموافقة على حذف الأرشيف'}</button></div>`:'';
                 return `<article style="margin:0 0 8px;padding:6px;border:1px solid #8bf4ff20;border-radius:13px;background:#ffffff04;"><button type="button" onclick="openMarketConversationChat('${escapeJs(id)}','${escapeJs(name)} · ${escapeJs(productTitle)}','${escapeJs(peerId)}')" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:5px;border:0;background:transparent;color:#fff;">
                     <img src="${escapeHtml(peer.avatar_url||'icon.png')}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto;">
                     <span style="min-width:0;flex:1;display:block;"><span style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:#8bf4ff;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(name)}</span>${badge}</span><span style="display:block;font-size:10px;color:#ffd86b;margin-top:2px;">${escapeHtml(productTitle)}</span><span style="display:block;font-size:10px;color:#a9b7c9;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(preview)}</span></span></button>${consentUi}</article>`;
             }).join('');
         }
-        async function hasMarketDeliverySchema() {
+        async function hasMarketDeliverySchema(actor = null) {
             if (marketDeliverySchemaReady === true) return true;
             if (marketDeliverySchemaReady === false) return false;
-            const columns = await supabaseFetch('market_transactions?select=fulfillment_method,delivery_status,delivery_recipient_name,delivery_recipient_phone,delivery_address,delivery_instructions,delivery_fee,delivery_provider,tracking_reference,delivery_updated_at,delivered_at&limit=0');
+            const endpoint='market_transactions?select=fulfillment_method,delivery_status,delivery_recipient_name,delivery_recipient_phone,delivery_address,delivery_instructions,delivery_fee,delivery_provider,tracking_reference,delivery_updated_at,delivered_at&limit=0';
+            const columns = actor ? await marketFetch(actor,endpoint) : await supabaseFetch(endpoint);
             marketDeliverySchemaReady = Array.isArray(columns);
             return marketDeliverySchemaReady;
         }
@@ -4344,8 +4425,8 @@ async function subscribeToMarketConversation() {
         }
 
         async function requestMarketDelivery(transactionId) {
-            const me=await requireAuthenticatedUser('سجّل الدخول أولاً لطلب التوصيل.');if(!me)return;
-            if(!(await detectMarketTransactionSchema()) || !(await hasMarketDeliverySchema()))
+            const me=await requireMarketActor('افتح السوق أولاً لطلب التوصيل.',false);if(!me)return;
+            if(!(await detectMarketTransactionSchema(me)) || !(await hasMarketDeliverySchema(me)))
                 return triggerToastNotification('ميزة التوصيل تحتاج إلى تحديث مخطط قاعدة البيانات أولاً. لم يتم إرسال بياناتك.','info');
             const recipient=window.prompt('اسم مستلم الطلب:','');
             if(recipient===null)return;
@@ -4358,7 +4439,7 @@ async function subscribeToMarketConversation() {
             if(!recipient.trim()||!phone.trim()||address.trim().length<5)
                 return triggerToastNotification('أكمل اسم المستلم ورقم الهاتف والعنوان قبل إرسال طلب التوصيل.','error');
             if(!window.confirm('سيتم حفظ العنوان ورقم الهاتف داخل سجل المعاملة الخاص بالمشتري والبائع فقط، ولن يظهر الإعلان للعامة. هل تريد إرسال طلب التوصيل؟'))return;
-            const result=await supabaseFetch('rpc/request_market_delivery',{
+            const result=await marketFetch(me,'rpc/request_market_delivery',{
                 method:'POST',
                 body:JSON.stringify({
                     p_transaction_id:transactionId,
@@ -4413,7 +4494,7 @@ async function subscribeToMarketConversation() {
         async function renderMarketTransactionsList() {
             const requestId=++marketTransactionsRenderRequestId;
             const holder=document.getElementById('market-transactions-container');if(!holder)return;
-            const me=await getCurrentAuthUser();if(requestId!==marketTransactionsRenderRequestId)return;if(!me){holder.innerHTML='<div style="color:#9fb1c8;font-size:10px;text-align:center;padding:8px;">سجّل الدخول لعرض سجلك.</div>';return;}
+            const me=await getCurrentMarketActor();if(requestId!==marketTransactionsRenderRequestId)return;if(!me){holder.innerHTML='<div style="color:#9fb1c8;font-size:10px;text-align:center;padding:8px;">لا توجد معاملات مسجلة لهذا الزائر بعد.</div>';return;}
             const offlineView=!navigator.onLine||Boolean(window.AlwahaLocalMesh?.isEnabled());
             holder.innerHTML='<div style="color:#8bf4ff;font-size:10px;text-align:center;padding:8px;">جاري تحميل سجل المعاملات...</div>';
             let rows=null,deliveryReady=false;
@@ -4421,14 +4502,14 @@ async function subscribeToMarketConversation() {
                 rows=await window.AlwahaLocalVault?.getAccountViewCache?.(me.id,'market-transactions');
                 deliveryReady=Array.isArray(rows)&&rows.some(tx=>Object.prototype.hasOwnProperty.call(tx,'delivery_status')||Object.prototype.hasOwnProperty.call(tx,'delivery_address'));
             }else{
-                if(!(await detectMarketTransactionSchema())){if(requestId!==marketTransactionsRenderRequestId)return;holder.innerHTML='<div role="status" style="color:#ffd86b;font-size:10px;text-align:center;padding:12px;line-height:1.8;">تعذر التحقق من مخطط سجل المعاملات. لم يتم تحميل السجل؛ راجع حالة الخدمة ثم أعد المحاولة.</div>';return;}
-                deliveryReady=await hasMarketDeliverySchema();
+                if(!(await detectMarketTransactionSchema(me))){if(requestId!==marketTransactionsRenderRequestId)return;holder.innerHTML='<div role="status" style="color:#ffd86b;font-size:10px;text-align:center;padding:12px;line-height:1.8;">تعذر التحقق من مخطط سجل المعاملات. لم يتم تحميل السجل؛ راجع حالة الخدمة ثم أعد المحاولة.</div>';return;}
+                deliveryReady=await hasMarketDeliverySchema(me);
                 const baseFields='id,conversation_id,product_id,buyer_id,seller_id,listing_snapshot,agreement_note,guarantee_days,sold_at,guarantee_expires_at,retention_until,retention_notice_sent_at,delete_approved_by_buyer_at,delete_approved_by_seller_at,buyer_confirmed_at,status';
                 const deliveryFields=deliveryReady?',fulfillment_method,delivery_status,delivery_recipient_name,delivery_recipient_phone,delivery_address,delivery_instructions,delivery_fee,delivery_provider,tracking_reference,delivery_updated_at,delivered_at':'';
-                rows=await supabaseFetch(`market_transactions?or=(buyer_id.eq.${encodeURIComponent(me.id)},seller_id.eq.${encodeURIComponent(me.id)})&select=${baseFields}${deliveryFields}&order=created_at.desc&limit=100`);
+                rows=await marketFetch(me,`market_transactions?or=(buyer_id.eq.${encodeURIComponent(me.id)},seller_id.eq.${encodeURIComponent(me.id)})&select=${baseFields}${deliveryFields}&order=created_at.desc&limit=100`);
                 if(Array.isArray(rows))void window.AlwahaLocalVault?.saveAccountViewCache?.(me.id,'market-transactions',rows).catch(error=>console.warn('[Alwaha Vault] market transaction cache failed:',error));
             }
-            const activeUser=await getCurrentAuthUser();
+            const activeUser=await getCurrentMarketActor();
             if(requestId!==marketTransactionsRenderRequestId||activeUser?.id!==me.id)return;
             if(!Array.isArray(rows)){const e=window.__alwahaLastApiError||{};holder.innerHTML=`<div style="color:#ffb1c5;font-size:10px;text-align:center;padding:8px;">سجل المعاملات غير متاح (${escapeHtml(e.status||'قاعدة البيانات')}). لا توجد نسخة محلية لهذا الجهاز بعد.</div>`;return;}
             if(!rows.length){holder.innerHTML='<div style="color:#9fb1c8;font-size:10px;text-align:center;padding:8px;">لا توجد معاملات مسجلة بعد.</div>';return;}
@@ -4470,7 +4551,7 @@ async function subscribeToMarketConversation() {
                             ?'<button type="button" onclick="requestMarketDelivery(\''+escapeJs(tx.id)+'\')" style="margin-top:8px;background:#16445a;color:#bdeeff;border:0;border-radius:8px;padding:7px 10px;font:11px Cairo,sans-serif;">طلب توصيل إلى عنواني</button><div style="font-size:8px;color:#a9bfd2;margin-top:4px;">يمكنك أيضاً الاتفاق مع البائع على الاستلام الشخصي؛ لا توجد رسوم أو شركة شحن مفروضة تلقائياً.</div>'
                             :'';
                 const ownConsent=buyer?tx.delete_approved_by_buyer_at:tx.delete_approved_by_seller_at,otherConsent=buyer?tx.delete_approved_by_seller_at:tx.delete_approved_by_buyer_at;
-                const consentUi=!offlineView&&tx.retention_notice_sent_at&&tx.status==='archived'?`<div style="margin-top:8px;padding:8px;border:1px solid #ffd86b33;border-radius:9px;background:#ffd86b0a;color:#d9c99c;font-size:9px;line-height:1.8;">الحذف الاختياري: موافقتك ${ownConsent?'مسجلة':'غير مسجلة'} · موافقة الطرف الآخر ${otherConsent?'مسجلة':'غير مسجلة'}. لا يتم حذف سجل المعاملة أو الضمان تلقائياً؛ يلزم موافقة الطرفين وانقضاء مهلة 7 أيام كاملة بعد الإشعار.<br><button type="button" onclick="approveMarketArchiveDeletion('transaction','${escapeJs(tx.id)}',${ownConsent?'false':'true'})" style="margin-top:6px;border:0;border-radius:7px;padding:6px 9px;background:${ownConsent?'#493044':'#173a2b'};color:${ownConsent?'#ffd1df':'#a8ffd7'};font:10px Cairo,sans-serif;">${ownConsent?'إلغاء موافقتي':'الموافقة على حذف سجل الأرشيف'}</button></div>`:'';
+                const consentUi=!me.is_anonymous&&!offlineView&&tx.retention_notice_sent_at&&tx.status==='archived'?`<div style="margin-top:8px;padding:8px;border:1px solid #ffd86b33;border-radius:9px;background:#ffd86b0a;color:#d9c99c;font-size:9px;line-height:1.8;">الحذف الاختياري: موافقتك ${ownConsent?'مسجلة':'غير مسجلة'} · موافقة الطرف الآخر ${otherConsent?'مسجلة':'غير مسجلة'}. لا يتم حذف سجل المعاملة أو الضمان تلقائياً؛ يلزم موافقة الطرفين وانقضاء مهلة 7 أيام كاملة بعد الإشعار.<br><button type="button" onclick="approveMarketArchiveDeletion('transaction','${escapeJs(tx.id)}',${ownConsent?'false':'true'})" style="margin-top:6px;border:0;border-radius:7px;padding:6px 9px;background:${ownConsent?'#493044':'#173a2b'};color:${ownConsent?'#ffd1df':'#a8ffd7'};font:10px Cairo,sans-serif;">${ownConsent?'إلغاء موافقتي':'الموافقة على حذف سجل الأرشيف'}</button></div>`:'';
                 return `<article style="padding:10px;margin:0 0 8px;border:1px solid #8bf4ff25;border-radius:12px;background:#ffffff07;">
                   <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong style="font-size:11px;color:#8bf4ff;">${escapeHtml(snap.title||'معاملة محفوظة')}</strong><span style="font-size:9px;color:#a8ffd7;">${role} · ${tx.status==='disputed'?'قيد اعتراض — محفوظة':tx.status==='archived'?'مؤرشفة':'نشطة'}</span></div>
                   <div style="font-size:10px;color:#ffd86b;margin-top:4px;">${escapeHtml(snap.price||'السعر غير مسجل')} · ${escapeHtml(snap.category||'أخرى')}</div>
@@ -4481,11 +4562,11 @@ async function subscribeToMarketConversation() {
         }
 
         async function confirmMarketTransactionReceipt(transactionId) {
-            const me=await requireAuthenticatedUser('سجّل الدخول أولاً.');if(!me)return;
-            if(!(await detectMarketTransactionSchema()))return triggerToastNotification('تعذر التحقق من مخطط سجل المعاملات؛ لم يتم تأكيد الاستلام.','info');
-            const deliveryReady=await hasMarketDeliverySchema();
+            const me=await requireMarketActor('افتح السوق أولاً لتأكيد الاستلام.',false);if(!me)return;
+            if(!(await detectMarketTransactionSchema(me)))return triggerToastNotification('تعذر التحقق من مخطط سجل المعاملات؛ لم يتم تأكيد الاستلام.','info');
+            const deliveryReady=await hasMarketDeliverySchema(me);
             const select=deliveryReady?'id,buyer_confirmed_at,fulfillment_method,delivery_status':'id,buyer_confirmed_at';
-            const rows=await supabaseFetch(`market_transactions?id=eq.${encodeURIComponent(transactionId)}&buyer_id=eq.${encodeURIComponent(me.id)}&select=${select}&limit=1`);
+            const rows=await marketFetch(me,`market_transactions?id=eq.${encodeURIComponent(transactionId)}&buyer_id=eq.${encodeURIComponent(me.id)}&select=${select}&limit=1`);
             if(!Array.isArray(rows)||!rows.length)return triggerToastNotification('تعذر التحقق من حالة الاستلام. حدّث السجل ثم أعد المحاولة.','error');
             const tx=rows[0];if(tx.buyer_confirmed_at)return triggerToastNotification('تم تسجيل استلام هذه المعاملة سابقاً.','info');
             if(tx.fulfillment_method==='delivery'&&tx.delivery_status!=='out_for_delivery')return triggerToastNotification('لا يمكن تأكيد الاستلام قبل أن يسجل البائع خروج الطلب للتسليم.','info');
@@ -4494,7 +4575,7 @@ async function subscribeToMarketConversation() {
             const body=tx.fulfillment_method==='delivery'
                 ?{buyer_confirmed_at:now,delivery_status:'delivered',delivered_at:now,delivery_updated_at:now}
                 :{buyer_confirmed_at:now};
-            const result=await supabaseFetch(`market_transactions?id=eq.${encodeURIComponent(transactionId)}&buyer_id=eq.${encodeURIComponent(me.id)}&buyer_confirmed_at=is.null`,{method:'PATCH',body:JSON.stringify(body),prefer:'return=representation'});
+            const result=await marketFetch(me,`market_transactions?id=eq.${encodeURIComponent(transactionId)}&buyer_id=eq.${encodeURIComponent(me.id)}&buyer_confirmed_at=is.null`,{method:'PATCH',body:JSON.stringify(body),prefer:'return=representation'});
             if(!Array.isArray(result)||!result.length)return triggerToastNotification('تعذر تسجيل الاستلام. تحقق من صلاحيات قاعدة البيانات أو حالة التوصيل.','error');
             triggerToastNotification(tx.fulfillment_method==='delivery'?'تم تأكيد استلام التوصيل وإغلاق مسار الطلب.':'تم تسجيل استلام السلعة في سجل المعاملة.','success');await renderMarketTransactionsList();
         }
@@ -4511,10 +4592,12 @@ async function approveMarketArchiveDeletion(recordType,recordId,approve=true) {
             await renderMarketConversationsList();await renderMarketTransactionsList();
         }
         async function startMarketSellerChatInternal(productId,title,sellerId) {
-            const me=await requireAuthenticatedUser('سجّل الدخول للتواصل مع البائع.');if(!me)return;
+            const me=await requireMarketActor('سجّل الدخول للتواصل مع البائع.',true);if(!me)return;
             if(!productId||!sellerId||sellerId===me.id)return triggerToastNotification('هذا إعلانك؛ افتح قسم «سلعي» لإدارته.','info');
+            if(me.is_anonymous&&(window.AlwahaLocalMesh?.isEnabled()||navigator.onLine===false))return triggerToastNotification('جلسة الزائر تعمل عند الاتصال بالإنترنت. استخدم حسابك المسجل للمحادثات المحلية.','info');
+            const fetchMarket=(endpoint,options={})=>marketFetch(me,endpoint,options);
             closeMarketProductDetails();
-            if(window.AlwahaLocalMesh?.isEnabled()){
+            if(window.AlwahaLocalMesh?.isEnabled()&&!me.is_anonymous){
                 const mesh=window.AlwahaLocalMesh,vault=window.AlwahaLocalVault;
                 const trusted=await mesh.getPeerByAccountId(sellerId);
                 if(!trusted)return triggerToastNotification('للتواصل المجاني، يجب أن يوثّق كل منكما جهاز الطرف الآخر في شاشة الشبكة الحرة أولاً.','info');
@@ -4533,19 +4616,25 @@ async function approveMarketArchiveDeletion(recordType,recordId,approve=true) {
                 triggerToastNotification('تم فتح محادثة سوق محلية مشفّرة دون خادم؛ ستصل للطرف الآخر عند وجود اتصال مباشر موثوق.','success');
                 return String(conversation.id);
             }
-            let rows=await supabaseFetch(`market_conversations?product_id=eq.${encodeURIComponent(productId)}&buyer_id=eq.${encodeURIComponent(me.id)}&select=id,product_id,buyer_id,seller_id&limit=1`);
+            const query='market_conversations?product_id=eq.'+encodeURIComponent(productId)+'&buyer_id=eq.'+encodeURIComponent(me.id)+'&select=id,product_id,buyer_id,seller_id&limit=1';
+            let rows=await fetchMarket(query);
             let conversation=Array.isArray(rows)?rows[0]:null;
             if(!conversation){
-                const created=await supabaseFetch('market_conversations',{method:'POST',body:JSON.stringify({product_id:Number(productId),buyer_id:me.id,seller_id:sellerId})});
+                const created=await fetchMarket('market_conversations',{method:'POST',body:JSON.stringify({product_id:Number(productId),buyer_id:me.id,seller_id:sellerId})});
                 conversation=Array.isArray(created)?created[0]:null;
-                if(!conversation){rows=await supabaseFetch(`market_conversations?product_id=eq.${encodeURIComponent(productId)}&buyer_id=eq.${encodeURIComponent(me.id)}&select=id,product_id,buyer_id,seller_id&limit=1`);conversation=Array.isArray(rows)?rows[0]:null;}
+                if(!conversation){rows=await fetchMarket(query);conversation=Array.isArray(rows)?rows[0]:null;}
             }
             if(!conversation?.id){const e=window.__alwahaLastApiError||{};return triggerToastNotification(e.status===403?'تعذر بدء المحادثة: الإعلان غير متاح أو لا يطابق البائع.':'تعذر بدء محادثة السوق. تحقق من الاتصال وحالة الإعلان.','error');}
-            const users=await supabaseFetch(`user_directory?id=eq.${encodeURIComponent(sellerId)}&select=id,first_name,last_name,username&limit=1`),peer=Array.isArray(users)?users[0]:null;
-            const name=peer?([peer.first_name||'',peer.last_name||''].join(' ').trim()||peer.username||'البائع'):'البائع';
-            await openMarketConversationChat(conversation.id,`بائع الإعلان: ${title||'منتج'} · ${name}`,sellerId);
-            const input=document.getElementById('market-chat-input');if(input&&!input.value.trim()){input.value=`السلام عليكم، هل ما زال المنتج «${String(title||'المنتج').slice(0,120)}» متوفرًا؟`;input.focus({preventScroll:true});}
-            triggerToastNotification('محادثة السوق مستقلة عن طلبات الصداقة. اكتب رسالتك واضغط إرسال.','info');
+            let name='البائع';
+            if(!me.is_anonymous){
+                const users=await fetchMarket('user_directory?id=eq.'+encodeURIComponent(sellerId)+'&select=id,first_name,last_name,username&limit=1');
+                const peer=Array.isArray(users)?users[0]:null;
+                name=peer?([peer.first_name||'',peer.last_name||''].join(' ').trim()||peer.username||'البائع'):'البائع';
+            }
+            await openMarketConversationChat(conversation.id,'بائع الإعلان: '+String(title||'منتج')+' · '+name,sellerId);
+            const input=document.getElementById('market-chat-input');if(input&&!input.value.trim()){input.value='السلام عليكم، هل ما زال المنتج «'+String(title||'المنتج').slice(0,120)+'» متوفرًا؟';input.focus({preventScroll:true});}
+            triggerToastNotification(me.is_anonymous?'تم فتح محادثة زائر مؤقتة. راسل البائع مباشرة من هنا.':'محادثة السوق مستقلة عن طلبات الصداقة. اكتب رسالتك واضغط إرسال.','info');
+            void subscribeToMarketInbox();
             return String(conversation.id);
         }
 
@@ -5847,7 +5936,15 @@ async function renderConversationsList(){
             triggerToastNotification('أُغلقت شاشة المكالمة.', 'info');
         }
 
-        function switchMarketSubView(view) {
+        async function switchMarketSubView(view) {
+            if(view==='sell'||view==='my-items'){
+                const account=await getCurrentAuthUser();
+                if(!account||account.is_anonymous===true){
+                    triggerToastNotification('التصفح والشراء متاحان للزائر. لعرض أو نشر إعلاناتك سجّل الدخول بحساب دائم.','info');
+                    openSubProfileView('sub-prof-login');
+                    return;
+                }
+            }
             const buyView = document.getElementById('market-buy-view');
             const sellView = document.getElementById('market-sell-view');
             const myItemsView = document.getElementById('market-my-items-view');
@@ -5872,18 +5969,19 @@ async function detectMarketLifecycleSchema() {
             })().catch(()=>false).finally(()=>{marketLifecycleSchemaPromise=null;});
             return marketLifecycleSchemaPromise;
         }
-        async function detectMarketTransactionSchema() {
+        async function detectMarketTransactionSchema(actor = null) {
             if (marketTransactionSchemaReady === true) return true;
             if (marketTransactionSchemaReady === false) return false;
             if (marketTransactionSchemaPromise) return marketTransactionSchemaPromise;
             marketTransactionSchemaPromise = (async () => {
-                const transactions = await supabaseFetch('market_transactions?select=id&limit=0');
+                const transactions = actor ? await marketFetch(actor,'market_transactions?select=id&limit=0') : await supabaseFetch('market_transactions?select=id&limit=0');
                 if (!Array.isArray(transactions)) {
                     const status = Number(window.__alwahaLastApiError?.status || 0);
                     if (status === 400 || status === 404) marketTransactionSchemaReady = false;
                     return false;
                 }
-                const conversations = await supabaseFetch('market_conversations?select=id,listing_snapshot,archived_at,retention_until,retention_notice_sent_at,delete_approved_by_buyer_at,delete_approved_by_seller_at&limit=0');
+                const conversationEndpoint='market_conversations?select=id,listing_snapshot,archived_at,retention_until,retention_notice_sent_at,delete_approved_by_buyer_at,delete_approved_by_seller_at&limit=0';
+                const conversations = actor ? await marketFetch(actor,conversationEndpoint) : await supabaseFetch(conversationEndpoint);
                 if (!Array.isArray(conversations)) {
                     const status = Number(window.__alwahaLastApiError?.status || 0);
                     if (status === 400 || status === 404) marketTransactionSchemaReady = false;
@@ -6131,7 +6229,7 @@ async function submitNewProductToMarket() {
                   ${prod.promoted_until&&Date.parse(prod.promoted_until)>Date.now()?'<div style="font-size:9px;color:#ffd86b;margin-bottom:7px;">✦ إعلان مروّج</div>':''}
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button type="button" class="btn-action" ${requiresInternet?'disabled aria-disabled="true" title="يحتاج اتصالاً بالإنترنت"':''} style="flex:1;background:#253449;color:#fff;padding:8px 6px;border-radius:6px;font-size:10px;${requiresInternet?'opacity:.5;':''}" ${requiresInternet?'':'onclick="openMarketProductDetails(\''+escapeJs(prod.id)+'\')"'}><i class="fa-solid fa-circle-info"></i> التفاصيل</button>
-                    <button type="button" class="btn-action" ${requiresInternet?'disabled aria-disabled="true" title="يحتاج اتصالاً بالإنترنت"':''} style="flex:1;background:linear-gradient(90deg,#00ffff,#3a86ff);color:#000;padding:8px 6px;border-radius:6px;font-size:10px;${requiresInternet?'opacity:.5;':''}" ${requiresInternet?'':'onclick="contactMarketSeller(\''+escapeJs(prod.id)+'\',\''+escapeJs(prod.title||'المنتج')+'\',\''+escapeJs(prod.seller_id||'')+'\')"'}><i class="fa-solid fa-comments"></i> هل ما زال متوفرًا؟</button>
+                    <button type="button" class="btn-action" ${requiresInternet?'disabled aria-disabled="true" title="يحتاج اتصالاً بالإنترنت"':''} style="flex:1;background:linear-gradient(90deg,#00ffff,#3a86ff);color:#000;padding:8px 6px;border-radius:6px;font-size:10px;${requiresInternet?'opacity:.5;':''}" ${requiresInternet?'':'onclick="contactMarketSeller(\''+escapeJs(prod.id)+'\',\''+escapeJs(prod.title||'المنتج')+'\',\''+escapeJs(prod.seller_id||'')+'\')"'}><i class="fa-solid fa-comments"></i> تواصل للشراء</button>
                   </div>
                 </article>`;
             }).join('');
@@ -6147,7 +6245,7 @@ async function submitNewProductToMarket() {
             const urls=Array.isArray(product.image_urls)?product.image_urls.filter(url=>typeof url==='string'&&/^https?:\/\//i.test(url)).slice(0,6):[];
             if(!urls.length&&typeof product.image_url==='string'&&/^https?:\/\//i.test(product.image_url))urls.push(product.image_url);
             const images=urls.length?`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;">${urls.map(url=>`<img src="${escapeHtml(url)}" alt="" loading="lazy" style="width:100%;max-height:190px;object-fit:contain;background:#050914;border-radius:10px;">`).join('')}</div>`:'<img src="icon.png" alt="" style="width:100%;max-height:160px;object-fit:contain;margin:12px 0;">';
-            const me=await getCurrentAuthUser();
+            const me=await getCurrentMarketActor();
             let sellerRatingSummary='';
             if(!window.AlwahaLocalMesh?.isEnabled()&&await detectMarketLifecycleSchema()) {
                 const ratingRows=await supabaseFetch(`marketplace_reviews?seller_id=eq.${encodeURIComponent(product.seller_id)}&select=rating&limit=200`);
@@ -6157,14 +6255,21 @@ async function submitNewProductToMarket() {
                 } else if(Array.isArray(ratingRows)) sellerRatingSummary='<div style="font-size:10px;color:#9fb1c8;margin-bottom:9px;">لا توجد تقييمات موثقة بعد.</div>';
             }
             let canReview=false;
-            if(me && product.status==='sold' && product.seller_id!==me.id && typeof supabaseClient?.rpc==='function') {
+            if(me && !me.is_anonymous && product.status==='sold' && product.seller_id!==me.id && typeof supabaseClient?.rpc==='function') {
                 try {
                     const {data,error}=await supabaseClient.rpc('can_review_marketplace_product',{p_product_id:Number(product.id),p_seller_id:product.seller_id});
                     canReview=!error && data===true;
                 } catch(error) { console.warn('[Alwaha Market] Review eligibility check failed:',error); }
             }
             const reviewControls=canReview?`<div style="margin-top:12px;border:1px solid #8cffc144;padding:11px;border-radius:11px;"><h4 style="margin:0 0 8px;color:#8cffc1;font-size:12px;">قيّم البائع بعد استلام السلعة</h4><label style="font-size:10px;color:#a9bfd2;display:block;margin-bottom:5px;">التقييم من 1 إلى 5 نجوم</label><select id="market-review-rating-${escapeHtml(product.id)}" style="width:100%;background:#101a2b;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:9px;margin-bottom:7px;"><option value="">اختر التقييم</option><option value="5">★★★★★ ممتاز</option><option value="4">★★★★ جيد جدًا</option><option value="3">★★★ مقبول</option><option value="2">★★ يحتاج تحسين</option><option value="1">★ تجربة سيئة</option></select><textarea id="market-review-text-${escapeHtml(product.id)}" maxlength="1000" rows="3" placeholder="ملاحظاتك (اختياري)" style="width:100%;background:#0b0f19;color:#fff;border:1px solid #ffffff30;border-radius:8px;padding:9px;font:inherit;font-size:11px;"></textarea><button type="button" class="btn-action" style="width:100%;margin-top:7px;background:#173a2b;color:#8cffc1;padding:10px;border-radius:9px;" onclick="submitMarketplaceReview('${escapeJs(product.id)}','${escapeJs(product.seller_id)}')">إرسال التقييم</button></div>`:'';
-            const message=!me?'<div style="color:#9fb1c8;font-size:11px;text-align:center;padding:8px;">سجّل الدخول للتواصل مع البائع أو الإبلاغ عن إعلان.</div>':(product.seller_id===me.id?`<div style="color:#9fb1c8;font-size:11px;text-align:center;padding:8px;">هذا إعلانك؛ يمكنك تعديله أو تغيير حالته من «سلعي».</div>`:`<button type="button" class="btn-action" style="width:100%;background:linear-gradient(120deg,#8bf4ff,#a8ffd7);color:#091223;padding:11px;border-radius:10px;font-weight:bold;" onclick="contactMarketSeller('${escapeJs(product.id)}','${escapeJs(product.title||'المنتج')}','${escapeJs(product.seller_id)}')"><i class="fa-solid fa-comments"></i> اسأل: هل ما زال المنتج متوفرًا؟</button><button type="button" class="btn-action" style="width:100%;margin-top:7px;background:#174c42;color:#d8fff5;padding:10px;border-radius:10px;" onclick="callMarketSeller('${escapeJs(product.id)}','${escapeJs(product.title||'المنتج')}','${escapeJs(product.seller_id)}')" aria-label="اتصال صوتي موثق بالبائع"><i class="fa-solid fa-phone"></i> اتصال صوتي بالبائع</button><button type="button" class="btn-action" style="width:100%;margin-top:7px;background:#253449;color:#fff;padding:10px;border-radius:10px;" onclick="openPublicUserProfile('${escapeJs(product.seller_id)}')"><i class="fa-solid fa-user"></i> عرض ملف البائع</button><button type="button" class="btn-action" style="width:100%;margin-top:7px;background:#401e2d;color:#ffb1c5;padding:10px;border-radius:10px;" onclick="reportMarketplaceItem('${escapeJs(product.id)}','${escapeJs(product.seller_id)}')"><i class="fa-solid fa-flag"></i> الإبلاغ عن إعلان</button>`);
+            const canCall=!!me&&!me.is_anonymous;
+            const isOwnListing=!!me&&product.seller_id===me.id;
+            const message=isOwnListing
+                ? '<div style="color:#9fb1c8;font-size:11px;text-align:center;padding:8px;">هذا إعلانك؛ يمكنك تعديله أو تغيير حالته من «سلعي».</div>'
+                : '<button type="button" class="btn-action" style="width:100%;background:linear-gradient(120deg,#8bf4ff,#a8ffd7);color:#091223;padding:11px;border-radius:10px;font-weight:bold;" onclick="contactMarketSeller(\''+escapeJs(product.id)+'\',\''+escapeJs(product.title||'المنتج')+'\',\''+escapeJs(product.seller_id)+'\')"><i class="fa-solid fa-comments"></i> تواصل للشراء مع البائع</button>'
+                  +(canCall?'<button type="button" class="btn-action" style="width:100%;margin-top:7px;background:#174c42;color:#d8fff5;padding:10px;border-radius:10px;" onclick="callMarketSeller(\''+escapeJs(product.id)+'\',\''+escapeJs(product.title||'المنتج')+'\',\''+escapeJs(product.seller_id)+'\')" aria-label="اتصال صوتي موثق بالبائع"><i class="fa-solid fa-phone"></i> اتصال صوتي بالبائع</button>':'')
+                  +'<button type="button" class="btn-action" style="width:100%;margin-top:7px;background:#253449;color:#fff;padding:10px;border-radius:10px;" onclick="openPublicUserProfile(\''+escapeJs(product.seller_id)+'\')"><i class="fa-solid fa-user"></i> عرض ملف البائع</button>'
+                  +(canCall?'<button type="button" class="btn-action" style="width:100%;margin-top:7px;background:#401e2d;color:#ffb1c5;padding:10px;border-radius:10px;" onclick="reportMarketplaceItem(\''+escapeJs(product.id)+'\',\''+escapeJs(product.seller_id)+'\')"><i class="fa-solid fa-flag"></i> الإبلاغ عن إعلان</button>':'');
             const extraReview=reviewControls;
             let modal=document.getElementById('market-product-detail-modal');
             if(!modal){modal=document.createElement('div');modal.id='market-product-detail-modal';modal.className='game-modal-overlay alwaha-fullscreen-layer';document.body.appendChild(modal);}
