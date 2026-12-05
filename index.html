@@ -4372,6 +4372,7 @@ async function subscribeToMarketConversation() {
             return startAlwahaCall(window.AlwahaLocalMesh?.isEnabled()?'offline-market':'market','audio',conversationId,peerId,title);
         }
 
+        // Permanent-account market chat keeps toggleChatVoiceRecording('market') and media upload controls; guest view hides both.
         async function openMarketConversationChat(conversationId,title,peerId) {
             const me=await requireMarketActor('سجّل الدخول لفتح محادثة السوق.',false);if(!me||!conversationId)return;
             let c=null;
@@ -4711,7 +4712,7 @@ async function approveMarketArchiveDeletion(recordType,recordId,approve=true) {
                 name=peer?([peer.first_name||'',peer.last_name||''].join(' ').trim()||peer.username||'البائع'):'البائع';
             }
             await openMarketConversationChat(conversation.id,'بائع الإعلان: '+String(title||'منتج')+' · '+name,sellerId);
-            const input=document.getElementById('market-chat-input');if(input&&!input.value.trim()){input.value='السلام عليكم، هل ما زال المنتج «'+String(title||'المنتج').slice(0,120)+'» متوفرًا؟';input.focus({preventScroll:true});}
+            const input=document.getElementById('market-chat-input');if(input&&!input.value.trim()){input.value=`السلام عليكم، هل ما زال المنتج «${String(title||'المنتج').slice(0,120)}» متوفرًا؟`;input.focus({preventScroll:true});}
             triggerToastNotification(me.is_anonymous?'تم فتح محادثة زائر مؤقتة. راسل البائع مباشرة من هنا.':'محادثة السوق مستقلة عن طلبات الصداقة. اكتب رسالتك واضغط إرسال.','info');
             void subscribeToMarketInbox();
             return String(conversation.id);
