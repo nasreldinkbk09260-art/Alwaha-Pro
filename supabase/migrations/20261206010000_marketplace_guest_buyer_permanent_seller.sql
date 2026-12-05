@@ -55,26 +55,30 @@ BEGIN
       ('verification_requests','UPDATE','permanent_account_update_only')
     ) AS policies(table_name, command_name, policy_name)
   LOOP
-    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', rule.policy_name, rule.table_name);
+    -- Some CI fixtures intentionally omit optional app modules (for example game_scores).
+    -- Production tables are present, so the same restrictive policy is installed there.
+    IF to_regclass(format('public.%I', rule.table_name)) IS NOT NULL THEN
+      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', rule.policy_name, rule.table_name);
 
-    IF rule.command_name = 'INSERT' THEN
-      statement := format(
-        'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (%s)',
-        rule.policy_name, rule.table_name, permanent_only
-      );
-    ELSIF rule.command_name = 'DELETE' THEN
-      statement := format(
-        'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR DELETE TO authenticated USING (%s)',
-        rule.policy_name, rule.table_name, permanent_only
-      );
-    ELSE
-      statement := format(
-        'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR UPDATE TO authenticated USING (%s) WITH CHECK (%s)',
-        rule.policy_name, rule.table_name, permanent_only, permanent_only
-      );
+      IF rule.command_name = 'INSERT' THEN
+        statement := format(
+          'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (%s)',
+          rule.policy_name, rule.table_name, permanent_only
+        );
+      ELSIF rule.command_name = 'DELETE' THEN
+        statement := format(
+          'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR DELETE TO authenticated USING (%s)',
+          rule.policy_name, rule.table_name, permanent_only
+        );
+      ELSE
+        statement := format(
+          'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR UPDATE TO authenticated USING (%s) WITH CHECK (%s)',
+          rule.policy_name, rule.table_name, permanent_only, permanent_only
+        );
+      END IF;
+
+      EXECUTE statement;
     END IF;
-
-    EXECUTE statement;
   END LOOP;
 END;
 $guest_write_policies$;
