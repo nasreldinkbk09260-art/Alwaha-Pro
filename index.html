@@ -4269,6 +4269,19 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             renderMarketReplyPreview();holder.scrollTop=holder.scrollHeight;
         }
 
+        function renderMarketReplyPreview(){
+            const host=document.getElementById('market-reply-preview');if(!host)return;
+            if(!currentMarketReplyTarget){host.style.display='none';host.innerHTML='';return;}
+            host.style.display='flex';host.style.alignItems='center';host.style.justifyContent='space-between';host.style.gap='8px';
+            host.innerHTML=`<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">رداً على: ${escapeHtml(currentMarketReplyTarget.message)}</span><button type="button" onclick="clearMarketMessageReply()" aria-label="إلغاء الرد" style="border:0;background:transparent;color:#ffb1c5;font-size:16px;">×</button>`;
+        }
+        function setMarketMessageReply(messageId){
+            if(!marketReplySchemaAvailable)return triggerToastNotification('ميزة الرد تتطلب تحديث قاعدة البيانات.','info');
+            const row=currentMarketMessages.find(m=>String(m.id)===String(messageId));if(!row)return;
+            currentMarketReplyTarget={id:row.id,message:String(row.message||'').slice(0,500)};renderMarketReplyPreview();
+            document.getElementById('market-chat-input')?.focus({preventScroll:true});
+        }
+        function clearMarketMessageReply(){currentMarketReplyTarget=null;renderMarketReplyPreview();}
         async function sendMarketMessage() {
             if(marketMessageSendInFlight)return;
             const me=await requireMarketActor('سجّل الدخول لإرسال رسالة للبائع.',false);if(!me||!currentMarketConversationId)return;
