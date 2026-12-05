@@ -2498,6 +2498,63 @@ async function editActiveReelTitle(){if(!activeReelContext.id)return triggerToas
             return await window.AlwahaLocalVault?.getProfileCache?.(user.id) || null;
         }
 
+        function requestMarketGuestConsent() {
+            return new Promise(resolve => {
+                const modal = document.createElement('div');
+                modal.id = 'market-guest-consent-modal';
+                modal.className = 'game-modal-overlay alwaha-fullscreen-layer';
+                modal.style.cssText = 'position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.84);backdrop-filter:blur(9px);';
+                modal.setAttribute('role','dialog');
+                modal.setAttribute('aria-modal','true');
+                modal.setAttribute('aria-labelledby','market-guest-consent-title');
+                modal.innerHTML = '<section style="width:min(100%,430px);max-height:90dvh;overflow:auto;padding:19px;border:1px solid #8bf4ff66;border-radius:17px;background:#101d30;box-shadow:0 18px 55px #0009;color:#fff;">'
+                    + '<h3 id="market-guest-consent-title" style="margin:0 0 9px;color:#8bf4ff;font-size:15px;">الموافقة قبل مراسلة البائع</h3>'
+                    + '<p style="margin:0 0 13px;color:#c8d5e5;font-size:11px;line-height:1.9;">لإنشاء هوية زائر مؤقتة للمحادثة، اقرأ شروط الاستخدام وسياسة الخصوصية ثم أكد موافقتك. لن تُنشأ الهوية قبل تأكيدك.</p>'
+                    + '<label style="display:flex;align-items:flex-start;gap:9px;padding:10px 0;font-size:11px;line-height:1.8;">'
+                    + '<input id="market-guest-terms-consent" type="checkbox" style="flex:0 0 auto;margin-top:5px;">'
+                    + '<span>قرأت وأوافق على <a href="./official/terms.html" target="_blank" rel="noopener noreferrer" style="color:#8bf4ff;text-decoration:underline;">شروط الاستخدام</a>.</span></label>'
+                    + '<label style="display:flex;align-items:flex-start;gap:9px;padding:6px 0 12px;font-size:11px;line-height:1.8;">'
+                    + '<input id="market-guest-privacy-consent" type="checkbox" style="flex:0 0 auto;margin-top:5px;">'
+                    + '<span>قرأت وأوافق على <a href="./official/privacy.html" target="_blank" rel="noopener noreferrer" style="color:#8bf4ff;text-decoration:underline;">سياسة الخصوصية</a>.</span></label>'
+                    + '<p style="margin:0 0 13px;color:#ffd88b;font-size:9px;line-height:1.7;">المحادثة مرتبطة بجلسة الزائر على هذا الجهاز والمتصفح. قد تفقد الوصول إليها عند مسح بيانات التطبيق أو المتصفح، ولا تنتقل تلقائيًا إلى حساب دائم.</p>'
+                    + '<div style="display:flex;gap:8px;">'
+                    + '<button type="button" id="market-guest-consent-cancel" style="flex:1;min-height:42px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff0b;color:#d6e0ec;font:700 11px Cairo,sans-serif;">ليس الآن</button>'
+                    + '<button type="button" id="market-guest-consent-accept" disabled style="flex:1;min-height:42px;border:0;border-radius:10px;background:#1e5365;color:#8da8b6;font:800 11px Cairo,sans-serif;opacity:.55;">متابعة كزائر</button>'
+                    + '</div></section>';
+                let settled = false;
+                const finish = accepted => {
+                    if (settled) return;
+                    settled = true;
+                    modal.remove();
+                    const stillOpen = document.querySelector('.sub-profile-view-box[style*="display: block"],#market-product-detail-modal.is-open,#market-chat-modal.is-open,#market-conversations-page.is-open');
+                    if (!stillOpen) document.body.classList.remove('modal-active');
+                    window.AlwahaModalShell?.sync?.();
+                    resolve(accepted);
+                };
+                const terms = modal.querySelector('#market-guest-terms-consent');
+                const privacy = modal.querySelector('#market-guest-privacy-consent');
+                const accept = modal.querySelector('#market-guest-consent-accept');
+                const update = () => {
+                    const ready = !!terms?.checked && !!privacy?.checked;
+                    if (accept) {
+                        accept.disabled = !ready;
+                        accept.style.opacity = ready ? '1' : '.55';
+                        accept.style.background = ready ? 'linear-gradient(120deg,#8bf4ff,#a8ffd7)' : '#1e5365';
+                        accept.style.color = ready ? '#09202b' : '#8da8b6';
+                    }
+                };
+                terms?.addEventListener('change',update);
+                privacy?.addEventListener('change',update);
+                accept?.addEventListener('click',()=>finish(!!terms?.checked && !!privacy?.checked));
+                modal.querySelector('#market-guest-consent-cancel')?.addEventListener('click',()=>finish(false));
+                modal.addEventListener('click',event=>{if(event.target===modal)finish(false);});
+                document.body.appendChild(modal);
+                document.body.classList.add('modal-active');
+                window.AlwahaModalShell?.sync?.();
+                terms?.focus?.({preventScroll:true});
+            });
+        }
+
         async function getCurrentMarketActor({ createGuest = false } = {}) {
             // A real app account always takes precedence. The separate guest session is market-only.
             const account = await getCurrentAuthUser();
@@ -2515,7 +2572,16 @@ async function editActiveReelTitle(){if(!activeReelContext.id)return triggerToas
                 return null;
             }
             try {
-                const { data, error } = await marketGuestClient.auth.signInAnonymously();
+                const consentAccepted = await requestMarketGuestConsent();
+                if (!consentAccepted) return null;
+                const { data, error } = await marketGuestClient.auth.signInAnonymously({
+                    options: {
+                        data: {
+                            alwaha_terms_version: '2026-11-15',
+                            alwaha_privacy_version: '2026-11-15'
+                        }
+                    }
+                });
                 if (error || !data?.user?.is_anonymous) {
                     const detail = String(error?.message || error?.name || '');
                     const providerDisabled = /anonymous.*(disabled|not enabled)|sign.?in.*disabled/i.test(detail);

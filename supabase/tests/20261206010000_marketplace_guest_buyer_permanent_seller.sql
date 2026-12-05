@@ -2,10 +2,10 @@
 -- No guest is allowed to publish listings or write to the social/account portions of the app.
 BEGIN;
 
-INSERT INTO auth.users(id) VALUES
- ('96000000-0000-4000-8000-000000000001'),
- ('96000000-0000-4000-8000-000000000002'),
- ('96000000-0000-4000-8000-000000000003')
+INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
+ ('96000000-0000-4000-8000-000000000001','guest-buyer-rls@example.invalid','{"username":"guest_buyer_rls","alwaha_terms_version":"2026-11-15","alwaha_privacy_version":"2026-11-15"}'::jsonb),
+ ('96000000-0000-4000-8000-000000000002','permanent-seller-rls@example.invalid','{"username":"permanent_seller_rls","alwaha_terms_version":"2026-11-15","alwaha_privacy_version":"2026-11-15"}'::jsonb),
+ ('96000000-0000-4000-8000-000000000003','third-party-rls@example.invalid','{"username":"third_party_rls","alwaha_terms_version":"2026-11-15","alwaha_privacy_version":"2026-11-15"}'::jsonb)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.products(
