@@ -27,17 +27,19 @@ BEGIN
 END
 $guest_public_read$;
 
-INSERT INTO public.market_conversations(id,product_id,buyer_id,seller_id)
+-- The client cannot supply row IDs; the database creates them.
+INSERT INTO public.market_conversations(product_id,buyer_id,seller_id)
 VALUES (
- '96000000-0000-4000-8000-000000000011',960001,
+ 960001,
  '96000000-0000-4000-8000-000000000001',
  '96000000-0000-4000-8000-000000000002'
-);
+)
+RETURNING id AS guest_conversation_id \gset
+SELECT set_config('app.guest_conversation_id', :'guest_conversation_id', true);
 
-INSERT INTO public.market_messages(id,conversation_id,sender_id,message)
+INSERT INTO public.market_messages(conversation_id,sender_id,message)
 VALUES (
- '96000000-0000-4000-8000-000000000021',
- '96000000-0000-4000-8000-000000000011',
+ current_setting('app.guest_conversation_id')::uuid,
  '96000000-0000-4000-8000-000000000001',
  'Is this item available?'
 );
@@ -79,19 +81,18 @@ DO $seller_can_reply$
 DECLARE v_count integer;
 BEGIN
   SELECT count(*) INTO v_count FROM public.market_conversations
-  WHERE id='96000000-0000-4000-8000-000000000011';
+  WHERE id=current_setting('app.guest_conversation_id')::uuid;
   IF v_count<>1 THEN RAISE EXCEPTION 'Permanent seller cannot read guest buyer conversation'; END IF;
 
   SELECT count(*) INTO v_count FROM public.market_messages
-  WHERE conversation_id='96000000-0000-4000-8000-000000000011';
+  WHERE conversation_id=current_setting('app.guest_conversation_id')::uuid;
   IF v_count<>1 THEN RAISE EXCEPTION 'Permanent seller cannot read guest buyer message'; END IF;
 END
 $seller_can_reply$;
 
-INSERT INTO public.market_messages(id,conversation_id,sender_id,message)
+INSERT INTO public.market_messages(conversation_id,sender_id,message)
 VALUES (
- '96000000-0000-4000-8000-000000000022',
- '96000000-0000-4000-8000-000000000011',
+ current_setting('app.guest_conversation_id')::uuid,
  '96000000-0000-4000-8000-000000000002',
  'Yes, it is still available.'
 );
@@ -105,11 +106,11 @@ DO $third_party_isolated$
 DECLARE v_count integer;
 BEGIN
   SELECT count(*) INTO v_count FROM public.market_conversations
-  WHERE id='96000000-0000-4000-8000-000000000011';
+  WHERE id=current_setting('app.guest_conversation_id')::uuid;
   IF v_count<>0 THEN RAISE EXCEPTION 'Unrelated user can read guest marketplace conversation'; END IF;
 
   SELECT count(*) INTO v_count FROM public.market_messages
-  WHERE conversation_id='96000000-0000-4000-8000-000000000011';
+  WHERE conversation_id=current_setting('app.guest_conversation_id')::uuid;
   IF v_count<>0 THEN RAISE EXCEPTION 'Unrelated user can read guest marketplace messages'; END IF;
 END
 $third_party_isolated$;
