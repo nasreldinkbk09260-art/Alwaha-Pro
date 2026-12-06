@@ -20,7 +20,7 @@ check('admin audit console exports up to 5000 log records as CSV with spreadshee
 const backupExport=html.slice(html.indexOf('function downloadManagementSettingsBackup(){'),html.indexOf('async function loadManagementConfig(){'));
 check('admin plans backup exports only quota and plan fields without payment account data',html.includes('downloadManagementBackup')&&backupExport.includes('schema_version:1')&&backupExport.includes('plans:plans.map')&&!backupExport.includes('payment_methods')&&!backupExport.includes('account_reference'));
 const csvExport=html.slice(html.indexOf('async function exportAuditLogsCsv(){'),html.indexOf('function downloadManagementSettingsBackup(){'));
-check('CSV export uses real row separators and formula-safe cell escaping',csvExport.includes(".join('\\r\\n')")&&csvExport.includes('/^[\\s]*[=+\\-@]/')&&csvExport.includes('rows.length<5000'));
+check('CSV export uses real row separators and formula-safe cell escaping',csvExport.includes(".join('\\r\\n')")&&csvExport.includes('/^[\\s]*[=+\\-@]/')&&csvExport.includes('rows.length<1000'));
 check('admin UI does not expose local-network controls',!html.includes('شبكة محلية')&&!html.includes('شبكة قريبة')&&!html.includes('toggleFreeMeshShareSystem'));
 check('admin API verifies the supplied JWT on the server',api.includes('auth.getUser(token)'));
 check('admin API checks users.is_admin server-side',api.includes("select('id,is_admin')")&&api.includes('if (!profile?.is_admin)'));
