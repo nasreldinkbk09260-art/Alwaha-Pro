@@ -16,6 +16,8 @@ check('admin frontend does not query privileged tables directly',!(/db\.from\(['
 check('admin frontend does not embed service-role credentials',!html.includes('SUPABASE_SERVICE_ROLE_KEY')&&!/eyJ[^'"\s]+service_role/.test(html));
 check('admin UI includes report moderation queue with list and review actions',html.includes('reportsPane')&&html.includes("adminApi('list_content_reports'")&&html.includes("adminApi('review_content_report'"));
 check('admin UI includes requests, users and audit-log views',html.includes('requestsPane')&&html.includes('usersPane')&&html.includes('auditPane')&&html.includes("adminApi('list_audit_logs'"));
+check('admin audit console exports up to 5000 log records as CSV with spreadsheet formula-injection protection',html.includes('exportAuditCsv')&&html.includes('function exportAuditLogsCsv')&&html.includes('safeCsvCell')&&html.includes('rows.length<5000')&&html.includes("adminApi('list_audit_logs'")&&html.includes("profile?.is_admin"));
+check('admin plans backup exports only quota and plan fields without payment account data',html.includes('downloadManagementBackup')&&html.includes('downloadManagementSettingsBackup')&&html.includes('schema_version:1')&&html.includes('plans:plans.map')&&html.includes('مرجع الحساب أو تعليمات الدفع'));
 check('admin UI does not expose local-network controls',!html.includes('شبكة محلية')&&!html.includes('شبكة قريبة')&&!html.includes('toggleFreeMeshShareSystem'));
 check('admin API verifies the supplied JWT on the server',api.includes('auth.getUser(token)'));
 check('admin API checks users.is_admin server-side',api.includes("select('id,is_admin')")&&api.includes('if (!profile?.is_admin)'));
