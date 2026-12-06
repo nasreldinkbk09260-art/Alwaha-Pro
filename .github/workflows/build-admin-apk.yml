@@ -126,12 +126,25 @@ jobs:
           set -euo pipefail
           test -s admin-app/package-lock.json
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # The first generated lockfile is untracked; stage it explicitly as well as future edits.
+          git config user.email "41898282+nasreldinkbk09260-art@users.noreply.github.com"
+          # Include the first generated (untracked) lockfile and subsequent updates.
           git add -f admin-app/package-lock.json
           if ! git diff --cached --quiet -- admin-app/package-lock.json; then
             git commit -m "fix(admin-deps): persist security-patched lockfile"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            pushed=false
+            for attempt in 1 2 3 4; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                pushed=true
+                break
+              fi
+              echo "Branch advanced during push; refreshing and retrying ($attempt/4)."
+            done
+            if [[ "$pushed" != true ]]; then
+              echo "Could not persist admin lockfile after safe retries." >&2
+              exit 1
+            fi
           else
             echo "Admin dependency lockfile is already committed and current."
           fi
