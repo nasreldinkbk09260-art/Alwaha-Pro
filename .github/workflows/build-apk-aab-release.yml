@@ -107,6 +107,8 @@ jobs:
     name: Build and verify signed Android APK/AAB
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -421,7 +423,14 @@ jobs:
       - name: Run standalone admin security audit
         run: npm run audit:admin
 
-      - name: Install npm dependencies
+      - name: Regenerate and audit the security-patched dependency lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=moderate
+
+      - name: Install npm dependencies from the refreshed lock
         shell: bash
         run: npm ci --no-audit --no-fund
 
@@ -937,6 +946,21 @@ jobs:
           path: release/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Persist the verified npm lockfile on the work branch
+        if: github.ref == 'refs/heads/work'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "fix(deps): persist security-patched npm lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "package-lock.json already matches the reviewed dependency manifest."
+          fi
 
 
   publish-release:
