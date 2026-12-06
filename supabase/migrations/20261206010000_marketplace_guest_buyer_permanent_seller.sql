@@ -166,4 +166,32 @@ CREATE POLICY market_guest_buyer_transaction_update_only ON public.market_transa
     OR buyer_id = (SELECT auth.uid())
   );
 
+-- Anonymous market buyers are text-only: block direct Storage uploads and mutations as well.
+-- Existing public SELECT policies remain untouched so visitors can still view public media.
+DO $guest_storage_write_policies$
+DECLARE
+  permanent_only text := 'NOT COALESCE((SELECT (auth.jwt()->>''is_anonymous'')::boolean), false)';
+BEGIN
+  IF to_regclass('storage.objects') IS NOT NULL THEN
+    DROP POLICY IF EXISTS storage_guest_permanent_account_insert_only ON storage.objects;
+    EXECUTE format(
+      'CREATE POLICY storage_guest_permanent_account_insert_only ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (%s)',
+      permanent_only
+    );
+
+    DROP POLICY IF EXISTS storage_guest_permanent_account_update_only ON storage.objects;
+    EXECUTE format(
+      'CREATE POLICY storage_guest_permanent_account_update_only ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated USING (%s) WITH CHECK (%s)',
+      permanent_only, permanent_only
+    );
+
+    DROP POLICY IF EXISTS storage_guest_permanent_account_delete_only ON storage.objects;
+    EXECUTE format(
+      'CREATE POLICY storage_guest_permanent_account_delete_only ON storage.objects AS RESTRICTIVE FOR DELETE TO authenticated USING (%s)',
+      permanent_only
+    );
+  END IF;
+END
+$guest_storage_write_policies$;
+
 COMMIT;
