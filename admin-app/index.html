@@ -164,7 +164,7 @@ async function exportAuditLogsCsv(){
  const button=$('exportAuditCsv');if(button)button.disabled=true;
  try{
   const rows=[];let offset=0,hasMore=true;
-  for(let page=0;page<100&&hasMore&&rows.length<5000;page++){
+  for(let page=0;page<100&&hasMore&&rows.length<1000;page++){
    const result=await adminApi('list_audit_logs',{offset,limit:50});
    const batch=Array.isArray(result.entries)?result.entries:[];
    if(!batch.length)break;
