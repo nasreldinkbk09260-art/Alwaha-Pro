@@ -21,10 +21,10 @@
  <section id="reportsPane" class="panel hidden"><div class="top"><h2>بلاغات الحسابات والمحتوى</h2><button id="refreshReports" class="secondary">تحديث</button></div><p class="muted">صندوق مراجعة إداري. لا تحذف هذه اللوحة المحتوى أو الحسابات تلقائيًا؛ القرارات تُحفظ في سجل التدقيق.</p><label for="reportStatus">تصفية البلاغات حسب الحالة</label><select id="reportStatus" style="width:100%;padding:11px;border-radius:10px;background:#091321;color:#fff;border:1px solid #344866;"><option value="pending">معلّقة</option><option value="under_review">قيد المراجعة</option><option value="actioned">تمت المعالجة</option><option value="dismissed">مرفوضة</option><option value="all">الكل</option></select><div style="height:10px"></div><div id="reportsList" class="muted">جارٍ تحميل البلاغات…</div><button id="loadMoreReports" class="secondary hidden" style="width:100%;margin-top:10px">تحميل بلاغات أقدم</button></section>
  <section id="supportPane" class="panel hidden"><div class="top"><h2>شكاوى ومقترحات المستخدمين</h2><button id="refreshSupport" class="secondary">تحديث</button></div><label for="supportStatus">تصفية الطلبات</label><select id="supportStatus"><option value="open">جديدة</option><option value="triaged">تم فرزها</option><option value="in_progress">قيد المعالجة</option><option value="resolved">تم الحل</option><option value="closed">مغلقة</option><option value="all">الكل</option></select><div id="supportList" class="muted">جارٍ تحميل الطلبات…</div><button id="loadMoreSupport" class="secondary hidden">تحميل أقدم</button></section>
  <section id="usersPane" class="panel hidden"><div class="top"><h2>الحسابات</h2><button id="refreshUsers" class="secondary">تحديث</button></div><label for="search">بحث بالاسم أو المعرّف</label><input id="search" placeholder="اكتب كلمة للبحث"><div style="height:10px"></div><div id="usersList" class="muted">جارٍ التحميل…</div></section>
- <section id="auditPane" class="panel hidden"><div class="top"><h2>سجل الإجراءات الإدارية</h2><button id="refreshAudit" class="secondary">تحديث</button></div><div id="auditList" class="muted">جارٍ التحميل…</div><button id="loadMoreAudit" class="secondary hidden" style="width:100%;margin-top:10px">تحميل سجلات أقدم</button></section>
+ <section id="auditPane" class="panel hidden"><div class="top"><h2>سجل الإجراءات الإدارية</h2><div class="actions" style="display:flex;gap:7px;margin:0;flex-wrap:wrap;"><button id="exportAuditCsv" class="secondary" type="button">تصدير CSV</button><button id="refreshAudit" class="secondary" type="button">تحديث</button></div></div><div id="auditList" class="muted">جارٍ التحميل…</div><button id="loadMoreAudit" class="secondary hidden" style="width:100%;margin-top:10px">تحميل سجلات أقدم</button></section>
  <section id="maintenancePane" class="panel hidden"><h2>تنظيف ملفات التجارب</h2><div class="notice">هذا الإجراء يحذف فقط 18 ملفاً محدداً من ملفات الاختبار القديمة في مخزن media، بعد التحقق من أن مالكيها ليسوا حسابات موجودة. لا يحذف ملفات حساب الإدارة أو أي ملف جديد أو أي ملفات مستخدمين مستقبليين.</div><p class="muted">الحذف نهائي ويجري عبر Supabase Storage API؛ سيتم تسجيل العملية في سجل التدقيق.</p><button id="purgeTestMedia" class="reject" style="width:100%">حذف ملفات التجارب الـ18 نهائياً</button></section>
  <section id="plansPane" class="panel hidden">
-  <div class="top"><h2>الخطط والحصص ووسائل الدفع</h2><button id="reloadManagementConfig" class="secondary">إعادة تحميل</button></div>
+  <div class="top"><h2>الخطط والحصص ووسائل الدفع</h2><div class="actions" style="display:flex;gap:7px;margin:0;flex-wrap:wrap;"><button id="downloadManagementBackup" class="secondary" type="button">تنزيل نسخة الحصص والخطط</button><button id="reloadManagementConfig" class="secondary" type="button">إعادة تحميل</button></div></div>
   <p class="muted">إعدادات التشغيل تُحفظ في الخادم عبر API محمية. حدود الرسائل السحابية اليومية والأسبوعية يفرضها PostgreSQL؛ ونطاق السوق يحدد تقريب المنتجات جغرافياً فقط، لا مدى البلوتوث أو Wi‑Fi.</p>
   <div class="notice">لا تحفظ أسرار بوابات الدفع أو أرقام البطاقات أو CVV أو كلمات مرور هنا. أدخل بيانات الدفع العامة التي وافقت على عرضها للمشترك وتعليمات التحويل فقط. الدفع اليدوي لا يتحول إلى اشتراك تلقائي حتى وجود تحقق موثوق وإجراء إداري معتمد.</div>
   <div id="managementVisualEditor" style="display:grid;gap:14px;margin:12px 0;">
@@ -146,6 +146,70 @@ function collectManagementConfigEditor(){
  }
  return config;
 }
+function downloadAdminFile(filename,content,mimeType){
+ const blob=new Blob([content],{type:mimeType});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.href=url;link.download=filename;link.style.display='none';
+ document.body.appendChild(link);link.click();link.remove();
+ window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function safeCsvCell(value){
+ let text=typeof value==='string'?value:value===null||value===undefined?'':typeof value==='object'?JSON.stringify(value):String(value);
+ if(/^[\\s]*[=+\\-@]/.test(text))text="'"+text;
+ return '"'+text.replace(/"/g,'""')+'"';
+}
+async function exportAuditLogsCsv(){
+ if(!profile?.is_admin){message('msg','انتهت صلاحية المدير.','error');return}
+ const button=$('exportAuditCsv');if(button)button.disabled=true;
+ try{
+  const rows=[];let offset=0,hasMore=true;
+  for(let page=0;page<100&&hasMore&&rows.length<5000;page++){
+   const result=await adminApi('list_audit_logs',{offset,limit:50});
+   const batch=Array.isArray(result.entries)?result.entries:[];
+   if(!batch.length)break;
+   rows.push(...batch);offset+=batch.length;hasMore=Boolean(result.hasMore);
+  }
+  if(!rows.length){message('msg','لا توجد سجلات إدارية لتصديرها.','info');return}
+  const headers=['created_at','actor_user_id','action','outcome','target_id','details_json'];
+  const csv=[headers.map(safeCsvCell).join(','),...rows.map(row=>[
+   row.created_at,row.actor_user_id,row.action,row.outcome,row.target_id,JSON.stringify(row.details||{})
+  ].map(safeCsvCell).join(','))].join('\\r\\n');
+  const date=new Date().toISOString().slice(0,10);
+  downloadAdminFile('alwaha-admin-audit-'+date+'.csv','\\uFEFF'+csv,'text/csv;charset=utf-8');
+  message('msg','تم تصدير '+rows.length+' سجل إداري بصيغة CSV. تم تأمين الخلايا ضد صيغ جداول البيانات.','success');
+ }catch(error){message('msg',error.message||'تعذر تصدير سجل التدقيق.','error')}
+ finally{if(button)button.disabled=false}
+}
+function downloadManagementSettingsBackup(){
+ if(!profile?.is_admin){message('msg','انتهت صلاحية المدير.','error');return}
+ const config=managementConfigSnapshot||{};
+ if(!config.free&&!Array.isArray(config.plans)){message('managementConfigStatus','حمّل إعدادات الخطط والحصص أولاً.','error');return}
+ const free=config.free||{},plans=Array.isArray(config.plans)?config.plans:[];
+ const backup={
+  schema_version:1,
+  exported_at:new Date().toISOString(),
+  currency:config.currency||'EGP',
+  free:{
+   local_market_radius_km:free.local_market_radius_km,
+   daily_direct_messages:free.daily_direct_messages,
+   weekly_direct_messages:free.weekly_direct_messages,
+   daily_market_messages:free.daily_market_messages,
+   weekly_market_messages:free.weekly_market_messages
+  },
+  plans:plans.map(plan=>({
+   id:plan.id,name:plan.name,enabled:plan.enabled===true,
+   monthly_price_egp:plan.monthly_price_egp,
+   daily_direct_messages:plan.daily_direct_messages,
+   weekly_direct_messages:plan.weekly_direct_messages,
+   daily_market_messages:plan.daily_market_messages,
+   weekly_market_messages:plan.weekly_market_messages
+  }))
+ };
+ const date=new Date().toISOString().slice(0,10);
+ downloadAdminFile('alwaha-management-quotas-'+date+'.json',JSON.stringify(backup,null,2),'application/json;charset=utf-8');
+ message('managementConfigStatus','تم تنزيل نسخة إعدادات الخطط والحصص. لم تتضمن مرجع الحساب أو تعليمات الدفع.','success');
+}
 async function loadManagementConfig(){
  try{const result=await adminApi('get_management_config');managementConfigSnapshot=result.config||{};$('managementConfigJson').value=JSON.stringify(managementConfigSnapshot,null,2);renderManagementConfigEditor(managementConfigSnapshot);$('managementConfigStatus').classList.add('hidden')}
  catch(error){message('managementConfigStatus',error.message||'تعذر تحميل إعدادات الإدارة.','error')}
@@ -168,6 +232,7 @@ async function refresh(){await Promise.all([counts(),requests(),loadReports(true
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('loginForm').querySelector('button');button.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await verifyAdmin(data.session)}catch(error){await db.auth.signOut();showLogin();message('loginMsg',error.message||'تعذر تسجيل الدخول أو لا توجد صلاحية إدارية.','error')}finally{button.disabled=false}});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();showLogin()});
 $('reloadManagementConfig').addEventListener('click',loadManagementConfig);$('saveManagementConfig').addEventListener('click',saveManagementConfig);$('saveManagementVisualConfig').addEventListener('click',saveManagementVisualConfig);$('formatManagementConfig').addEventListener('click',()=>{try{$('managementConfigJson').value=JSON.stringify(JSON.parse($('managementConfigJson').value),null,2);message('managementConfigStatus','تم تنسيق JSON محلياً دون حفظ.','success')}catch(error){message('managementConfigStatus','صيغة JSON غير صالحة؛ لم يتم حفظها.','error')}});
+$('exportAuditCsv').addEventListener('click',exportAuditLogsCsv);$('downloadManagementBackup').addEventListener('click',downloadManagementSettingsBackup);
 $('refreshRequests').addEventListener('click',requests);$('refreshReports').addEventListener('click',()=>loadReports(true));$('reportStatus').addEventListener('change',()=>loadReports(true));$('loadMoreReports').addEventListener('click',()=>loadReports(false));$('refreshSupport').addEventListener('click',()=>loadSupportTickets(true));$('supportStatus').addEventListener('change',()=>loadSupportTickets(true));$('loadMoreSupport').addEventListener('click',()=>loadSupportTickets(false));$('refreshUsers').addEventListener('click',loadUsers);$('refreshAudit').addEventListener('click',()=>loadAuditLogs(true));$('loadMoreAudit').addEventListener('click',()=>loadAuditLogs(false));
 $('search').addEventListener('input',()=>{clearTimeout(userSearchTimer);userSearchTimer=setTimeout(loadUsers,300)});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('requestsPane').classList.toggle('hidden',b.dataset.tab!=='requests');$('reportsPane').classList.toggle('hidden',b.dataset.tab!=='reports');$('supportPane').classList.toggle('hidden',b.dataset.tab!=='support');$('usersPane').classList.toggle('hidden',b.dataset.tab!=='users');$('auditPane').classList.toggle('hidden',b.dataset.tab!=='audit');$('maintenancePane').classList.toggle('hidden',b.dataset.tab!=='maintenance');$('plansPane').classList.toggle('hidden',b.dataset.tab!=='plans');if(b.dataset.tab==='plans')loadManagementConfig();if(b.dataset.tab==='reports')loadReports(true);if(b.dataset.tab==='support')loadSupportTickets(true)}));
