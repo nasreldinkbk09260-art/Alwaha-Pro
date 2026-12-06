@@ -288,6 +288,7 @@ try{
  // Guest buyers may browse and contact sellers, but selling requires a permanent account.
   await evaluate('window.__guestSellGateSmoke={getCurrentAuthUser};getCurrentAuthUser=async()=>({id:"ci-anonymous-market-buyer",is_anonymous:true});');
   await evaluate('switchMarketSubView("sell")');
+  await sleep(400); // The shared profile/login sheet uses a 300ms slide-up/fade-in transition.
   await visible('#sub-prof-login','login gate for guest seller action');
   assert.equal(await evaluate('getComputedStyle(document.getElementById("market-sell-view")).display'), 'none', 'A guest must not see the seller form.');
   await evaluate("closeSubProfileView('sub-prof-login');getCurrentAuthUser=window.__guestSellGateSmoke.getCurrentAuthUser;delete window.__guestSellGateSmoke;");
