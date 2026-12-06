@@ -20,6 +20,8 @@ jobs:
   build-admin:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
@@ -34,11 +36,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Install and build web app
+      - name: Resolve and audit secure admin build dependencies
         working-directory: admin-app
         run: |
           set -euo pipefail
-          npm install --no-audit --no-fund
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=moderate
+          npm ci --no-audit --no-fund
+
+      - name: Build admin web app
+        working-directory: admin-app
+        run: |
+          set -euo pipefail
           npm run build
           test -s dist/index.html
           test -s dist/icon.png
@@ -109,6 +118,36 @@ jobs:
           path: admin-app/release/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Persist the verified admin dependency lock on work
+        if: github.ref == 'refs/heads/work'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s admin-app/package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+nasreldinkbk09260-art@users.noreply.github.com"
+          # Include the first generated (untracked) lockfile and subsequent updates.
+          git add -f admin-app/package-lock.json
+          if ! git diff --cached --quiet -- admin-app/package-lock.json; then
+            git commit -m "fix(admin-deps): persist security-patched lockfile"
+            pushed=false
+            for attempt in 1 2 3 4; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                pushed=true
+                break
+              fi
+              echo "Branch advanced during push; refreshing and retrying ($attempt/4)."
+            done
+            if [[ "$pushed" != true ]]; then
+              echo "Could not persist admin lockfile after safe retries." >&2
+              exit 1
+            fi
+          else
+            echo "Admin dependency lockfile is already committed and current."
+          fi
   publish-admin:
     name: Publish protected Alwaha Admin packages
     if: github.ref == 'refs/heads/main'

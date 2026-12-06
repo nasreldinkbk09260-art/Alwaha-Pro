@@ -285,11 +285,24 @@ try{
  await section('market-section','market');
  await visible('#market-search-input','market search');
  await visible('#market-conversations-open','market conversations');
- await evaluate('switchMarketSubView("sell")');
- await visible('#market-sell-view','market sell form');
- await visible('#market-submit-product-btn','market publish action');
- await auditActiveControls('market sell');
- await screenshot('06-market-sell.png');
+ // Guest buyers may browse and contact sellers, but selling requires a permanent account.
+  await evaluate('window.__guestSellGateSmoke={getCurrentAuthUser};getCurrentAuthUser=async()=>({id:"ci-anonymous-market-buyer",is_anonymous:true});');
+  await evaluate('switchMarketSubView("sell")');
+  await sleep(400); // The shared profile/login sheet uses a 300ms slide-up/fade-in transition.
+  await visible('#sub-prof-login','login gate for guest seller action');
+  assert.equal(await evaluate('getComputedStyle(document.getElementById("market-sell-view")).display'), 'none', 'A guest must not see the seller form.');
+  await evaluate("closeSubProfileView('sub-prof-login');getCurrentAuthUser=window.__guestSellGateSmoke.getCurrentAuthUser;delete window.__guestSellGateSmoke;");
+
+  // Exercise the seller form with a disposable permanent-account identity.
+  await evaluate('window.__marketSellerFormSmoke={getCurrentAuthUser};getCurrentAuthUser=async()=>({id:"ci-market-seller",is_anonymous:false});');
+  await evaluate('switchMarketSubView("sell")');
+  await visible('#market-sell-view','market sell form for a permanent account');
+  await evaluate('document.getElementById("market-submit-product-btn")?.scrollIntoView({block:"center",behavior:"instant"});');
+  await sleep(180);
+  await visible('#market-submit-product-btn','market publish action clear of floating navigation');
+  await auditActiveControls('market sell');
+  await screenshot('06-market-sell.png');
+  await evaluate('getCurrentAuthUser=window.__marketSellerFormSmoke.getCurrentAuthUser;delete window.__marketSellerFormSmoke;');
  // Verify both buyer and seller listing tabs with an isolated test identity and fixture data.
  await evaluate(`window.__marketTabSmoke={requireAuthenticatedUser,getCurrentAuthUser,supabaseFetch};
  window.__ciMarketOwner={id:"ci-market-owner"};
