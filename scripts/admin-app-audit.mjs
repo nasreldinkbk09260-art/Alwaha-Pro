@@ -16,6 +16,15 @@ check('admin frontend does not query privileged tables directly',!(/db\.from\(['
 check('admin frontend does not embed service-role credentials',!html.includes('SUPABASE_SERVICE_ROLE_KEY')&&!/eyJ[^'"\s]+service_role/.test(html));
 check('admin UI includes report moderation queue with list and review actions',html.includes('reportsPane')&&html.includes("adminApi('list_content_reports'")&&html.includes("adminApi('review_content_report'"));
 check('admin UI includes requests, users and audit-log views',html.includes('requestsPane')&&html.includes('usersPane')&&html.includes('auditPane')&&html.includes("adminApi('list_audit_logs'"));
+check('admin audit console exports up to 5000 log records as CSV with spreadsheet formula-injection protection',html.includes('exportAuditCsv')&&html.includes('function exportAuditLogsCsv')&&html.includes('safeCsvCell')&&html.includes('rows.length<1000')&&html.includes("adminApi('list_audit_logs'")&&html.includes("profile?.is_admin"));
+const backupExport=html.slice(html.indexOf('function downloadManagementSettingsBackup(){'),html.indexOf('async function loadManagementConfig(){'));
+check('admin plans backup exports only quota and plan fields without payment account data',html.includes('downloadManagementBackup')&&backupExport.includes('schema_version:1')&&backupExport.includes('plans:plans.map')&&!backupExport.includes('payment_methods')&&!backupExport.includes('account_reference'));
+const csvExport=html.slice(html.indexOf('async function exportAuditLogsCsv(){'),html.indexOf('function downloadManagementSettingsBackup(){'));
+const safeCsvStart=html.indexOf('function safeCsvCell(value){');
+const safeCsvEnd=html.indexOf('async function exportAuditLogsCsv()',safeCsvStart);
+const safeCsvHelper=safeCsvStart>=0&&safeCsvEnd>safeCsvStart?html.slice(safeCsvStart,safeCsvEnd):'';
+check('CSV helper detects formula-leading characters and escapes embedded quotes',safeCsvHelper.includes('.test(text)')&&safeCsvHelper.includes('-@]')&&safeCsvHelper.includes('replace(/"/g'));
+check('CSV export paginates audit logs, uses row separators and downloads a UTF-8 file',csvExport.includes('rows.length<1000')&&csvExport.includes('offset+=batch.length')&&csvExport.includes('.join(')&&csvExport.includes('downloadAdminFile')&&csvExport.includes('\\uFEFF'));
 check('admin UI does not expose local-network controls',!html.includes('شبكة محلية')&&!html.includes('شبكة قريبة')&&!html.includes('toggleFreeMeshShareSystem'));
 check('admin API verifies the supplied JWT on the server',api.includes('auth.getUser(token)'));
 check('admin API checks users.is_admin server-side',api.includes("select('id,is_admin')")&&api.includes('if (!profile?.is_admin)'));

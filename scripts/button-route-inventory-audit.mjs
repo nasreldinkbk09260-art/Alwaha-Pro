@@ -106,6 +106,8 @@ for(const b of buttons){
     else if(text.includes('data-video-call-mode="kids"'))need(html.includes("overlay.querySelector('[data-video-call-mode=\"kids\"]').addEventListener('click'"),'Kids video mode action must be bound.');
     else if(text.includes('data-video-call-cancel'))need(html.includes("overlay.querySelector('[data-video-call-cancel]').addEventListener('click', finish)"),'Video chooser cancel action must be bound.');
     else if(text.includes('data-market-action-close'))need(html.includes("modal.querySelector('[data-market-action-close]')?.addEventListener('click',()=>closeMarketActionForm())"),'Marketplace modal close action must be bound.');
+    else if(text.includes('id="market-guest-consent-accept"'))need(html.includes("accept?.addEventListener('click',()=>finish(!!terms?.checked && !!privacy?.checked))")&&html.includes('accept.disabled = !ready')&&html.includes("terms?.addEventListener('change',update)")&&html.includes("privacy?.addEventListener('change',update)"),'Marketplace guest consent accept must require both terms and privacy checkboxes.');
+    else if(text.includes('id="market-guest-consent-cancel"'))need(html.includes("modal.querySelector('#market-guest-consent-cancel')?.addEventListener('click',()=>finish(false))"),'Marketplace guest consent cancel must close without creating a guest session.');
     else need(false,'Unclassified button without inline handler: #'+b.index+' at line '+b.line+' id='+b.id+'.');
   }
 }

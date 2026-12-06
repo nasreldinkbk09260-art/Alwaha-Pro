@@ -1,9 +1,9 @@
 # المفكرة الرئيسية الحية — Alwaha-Pro 3.0.4
 
-**آخر تحديث:** 25 نوفمبر 2026  
+**آخر تحديث:** 6 ديسمبر 2026  
 **المستودع:** `nasreldinkbk09260-art/Alwaha-Pro`  
-**حالة كود التطبيق:** خط الأساس المنشور هو `04585f4cf25169cb98fa767637865a726ea08ccd` مع Android Beta `v3.0.4-beta.1387` ولوحة الإدارة `admin-v1.0.0-beta.42`. بعد بدء توثيق القبول في هذه الجولة، بقي `main` و`release` دون تعديل، وتقدّم `work` بملفات توثيق فقط؛ لذلك قد تختلف رؤوس الفروع، لكن كود التطبيق والاختبارات المنشور لم يتغير. استخرج SHA الحي لكل فرع عند كل استئناف.  
-**الحالة:** كود التطبيق في الفروع التشغيلية يستند إلى مصدر Beta 1387 المنشور. فحوص CI والجرد ومسارات الأزرار والقبول المرئي والبناء والتوقيع والنشر ناجحة. تحديث هذه الجولة توثيقي على `work` فقط؛ لم يتغير أي ملف تشغيل أو اختبار أو SQL أو إعداد بناء. القبول الميداني على الأجهزة الحقيقية ما زال مفتوحاً.
+**حالة كود التطبيق:** `main` و`release` ما زالا عند مصدر الموقع/التطبيق العام `75ccf3e51ee8af161c9b9d7be805a063d73e81d1`، ويظل Android Beta العام `v3.0.4-beta.1387` دون تغيير. أضيف إلى `work` تطوير سوق المشتري الزائر على الالتزام `960adf0b584cbc808329f494fefa58f7fd8fef2b`؛ لا يُعامل هذا الالتزام كإصدار عام ولا كترحيل مطبق على الإنتاج. استخرج SHA الحي لكل فرع عند كل استئناف.  
+**الحالة بعد إصلاحات 6 ديسمبر 2026:** اجتازت اختبارات PostgreSQL المؤقتة وصلاحيات المشتري الزائر وعزل المحادثات، واجتاز فحص Chromium مسار الزائر والبائع المسجل والوصول إلى زر نشر المنتج. فحص `npm audit` لتبعيات التشغيل وأدوات البناء أصبح صفر ثغرات بعد تثبيت الاعتماديات المصححة. في تشغيل Build 1467 تم بناء APK وAAB والتحقق من توقيعهما وبصماتهما، لكن التشغيل تعثر بعد ذلك عند حفظ ملف القفل بسبب ملفات Android مؤقتة في مساحة Git؛ عُدّل مسار CI لتنظيف هذه الملفات بعد رفع الأثر ثم إعادة المحاولة الآمنة. لا يوجد إصدار عام جديد قبل نجاح التشغيل الكامل والنشر من `main`. ترحيل صلاحيات زائر السوق لم يُطبق على Supabase الإنتاجية بعد، كما أن تفعيل Anonymous Sign-ins لم يُتحقق منه في لوحة Auth.
 
 هذه المفكرة هي نقطة الاستئناف الوحيدة المختصرة. سجل دورة حياة الفروع في `docs/BRANCH-LIFECYCLE-POLICY-AR.md` يشرح آلية الدمج. تقارير 3.0.2 وR7 وإعادة البناء الرابع مراجع تاريخية وليست خط أساس بديلًا.
 
@@ -36,10 +36,10 @@
 - الإصدار: `v3.0.4-beta.1387`.
 - سير العمل: [Android build, public beta and GitHub Pages](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/actions/runs/45657424010).
 - Run: `45657424010` — Build 1387 — الفرع `main` — SHA `04585f4cf25169cb98fa767637865a726ea08ccd` — جميع الوظائف **SUCCESS**.
-- APK العام: [Alwaha-Pro-Android.apk](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/releases/download/v3.0.4-beta.1387/Alwaha-Pro-Android.apk).
-- ملف SHA-256: [Alwaha-Pro-Android.apk.sha256](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/releases/download/v3.0.4-beta.1387/Alwaha-Pro-Android.apk.sha256).
-- شهادة التوقيع: [APK-SIGNING-CERTIFICATE.txt](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/releases/download/v3.0.4-beta.1387/APK-SIGNING-CERTIFICATE.txt).
-- Release: [v3.0.4-beta.1387](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/releases/tag/v3.0.4-beta.1387).
+- APK العام: [Alwaha-Pro-Android.apk](https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/download/v3.0.4-beta.1387/Alwaha-Pro-Android.apk).
+- ملف SHA-256: [Alwaha-Pro-Android.apk.sha256](https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/download/v3.0.4-beta.1387/Alwaha-Pro-Android.apk.sha256).
+- شهادة التوقيع: [APK-SIGNING-CERTIFICATE.txt](https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/download/v3.0.4-beta.1387/APK-SIGNING-CERTIFICATE.txt).
+- Release: [v3.0.4-beta.1387](https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/tag/v3.0.4-beta.1387).
 - Artifact التطبيق: `Alwaha-Pro-3.0.4-build-1387`، ID `15042264145`.
 - Artifact قبول Chromium: `Alwaha-Pro-Browser-Visual-1387`، ID `15042733361`.
 - تم التحقق من APK/AAB والتوقيع والبصمات، ثم إنشاء الإصدار العام بنجاح.
@@ -60,8 +60,8 @@
 
 ### روابط الاستخدام العام
 
-- تنزيل Android العام: افتح قائمة الإصدارات العامة واختر أحدث إصدار تجريبي، ثم نزّل APK من أصول الإصدار: https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases
-- ملفات SHA-256 وشهادة التوقيع موجودة ضمن أصول الإصدار نفسه.
+- تنزيل Android العام: https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases
+- الإصدارات وبصمات التحقق: https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases
 
 ## 4. ما أُنجز في آخر توحيد واختبار
 
@@ -137,3 +137,39 @@
 7. لا تنشئ فرعًا رابعًا ولا تحذف refs تاريخية.
 
 **نقطة الاستئناف التالية:** نفّذ F01–F22 من خطة Beta 1387 على هاتفين فعليين (وثلاثة لمسار الوسيط). ابدأ من الإصدار المنشور `04585f4`؛ لا تعِد العمل المنجز أو تعدّل الكود المجتاز. أي عيب مؤكد فقط يفتح إصلاحاً محدوداً في `work`. تحديثات هذه الجولة على `work` توثيقية؛ `main` و`release` لم يتغيرا.
+
+
+## 12. سوق المشتري الزائر — 6 ديسمبر 2026
+
+المرجع التفصيلي: `docs/MARKETPLACE-GUEST-BUYER-ACCEPTANCE-20261206-AR.md`.
+
+- يستطيع الزائر تصفح الإعلانات والبحث وفتح التفاصيل، ثم الضغط على «تواصل للشراء» لبدء محادثة نصية مع البائع دون إنشاء حساب دائم.
+- لا تُنشأ جلسة الزائر عند فتح السوق أو التصفح؛ تنشأ فقط بعد ضغط التواصل، وبعد قبول منفصل وواضح لشروط الاستخدام وسياسة الخصوصية. يرسل Auth نسختَي الموافقة `2026-11-15` المطلوبتين من مشغّل إنشاء الهوية.
+- جلسة السوق تستخدم مخزن Auth مستقل `alwaha-market-guest-auth` ولا تستبدل `alwaha-pro-auth`. جلسة الضيف محلية لهذا الجهاز/المتصفح، ولا تنتقل تلقائياً إلى حساب دائم أو جهاز آخر.
+- البيع، إضافة إعلان، تعديل وإدارة «سلعي»، الاتصال الصوتي، Mesh، وسائط/رسائل صوتية، تقييم/بلاغات وفتح ملف البائع تبقى للحساب الدائم فقط. واجهة الضيف نصية في محادثة السوق.
+- ترحيل `20261206010000_marketplace_guest_buyer_permanent_seller.sql` يضيف قيود RLS تميّز `is_anonymous`: الزائر مشتري فقط داخل محادثاته، ولا يكتب في المنتجات أو المنشورات أو التعليقات أو ميزات الحساب/التواصل الأخرى. البائع يظل حساباً دائماً.
+- اختبار PostgreSQL التجريبي `MARKETPLACE_GUEST_BUYER_RLS=PASS`: قراءة إعلان عام، إنشاء محادثة ورسالة كمشتري، رد البائع، عزل طرف ثالث، ورفض إنشاء إعلان/منشور/تعليق من الضيف.
+- آخر تشغيل CI موثق: [Run 47578692195](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/actions/runs/47578692195). نتائج السوق: `MARKETPLACE_BUY_SELL_ACCEPTANCE=PASS (56 checks)`، `MARKETPLACE_GUEST_ACCESS_AUDIT=PASS`، `MARKETPLACE_DELIVERY_AUDIT=PASS`، `MARKETPLACE_OFFLINE_CACHE_RUNTIME=PASS`، `CRITICAL_ACTION_ROUTES_RUNTIME=PASS`، `BUTTON_ROUTE_INVENTORY=PASS (207 buttons; 184 inline; 4 form-submit; 19 bound)`.
+- فحص تبعيات التشغيل نجح بصفر ثغرات. فحص التطوير/البناء الكامل لا يزال يكشف 7 ثغرات في سلسلة الأدوات (5 moderate، 1 high، 1 critical)، لذلك تخطّى CI قبول Chromium وبناء/توقيع APK/AAB. لا تعلن نجاح إصدار Android من هذه الجولة.
+- لم يُطبق ترحيل الزائر على قاعدة Supabase الإنتاجية، ولم يتغير `release` أو `main` أو الإصدار العام. لا تدمج قبل معالجة اعتماديات التطوير، وتمكين Anonymous Sign-ins من لوحة Supabase، وإكمال قبول Chromium والأجهزة الفعلية.
+
+**إعداد خارجي مطلوب قبل تجربة الضيف الحية:** فعّل `Anonymous Sign-ins` في Supabase Dashboard → Authentication → Sign In / Providers. لا تتجاوز نافذة قبول الشروط والخصوصية. بعد تمكينه، اختبر على متصفحين/جهازين وحساب بائع دائم، ولا تستخدم بيانات جمهور حقيقية للاختبار.
+
+
+## 13. سياسة الزائر وسجل الإصلاح الأمني — 6 ديسمبر 2026
+
+- الزائر يستطيع قراءة المحتوى العام وتصفح السوق والبحث وفتح تفاصيل المنتجات.
+- عند اختيار «تواصل للشراء» فقط، وبعد الموافقة الصريحة على الشروط والخصوصية، تُنشأ جلسة Auth مجهولة مستقلة خاصة بالسوق؛ يستطيع المشتري مراسلة البائع في محادثته فقط.
+- لا يستطيع الزائر نشر منشورات أو تعليقات أو منتجات أو تنفيذ إجراءات البيع، ولا يحصل على أزرار المكالمات أو Mesh أو الصوت/الوسائط في المحادثة. كما تمنع RLS عمليات INSERT/UPDATE/DELETE على `storage.objects` لهوية الزائر؛ قراءة الوسائط العامة/المسموح بها لا تتأثر.
+- البائع وعمليات إدارة الإعلانات تتطلب حساباً دائماً.
+- تخزين جلسة الزائر محلي على الجهاز/المتصفح؛ فقدان بيانات التطبيق أو المتصفح قد يؤدي إلى فقد الوصول إلى المحادثة المؤقتة. لا يوجد دمج تلقائي للمحادثة مع حساب قائم.
+- Migration الاختبار: `supabase/migrations/20261206010000_marketplace_guest_buyer_permanent_seller.sql`؛ ملف اختبار الانحدار: `supabase/tests/20261206010000_marketplace_guest_buyer_permanent_seller.sql`. جرى التحقق منهما على PostgreSQL مؤقت في CI فقط. لا تطبق الترحيل على الإنتاج قبل مراجعة السياسات الحية وتفعيل Anonymous Sign-ins من لوحة Supabase Auth والتحقق النهائي.
+- اعتماديات البناء المصححة: Capacitor CLI 8.6.3 وOverrides لـ `cross-spawn`, `glob`, `minimatch`, `tar`؛ ولوحة الإدارة تستخدم `sharp@0.35.6`. لا تستخدم `npm audit fix --force`.
+- المرجع الرسمي للتوزيع هو مستودع `Alwaha-Pro-Distribution`، والموقع الرسمي يعمل على Cloudflare Pages. لا تستخدم GitHub Pages أو روابط APK القديمة من مستودع المصدر.
+
+
+## 14. أدوات الإدارة الجديدة — 6 ديسمبر 2026
+
+- تبويب سجل التدقيق: زر تصدير CSV لغاية 1000 سجل، مع حماية CSV formula injection وتحقق من صلاحية المدير قبل كل طلب.
+- تبويب الخطط: زر تنزيل نسخة JSON للحصص والخطط. النسخة لا تتضمن أي مراجع حسابات دفع أو تعليمات تحويل أو أسرار.
+- الأدوات لا تغير قاعدة البيانات ولا تمنح صلاحية، وتستخدم واجهة الإدارة المحمية فقط. اختبارات التحقق ثابتة ضمن `scripts/admin-app-audit.mjs`؛ انتظر نتيجة CI على رأس العمل الحالي قبل الترويج إلى `release`.

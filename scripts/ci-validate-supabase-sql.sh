@@ -174,5 +174,18 @@ psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261121042759_alwaha_mesh
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261121042759_alwaha_mesh_public_keys.sql"
 echo 'ALWAHA_MESH_PUBLIC_KEYS_RLS=PASS'
 
+# CI-only shim for Supabase's built-in auth.jwt() helper. Production already provides auth.jwt().
+psql -v ON_ERROR_STOP=1 <<'SQL'
+CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $jwt$
+  SELECT COALESCE(NULLIF(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$jwt$;
+SQL
+
+echo 'APPLY TEST MIGRATION: 20261206010000_marketplace_guest_buyer_permanent_seller.sql'
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261206010000_marketplace_guest_buyer_permanent_seller.sql"
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261206010000_marketplace_guest_buyer_permanent_seller.sql"
+echo 'MARKETPLACE_GUEST_BUYER_RLS=PASS'
+
+
 
 

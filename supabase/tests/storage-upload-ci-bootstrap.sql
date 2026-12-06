@@ -55,3 +55,15 @@ WITH CHECK (
   bucket_id = 'media'
   AND (storage.foldername(name))[1] = (SELECT auth.uid()::text)
 );
+
+-- CI fixtures for the owner-scoped UPDATE/DELETE policies used in production.
+DROP POLICY IF EXISTS "Users Delete Own Files" ON storage.objects;
+CREATE POLICY "Users Delete Own Files"
+ON storage.objects FOR DELETE TO public
+USING (auth.uid() = owner);
+
+DROP POLICY IF EXISTS "Users Manage Own Files" ON storage.objects;
+CREATE POLICY "Users Manage Own Files"
+ON storage.objects FOR UPDATE TO public
+USING (auth.uid() = owner)
+WITH CHECK (auth.uid() = owner);
