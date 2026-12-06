@@ -124,14 +124,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! git diff --quiet -- admin-app/package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add admin-app/package-lock.json
+          test -s admin-app/package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The first generated lockfile is untracked; stage it explicitly as well as future edits.
+          git add -f admin-app/package-lock.json
+          if ! git diff --cached --quiet -- admin-app/package-lock.json; then
             git commit -m "fix(admin-deps): persist security-patched lockfile"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
-            echo "Admin package lock already matches the reviewed manifest."
+            echo "Admin dependency lockfile is already committed and current."
           fi
   publish-admin:
     name: Publish protected Alwaha Admin packages
