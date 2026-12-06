@@ -166,3 +166,10 @@
 - Migration الاختبار: `supabase/migrations/20261206010000_marketplace_guest_buyer_permanent_seller.sql`؛ ملف اختبار الانحدار: `supabase/tests/20261206010000_marketplace_guest_buyer_permanent_seller.sql`. جرى التحقق منهما على PostgreSQL مؤقت في CI فقط. لا تطبق الترحيل على الإنتاج قبل مراجعة السياسات الحية وتفعيل Anonymous Sign-ins من لوحة Supabase Auth والتحقق النهائي.
 - اعتماديات البناء المصححة: Capacitor CLI 8.6.3 وOverrides لـ `cross-spawn`, `glob`, `minimatch`, `tar`؛ ولوحة الإدارة تستخدم `sharp@0.35.6`. لا تستخدم `npm audit fix --force`.
 - المرجع الرسمي للتوزيع هو مستودع `Alwaha-Pro-Distribution`، والموقع الرسمي يعمل على Cloudflare Pages. لا تستخدم GitHub Pages أو روابط APK القديمة من مستودع المصدر.
+
+
+## 14. أدوات الإدارة الجديدة — 6 ديسمبر 2026
+
+- تبويب سجل التدقيق: زر تصدير CSV لغاية 1000 سجل، مع حماية CSV formula injection وتحقق من صلاحية المدير قبل كل طلب.
+- تبويب الخطط: زر تنزيل نسخة JSON للحصص والخطط. النسخة لا تتضمن أي مراجع حسابات دفع أو تعليمات تحويل أو أسرار.
+- الأدوات لا تغير قاعدة البيانات ولا تمنح صلاحية، وتستخدم واجهة الإدارة المحمية فقط. اختبارات التحقق ثابتة ضمن `scripts/admin-app-audit.mjs`؛ انتظر نتيجة CI على رأس العمل الحالي قبل الترويج إلى `release`.
