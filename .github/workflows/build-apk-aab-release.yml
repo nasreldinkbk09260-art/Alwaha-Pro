@@ -112,6 +112,8 @@ jobs:
     name: Build and verify signed Android APK/AAB
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -174,6 +176,10 @@ jobs:
           test -s scripts/offline-cache-audit.mjs
           test -s alwaha-kids-room.js
           test -s scripts/marketplace-ui-acceptance.mjs
+          test -s scripts/marketplace-guest-access-audit.mjs
+          test -s supabase/migrations/20261206010000_marketplace_guest_buyer_permanent_seller.sql
+          test -s supabase/tests/20261206010000_marketplace_guest_buyer_permanent_seller.sql
+          test -s docs/MARKETPLACE-GUEST-BUYER-ACCEPTANCE-20261206-AR.md
           test -s docs/MARKETPLACE-CHECKPOINT-20261109-AR.md
           test -s scripts/compatibility-audit.mjs
           test -s assets/sounds/saffron_tide.mp3
@@ -423,7 +429,14 @@ jobs:
       - name: Run standalone admin security audit
         run: npm run audit:admin
 
-      - name: Install npm dependencies
+      - name: Regenerate and audit the security-patched dependency lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=moderate
+
+      - name: Install npm dependencies from the refreshed lock
         shell: bash
         run: npm ci --no-audit --no-fund
 
@@ -940,6 +953,37 @@ jobs:
           path: release/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Persist the verified npm lockfile on the work branch
+        if: github.ref == 'refs/heads/work'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+nasreldinkbk09260-art@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet -- package-lock.json; then
+            git commit -m "fix(deps): persist security-patched npm lockfile"
+            # Android build and signing outputs are ephemeral; remove them only after the verified artifact upload.
+            git reset --hard HEAD
+            git clean -fd
+            pushed=false
+            for attempt in 1 2 3 4; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                pushed=true
+                break
+              fi
+              echo "Branch advanced during push; refreshing and retrying ($attempt/4)."
+            done
+            if [[ "$pushed" != true ]]; then
+              echo "Could not persist npm lockfile after safe retries." >&2
+              exit 1
+            fi
+          else
+            echo "package-lock.json already matches the reviewed dependency manifest."
+          fi
 
 
   security-history-scan:

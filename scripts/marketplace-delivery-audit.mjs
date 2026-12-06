@@ -34,7 +34,8 @@ check('transaction history displays private recipient, fee, provider and trackin
   html.includes('delivery_fee')&&html.includes('delivery_provider')&&html.includes('tracking_reference'));
 
 check('older databases keep pickup history usable until the delivery migration is applied',
-  html.includes('async function hasMarketDeliverySchema()')&&
+  html.includes('async function hasMarketDeliverySchema(actor = null)')&&
+  html.includes('const columns = actor ? await marketFetch(actor,endpoint) : await supabaseFetch(endpoint);')&&
   html.includes('marketDeliverySchemaReady')&&
   html.includes("const deliveryFields=deliveryReady?")&&
   html.includes('خيارات التوصيل ستظهر بعد تحديث مخطط قاعدة البيانات'));

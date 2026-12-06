@@ -9,13 +9,19 @@
   "dependencies": {
     "@capacitor/android": "8.5.2",
     "@capacitor/core": "8.5.2",
-    "sharp": "0.34.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.5.2"
+    "@capacitor/cli": "8.6.3"
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "glob": "14.0.7",
+    "minimatch": "11.0.10",
+    "tar": "8.0.5"
   },
   "license": "UNLICENSED"
 }

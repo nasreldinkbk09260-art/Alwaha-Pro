@@ -122,8 +122,10 @@ function setupMarketMessageContext(){
   c.marketReplySchemaAvailable=true;
   c.marketMessageSendInFlight=false;
   c.requireAuthenticatedUser=async()=>({id:'ci-buyer'});
+  c.requireMarketActor=async()=>({id:'ci-buyer',is_anonymous:false});
   c.document.getElementById=id=>id==='market-chat-input'?input:id==='market-chat-modal'?modal:null;
   c.supabaseFetch=async(url,options)=>{c.__calls.push({url,options});return [{id:'ci-market-message'}];};
+  c.marketFetch=async(actor,url,options)=>{assert.equal(actor.id,'ci-buyer','market fetch must use the selected buyer identity');return c.supabaseFetch(url,options);};
   c.renderMarketReplyPreview=()=>{};
   c.loadMarketMessages=async()=>{};
   c.renderMarketConversationsList=async()=>{};
