@@ -297,7 +297,9 @@ try{
   await evaluate('window.__marketSellerFormSmoke={getCurrentAuthUser};getCurrentAuthUser=async()=>({id:"ci-market-seller",is_anonymous:false});');
   await evaluate('switchMarketSubView("sell")');
   await visible('#market-sell-view','market sell form for a permanent account');
-  await visible('#market-submit-product-btn','market publish action');
+  await evaluate('document.getElementById("market-submit-product-btn")?.scrollIntoView({block:"center",behavior:"instant"});');
+  await sleep(180);
+  await visible('#market-submit-product-btn','market publish action clear of floating navigation');
   await auditActiveControls('market sell');
   await screenshot('06-market-sell.png');
   await evaluate('getCurrentAuthUser=window.__marketSellerFormSmoke.getCurrentAuthUser;delete window.__marketSellerFormSmoke;');
