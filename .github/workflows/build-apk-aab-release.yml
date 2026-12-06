@@ -1141,8 +1141,38 @@ jobs:
           node-version: '24'
           cache: npm
 
-      - name: Install locked dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Validate committed security-patched dependency lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const root = lock.packages?.[''];
+          const packages = lock.packages || {};
+          if (pkg.license !== 'UNLICENSED' || root?.license !== 'UNLICENSED') throw new Error('Proprietary package and lockfile metadata must match.');
+          if (pkg.devDependencies?.['@capacitor/cli'] !== '8.6.3' || root?.devDependencies?.['@capacitor/cli'] !== '8.6.3') throw new Error('Capacitor CLI lock entry is stale.');
+          const expected = {
+            'cross-spawn': '7.1.2',
+            'glob': '14.0.7',
+            'minimatch': '11.0.10',
+            'tar': '8.0.5',
+            '@isaacs/nonrecursive-glob-match': '1.1.0'
+          };
+          for (const [name, version] of Object.entries(expected)) {
+            const actual = packages['node_modules/' + name]?.version;
+            if (actual !== version) throw new Error('Missing or unexpected patched dependency ' + name + ': ' + actual);
+          }
+          console.log('Committed dependency lock, proprietary metadata and security overrides are current.');
+          NODE
+
+      - name: Install and audit locked web dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm audit --audit-level=moderate
 
       - name: Re-run web release preflight
         run: npm run audit:release
