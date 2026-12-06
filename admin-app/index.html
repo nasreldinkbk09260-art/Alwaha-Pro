@@ -156,7 +156,7 @@ function downloadAdminFile(filename,content,mimeType){
 }
 function safeCsvCell(value){
  let text=typeof value==='string'?value:value===null||value===undefined?'':typeof value==='object'?JSON.stringify(value):String(value);
- if(/^[\\s]*[=+\\-@]/.test(text))text="'"+text;
+ if(/^[\s]*[=+\-@]/.test(text))text="'"+text;
  return '"'+text.replace(/"/g,'""')+'"';
 }
 async function exportAuditLogsCsv(){
@@ -174,9 +174,9 @@ async function exportAuditLogsCsv(){
   const headers=['created_at','actor_user_id','action','outcome','target_id','details_json'];
   const csv=[headers.map(safeCsvCell).join(','),...rows.map(row=>[
    row.created_at,row.actor_user_id,row.action,row.outcome,row.target_id,JSON.stringify(row.details||{})
-  ].map(safeCsvCell).join(','))].join('\\r\\n');
+  ].map(safeCsvCell).join(','))].join('\r\n');
   const date=new Date().toISOString().slice(0,10);
-  downloadAdminFile('alwaha-admin-audit-'+date+'.csv','\\uFEFF'+csv,'text/csv;charset=utf-8');
+  downloadAdminFile('alwaha-admin-audit-'+date+'.csv','\uFEFF'+csv,'text/csv;charset=utf-8');
   message('msg','تم تصدير '+rows.length+' سجل إداري بصيغة CSV. تم تأمين الخلايا ضد صيغ جداول البيانات.','success');
  }catch(error){message('msg',error.message||'تعذر تصدير سجل التدقيق.','error')}
  finally{if(button)button.disabled=false}
