@@ -952,12 +952,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! git diff --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+nasreldinkbk09260-art@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet -- package-lock.json; then
             git commit -m "fix(deps): persist security-patched npm lockfile"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            pushed=false
+            for attempt in 1 2 3 4; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                pushed=true
+                break
+              fi
+              echo "Branch advanced during push; refreshing and retrying ($attempt/4)."
+            done
+            if [[ "$pushed" != true ]]; then
+              echo "Could not persist npm lockfile after safe retries." >&2
+              exit 1
+            fi
           else
             echo "package-lock.json already matches the reviewed dependency manifest."
           fi
