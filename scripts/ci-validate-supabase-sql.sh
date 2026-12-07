@@ -195,3 +195,9 @@ echo 'APPLY TEST MIGRATION: 20261207165300_admin_development_and_moderation_cont
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261207165300_admin_development_and_moderation_control.sql"
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261207165300_admin_development_and_moderation_control.sql"
 echo 'ADMIN_DEVELOPMENT_MODERATION_SQL_REGRESSION=PASS'
+
+
+echo 'APPLY TEST MIGRATION: 20261207202500_admin_and_reel_foreign_key_indexes.sql'
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261207202500_admin_and_reel_foreign_key_indexes.sql"
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261207202500_admin_and_reel_foreign_key_indexes.sql"
+echo 'ADMIN_AND_REEL_FK_INDEXES=PASS'
