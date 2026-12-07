@@ -519,7 +519,7 @@ Deno.serve(async (req: Request) => {
       if(actorRole==='developer' && (String(task.assigned_to||'')!==user.id || !((task.status==='approved'&&developmentTaskStatus==='in_progress')||(task.status==='in_progress'&&developmentTaskStatus==='ready_for_review'))))return json({error:'المطور المكلف فقط يستطيع بدء المهمة أو تسليمها للمراجعة.'},403);
       if(actorRole!=='owner' && actorRole!=='developer')return json({error:'لا تملك صلاحية تحديث مهمة التطوير.'},403);
       if(actorRole==='owner'){
-        const ownerTransitions:Record<string,string[]>={proposed:['approved','rejected'],ready_for_review:['completed','in_progress']};
+        const ownerTransitions:Record<string,string[]>={proposed:['approved','rejected'],approved:['in_progress'],in_progress:['ready_for_review'],ready_for_review:['completed','in_progress']};
         if(!(ownerTransitions[String(task.status)]||[]).includes(developmentTaskStatus))return json({error:'هذا الانتقال غير مسموح. لا يعتمد المالك الإكمال إلا بعد تسليم المطور للمراجعة.'},409);
       }
       const patch:Record<string,unknown>={status:developmentTaskStatus,updated_at:new Date().toISOString()};
