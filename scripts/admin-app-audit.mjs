@@ -27,7 +27,17 @@ check('CSV helper detects formula-leading characters and escapes embedded quotes
 check('CSV export paginates audit logs, uses row separators and downloads a UTF-8 file',csvExport.includes('rows.length<1000')&&csvExport.includes('offset+=batch.length')&&csvExport.includes('.join(')&&csvExport.includes('downloadAdminFile')&&csvExport.includes('\\uFEFF'));
 check('admin UI does not expose local-network controls',!html.includes('شبكة محلية')&&!html.includes('شبكة قريبة')&&!html.includes('toggleFreeMeshShareSystem'));
 check('admin API verifies the supplied JWT on the server',api.includes('auth.getUser(token)'));
-check('admin API checks users.is_admin server-side',api.includes("select('id,is_admin')")&&api.includes('if (!profile?.is_admin)'));
+check('admin API uses private role-based authorization and reserves users.is_admin for the owner',api.includes("select('id,is_admin')")&&api.includes("from('admin_staff_roles')")&&api.includes("actorRole === 'owner' && profile.is_admin !== true")&&api.includes("actorRole !== 'owner' && profile.is_admin === true"));
+check('admin API scopes actions by owner, developer, support and moderator roles',api.includes('ROLE_ACTIONS')&&api.includes("developer: new Set<AdminAction>")&&api.includes("support: new Set<AdminAction>")&&api.includes("moderator: new Set<AdminAction>"));
+check('admin moderation calls Supabase Auth admin API with bounded bans and supports unban',api.includes("auth.admin.updateUserById")&&api.includes("ban_duration:moderationDuration")&&api.includes("ban_duration:'none'"));
+check('admin moderation protects current admins and the acting account',api.includes("target.is_admin===true || moderationUserId===user.id"));
+check('warning, ban and unban write private history and notify the target account',api.includes("admin_user_moderation_history")&&api.includes("admin_user_moderation_state")&&api.includes("from('notifications').insert"));
+check('employee role assignment never sets the global users.is_admin flag',!api.includes("from('users').update({is_admin:staffTargetStatus")&&api.includes("set_admin_staff_role"));
+check('development task API locks work/release branch targets and blocks main authorization',api.includes("target_branch:'work'")&&api.includes("integration_branch:'release'")&&api.includes("main_release_authorized:false"));
+check('development approvals are owner-stamped and developers can only start/submit assigned tasks',api.includes("approved_by:approvedByOwner?user.id:null")&&api.includes("task.assigned_to")&&api.includes("ready_for_review"));
+check('support inbox defaults to all states and links active development tasks',api.includes("body.status || 'all'")&&api.includes('developmentTask:taskByTicket'));
+check('management configuration audit actions are in migration allowlist',read('supabase/migrations/20261207165300_admin_development_and_moderation_control.sql').includes("'get_management_config'")&&read('supabase/migrations/20261207165300_admin_development_and_moderation_control.sql').includes("'save_management_config'"));
+check('admin development/moderation tables are private and service-role-only',read('supabase/migrations/20261207165300_admin_development_and_moderation_control.sql').includes('ENABLE ROW LEVEL SECURITY')&&read('supabase/migrations/20261207165300_admin_development_and_moderation_control.sql').includes('REVOKE ALL ON TABLE public.admin_development_tasks FROM PUBLIC,anon,authenticated'));
 check('admin API action list is allowlisted and bounded',api.includes('allowedActions')&&api.includes('boundedInteger')&&api.includes('12_000'));
 check('admin API records pending/success/denied/error audit outcomes',api.includes("outcome: 'pending'")&&api.includes("finishAudit('success'")&&api.includes("finishAudit('denied'")&&api.includes("finishAudit('error'"));
 check('admin Edge Function requires JWT verification in Supabase config',/\[functions\.admin-api\]\s*\nverify_jwt\s*=\s*true/.test(cfg));
@@ -42,7 +52,7 @@ const purgePaths = [...api.matchAll(/"([0-9a-f-]{36}\/(?:avatars|posts|products|
 check('test-media cleanup is limited to the exact 18 inventoried orphan paths',purgePaths.length===18);
 check('admin cleanup requires a fixed explicit confirmation token',api.includes("body.confirmPurge !== TEST_MEDIA_PURGE_CONFIRMATION")&&api.includes("PURGE_TEST_MEDIA_20261114"));
 check('test-media cleanup uses Supabase Storage API, not SQL metadata deletion',api.includes("server.storage.from('media').remove([...TEST_MEDIA_OBJECTS])")&&!/delete\s+from\s+storage\.objects/i.test(api));
-check('cleanup stays behind JWT and server-side admin authorization',api.indexOf('auth.getUser(token)')<api.indexOf("server.storage.from('media').remove")&&api.indexOf("if (!profile?.is_admin)")<api.indexOf("server.storage.from('media').remove"));
+check('cleanup stays behind JWT and owner-only server-side authorization',api.indexOf('auth.getUser(token)')<api.indexOf("server.storage.from('media').remove")&&api.indexOf("if ((actorRole === 'owner' && profile.is_admin !== true)")<api.indexOf("server.storage.from('media').remove"));
 check('maintenance UI asks for confirmation and calls only the fixed cleanup action',html.includes('purgeTestMedia')&&html.includes('تأكيد نهائي')&&html.includes("adminApi('purge_test_media'"));
 check('archive purge and audit-action SQL migrations are committed',fs.existsSync('supabase/migrations/20261114153423_purge_test_legacy_archives_20261114.sql')&&fs.existsSync('supabase/migrations/20261114153527_admin_api_test_media_cleanup_action_20261114.sql'));
 check('admin UI has a plans, quotas and payment settings tab with reload/save controls',html.includes('data-tab="plans"')&&html.includes('plansPane')&&html.includes('managementConfigJson')&&html.includes('saveManagementConfig'));
@@ -55,6 +65,21 @@ check('management settings reject unsupported currency and payment-method types 
 check('payment settings are manual instructions only; no card or provider secrets are accepted',html.includes('لا تحفظ أسرار بوابات الدفع أو أرقام البطاقات أو CVV أو كلمات مرور هنا')&&!html.includes('stripe_secret_key')&&!html.includes('card_number'));
 check('cloud message quotas are database-enforced for direct and marketplace messages',read('supabase/migrations/20261121013915_cloud_chat_quotas.sql').includes('enforce_direct_chat_message_quota')&&read('supabase/migrations/20261121013915_cloud_chat_quotas.sql').includes('enforce_market_chat_message_quota')&&read('supabase/tests/20261121013915_cloud_chat_quotas.sql').includes('CHAT_QUOTA_SQL_REGRESSION')&&read('scripts/ci-validate-supabase-sql.sh').includes('20261121013915_cloud_chat_quotas.sql'));
 
+
+
+check('admin UI provides development/security task queue, owner approval, team roles and branch policy',html.includes('developmentPane')&&html.includes('developmentTaskForm')&&html.includes('data-owner-only')&&html.includes('إرسال إلى work')&&html.includes('main: غير مصرح به'));
+check('admin UI account cards provide warning, temporary ban, unban and moderation history controls',html.includes('data-user-action')&&html.includes('ban:24h')&&html.includes('ban:168h')&&html.includes('ban:720h')&&html.includes('data-user-history'));
+check('admin UI support inbox defaults to all states and removes adjacent direct processing buttons',html.includes('<option value="all">جميع الشكاوى والحالات</option>')&&html.includes('data-ticket-action="create-task"')&&!html.includes('data-ticket-status="in_progress"'));
+check('admin UI separates proposing tasks from owner approval and developer task transitions',html.includes('اقتراح مهمة للمالك')&&html.includes('اعتماد وإرسال إلى work')&&html.includes('ready_for_review'));
+check('admin UI scopes tabs and controls by explicit staff roles',html.includes('applyRoleAccess')&&html.includes('data-roles=')&&html.includes('data-owner-only'));
+check('admin app build validates inline JavaScript syntax before copying the dashboard',read('admin-app/build.mjs').includes('new Function')&&read('admin-app/build.mjs').includes('inlineScripts'));
+
+check('admin UI provides development/security task queue, owner approval, team roles and branch policy',html.includes('developmentPane')&&html.includes('developmentTaskForm')&&html.includes('data-owner-only')&&html.includes('إرسال إلى work')&&html.includes('main: غير مصرح به'));
+check('admin UI account cards provide warning, temporary ban, unban and moderation history controls',html.includes('data-user-action')&&html.includes('ban:24h')&&html.includes('ban:168h')&&html.includes('ban:720h')&&html.includes('data-user-history'));
+check('admin UI support inbox defaults to all states and separates review from task approval',html.includes('<option value="all">جميع الشكاوى والحالات</option>')&&html.includes('data-ticket-action="create-task"')&&!html.includes('data-ticket-status="in_progress"'));
+check('admin UI separates task proposals from owner approval and developer task transitions',html.includes('اقتراح مهمة للمالك')&&html.includes('اعتماد وإرسال إلى work')&&html.includes('ready_for_review'));
+check('admin UI scopes tabs and controls by explicit staff roles',html.includes('applyRoleAccess')&&html.includes('data-roles=')&&html.includes('data-owner-only'));
+check('admin app build validates inline JavaScript syntax before packaging',read('admin-app/build.mjs').includes('new Function')&&read('admin-app/build.mjs').includes('inlineScripts'));
 
 console.log(`ADMIN_APP_AUDIT=${failed?'FAIL':'PASS'} (${checks} checks)`);
 if(failed)process.exit(1);
