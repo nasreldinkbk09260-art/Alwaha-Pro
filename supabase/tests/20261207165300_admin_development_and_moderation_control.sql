@@ -15,9 +15,10 @@ BEGIN
      OR has_table_privilege('authenticated','public.admin_user_moderation_state','SELECT')
      OR has_table_privilege('authenticated','public.admin_user_moderation_history','INSERT')
      OR has_table_privilege('authenticated','public.admin_development_tasks','SELECT')
-     OR NOT has_table_privilege('service_role','public.admin_staff_roles','SELECT') AND has_table_privilege('service_role','public.admin_staff_roles','INSERT') AND has_table_privilege('service_role','public.admin_staff_roles','UPDATE') AND has_table_privilege('service_role','public.admin_staff_roles','DELETE')
-     OR NOT has_table_privilege('service_role','public.admin_user_moderation_history','SELECT') AND has_table_privilege('service_role','public.admin_user_moderation_history','INSERT') AND has_table_privilege('service_role','public.admin_user_moderation_history','UPDATE') AND has_table_privilege('service_role','public.admin_user_moderation_history','DELETE')
-     OR NOT has_table_privilege('service_role','public.admin_development_tasks','SELECT') AND has_table_privilege('service_role','public.admin_development_tasks','INSERT') AND has_table_privilege('service_role','public.admin_development_tasks','UPDATE') AND has_table_privilege('service_role','public.admin_development_tasks','DELETE') THEN
+     OR NOT (has_table_privilege('service_role','public.admin_staff_roles','SELECT') AND has_table_privilege('service_role','public.admin_staff_roles','INSERT') AND has_table_privilege('service_role','public.admin_staff_roles','UPDATE') AND has_table_privilege('service_role','public.admin_staff_roles','DELETE'))
+     OR NOT (has_table_privilege('service_role','public.admin_user_moderation_state','SELECT') AND has_table_privilege('service_role','public.admin_user_moderation_state','INSERT') AND has_table_privilege('service_role','public.admin_user_moderation_state','UPDATE') AND has_table_privilege('service_role','public.admin_user_moderation_state','DELETE'))
+     OR NOT (has_table_privilege('service_role','public.admin_user_moderation_history','SELECT') AND has_table_privilege('service_role','public.admin_user_moderation_history','INSERT') AND has_table_privilege('service_role','public.admin_user_moderation_history','UPDATE') AND has_table_privilege('service_role','public.admin_user_moderation_history','DELETE'))
+     OR NOT (has_table_privilege('service_role','public.admin_development_tasks','SELECT') AND has_table_privilege('service_role','public.admin_development_tasks','INSERT') AND has_table_privilege('service_role','public.admin_development_tasks','UPDATE') AND has_table_privilege('service_role','public.admin_development_tasks','DELETE')) THEN
     RAISE EXCEPTION 'Admin-control tables must be service-role-only';
   END IF;
 
