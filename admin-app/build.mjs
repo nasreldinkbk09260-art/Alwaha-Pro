@@ -4,6 +4,13 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 const here=path.dirname(fileURLToPath(import.meta.url));
+const adminHtml=fs.readFileSync(path.join(here,'index.html'),'utf8');
+const inlineScripts=[...adminHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+ .filter((match)=>!/\\bsrc\\s*=/.test(match[1])&&match[2].trim())
+ .map((match)=>match[2]);
+if(!inlineScripts.length)throw new Error('Missing admin dashboard inline JavaScript.');
+for(let i=0;i<inlineScripts.length;i++){try{new Function(inlineScripts[i]);}catch(error){throw new Error(`Admin dashboard inline script ${i+1} has a syntax error: ${error instanceof Error?error.message:'invalid JavaScript'}`)}}
+console.log(`Admin dashboard JavaScript syntax passed (${inlineScripts.length} inline script).`);
 const dist=path.join(here,'dist'),svg=path.join(here,'icon.svg'),png=path.join(dist,'icon.png');
 const adminSupabaseSdkSource=path.resolve(here,'..','assets','vendor','supabase','supabase.js');
 const adminSupabaseSdkTarget=path.join(dist,'vendor','supabase','supabase.js');
