@@ -39,7 +39,7 @@ const allowedActions = new Set<AdminAction>([
 const ROLE_ACTIONS: Record<string, Set<AdminAction>> = {
   owner: allowedActions,
   developer: new Set<AdminAction>(['summary','list_users','list_development_tasks','create_development_task','update_development_task','list_audit_logs']),
-  support: new Set<AdminAction>(['summary','list_users','list_support_tickets','review_support_ticket','create_development_task','list_development_tasks','list_audit_logs']),
+  support: new Set<AdminAction>(['summary','list_users','list_support_tickets','create_development_task','list_development_tasks','list_audit_logs']),
   moderator: new Set<AdminAction>(['summary','list_users','list_content_reports','review_content_report','list_user_moderation','warn_user','ban_user','unban_user','list_audit_logs']),
 };
 
@@ -518,16 +518,22 @@ Deno.serve(async (req: Request) => {
       if(!task){await finishAudit('denied',{...auditDetails,reason:'task_not_found'});return json({error:'مهمة التطوير غير موجودة.'},404)}
       if(actorRole==='developer' && (String(task.assigned_to||'')!==user.id || !((task.status==='approved'&&developmentTaskStatus==='in_progress')||(task.status==='in_progress'&&developmentTaskStatus==='ready_for_review'))))return json({error:'المطور المكلف فقط يستطيع بدء المهمة أو تسليمها للمراجعة.'},403);
       if(actorRole!=='owner' && actorRole!=='developer')return json({error:'لا تملك صلاحية تحديث مهمة التطوير.'},403);
-      if(actorRole==='owner' && developmentTaskStatus==='approved' && task.status!=='proposed')return json({error:'لا يمكن إعادة اعتماد مهمة تجاوزت مرحلة الاقتراح.'},409);
+      if(actorRole==='owner'){
+        const ownerTransitions:Record<string,string[]>={proposed:['approved','rejected'],ready_for_review:['completed','in_progress']};
+        if(!(ownerTransitions[String(task.status)]||[]).includes(developmentTaskStatus))return json({error:'هذا الانتقال غير مسموح. لا يعتمد المالك الإكمال إلا بعد تسليم المطور للمراجعة.'},409);
+      }
       const patch:Record<string,unknown>={status:developmentTaskStatus,updated_at:new Date().toISOString()};
       if(developmentTaskNote)patch.owner_note=developmentTaskNote;
       if(developmentTaskStatus==='approved'){patch.approved_by=user.id;patch.approved_at=new Date().toISOString();}
       const {data:updated,error:updateError}=await server.from('admin_development_tasks').update(patch).eq('id',developmentTaskId).select('*').maybeSingle();
       if(updateError)throw new Error('development_task_update_failed');
       if(!updated)return json({error:'تغيرت حالة المهمة من مستخدم آخر؛ حدّث القائمة.'},409);
-      if(developmentTaskStatus==='approved'&&task.source_ticket_id){
-        const {error:ticketError}=await server.from('support_tickets').update({status:'in_progress',assigned_to:updated.assigned_to,staff_note:`تم اعتماد مهمة التطوير ${developmentTaskId} من المالك.`,updated_at:new Date().toISOString()}).eq('id',task.source_ticket_id).in('status',['open','triaged','in_progress']);
-        if(ticketError)throw new Error('development_task_ticket_approval_failed');
+      if(['approved','completed','in_progress'].includes(developmentTaskStatus)&&task.source_ticket_id){
+        const ticketPatch=developmentTaskStatus==='completed'
+          ?{status:'resolved',staff_note:'اكتملت مهمة التطوير '+developmentTaskId+' بعد مراجعة المالك.',updated_at:new Date().toISOString()}
+          :{status:'in_progress',assigned_to:updated.assigned_to,staff_note:developmentTaskStatus==='approved'?'اعتمد المالك مهمة التطوير '+developmentTaskId+'.':'أعاد المالك المهمة '+developmentTaskId+' للمطور لاستكمال التعديلات.',updated_at:new Date().toISOString()};
+        const {error:ticketError}=await server.from('support_tickets').update(ticketPatch).eq('id',task.source_ticket_id).in('status',['open','triaged','in_progress','resolved']).select('id').maybeSingle();
+        if(ticketError){await server.from('admin_development_tasks').update({status:task.status,updated_at:new Date().toISOString()}).eq('id',developmentTaskId);throw new Error('development_task_ticket_sync_failed');}
       }
       result={task:updated};
     } else if (action === 'set_admin_staff_role') {
