@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS public.admin_development_tasks (
   main_release_authorized boolean NOT NULL DEFAULT false CHECK (main_release_authorized = false),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT admin_development_task_approval_check
+  CONSTRAINT admin_development_tasks_approval_check
     CHECK ((status NOT IN ('approved','in_progress','ready_for_review','completed')) OR (approved_by IS NOT NULL AND approved_at IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS admin_development_tasks_status_priority_idx
