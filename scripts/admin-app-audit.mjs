@@ -80,5 +80,6 @@ check('admin UI support inbox defaults to all states and separates review from t
 check('admin UI separates task proposals from owner approval and developer task transitions',html.includes('اقتراح مهمة للمالك')&&html.includes('اعتماد وإرسال إلى work')&&html.includes('ready_for_review'));
 check('admin UI scopes tabs and controls by explicit staff roles',html.includes('applyRoleAccess')&&html.includes('data-roles=')&&html.includes('data-owner-only'));
 check('admin app build validates inline JavaScript syntax before packaging',read('admin-app/build.mjs').includes('new Function')&&read('admin-app/build.mjs').includes('inlineScripts'));
+
 console.log(`ADMIN_APP_AUDIT=${failed?'FAIL':'PASS'} (${checks} checks)`);
 if(failed)process.exit(1);
