@@ -83,8 +83,8 @@ Edge Function `admin-api`: ACTIVE، version 9، `verify_jwt=true`.
 
 راجع `docs/ADMIN-COMPLAINT-APPROVAL-WORKFLOW-AR.md` للتدفق المعتمد للشكاوى وأوامر التطوير والأدوار والحظر.
 
-- أحدث حزمة لوحة إدارة مبنية وموقّعة على فرع العمل: versionCode 74 / versionName 1.0.0 / `pro.alwaha.admin`.
-- Artifact: https://github.com/nasreldinkbk09260-art/Alwaha-Pro/actions/runs/47852518274/artifacts/16074917366
+- حزم الاختبار المستقلة تُبنى على `work` و`release`، ويُزاد `versionCode` تلقائياً مع كل تشغيل ناجح.
+- افتح [سجل تشغيلات لوحة الإدارة](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/actions/workflows/build-admin-apk.yml?query=branch%3Awork)، ثم نزّل أحدث Artifact من آخر تشغيل ناجح على `work`. لا تستخدم روابط تشغيلات قديمة كأنها أحدث إصدار.
 - أدوار الخادم: owner / support / developer / moderator؛ لا تُمنح علامة `users.is_admin` للموظفين.
 - الشكاوى تعرض جميع الحالات، واعتماد مهمة التطوير للمالك فقط؛ الوجهة `work` ثم `release`، و`main` محمي حتى إذن منفصل.
 - أدوات الحسابات: تحذير، حظر 24 ساعة/7 أيام/30 يوماً، رفع الحظر، وسجل الإجراءات. حسابات الإدارة محمية.
