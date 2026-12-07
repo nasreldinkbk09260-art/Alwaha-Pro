@@ -234,7 +234,7 @@ Deno.serve(async (req: Request) => {
     supportTicketId = String(body.id ?? '');
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(supportTicketId)) return json({ error: 'معرّف تذكرة الدعم غير صالح.' }, 400);
     supportTicketStatus = String(body.status || '');
-    if (!['triaged','in_progress','resolved','closed'].includes(supportTicketStatus)) return json({ error: 'حالة تذكرة الدعم غير صالحة.' }, 400);
+    if (!['triaged','resolved','closed'].includes(supportTicketStatus)) return json({ error: 'حالة تذكرة الدعم غير صالحة.' }, 400);
     supportTicketNote = String(body.note || '').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,1000);
   }
   let moderationUserId = '';
@@ -425,9 +425,9 @@ Deno.serve(async (req: Request) => {
       const ticketIds=page.slice(0,limit).map((ticket)=>String(ticket.id));
       let taskRows: Record<string,unknown>[]=[];
       if(ticketIds.length){
-        const taskResult=await server.from('admin_development_tasks').select('id,source_ticket_id,title,status,assigned_to,target_branch,integration_branch,created_at').in('source_ticket_id',ticketIds).not('status','in','(completed,rejected)');
+        const taskResult=await server.from('admin_development_tasks').select('id,source_ticket_id,title,status,assigned_to,target_branch,integration_branch,created_at').in('source_ticket_id',ticketIds);
         if(taskResult.error)throw new Error('support_ticket_task_lookup_failed');
-        taskRows=taskResult.data||[];
+        taskRows=(taskResult.data||[]).filter((task)=>!['completed','rejected'].includes(String(task.status)));
       }
       const taskByTicket=new Map(taskRows.map((task)=>[String(task.source_ticket_id),task]));
       result={tickets:page.slice(0,limit).map((ticket)=>({...ticket,developmentTask:taskByTicket.get(String(ticket.id))||null})),offset,limit,hasMore:page.length>limit};
@@ -473,7 +473,8 @@ Deno.serve(async (req: Request) => {
       const {data:existingState,error:stateReadError}=await server.from('admin_user_moderation_state').select('warnings_count').eq('user_id',moderationUserId).maybeSingle();
       if(stateReadError)throw new Error('moderation_state_read_failed');
       const nextWarnings=(Number(existingState?.warnings_count)||0)+(action==='warn_user'?1:0);
-      const nextState={user_id:moderationUserId,status:action==='ban_user'?'banned':'active',warnings_count:nextWarnings,banned_until:action==='ban_user'?bannedUntil:null,last_reason:moderationReason,updated_by:user.id,updated_at:new Date().toISOString()};
+      const priorBanActive=existingState?.status==='banned'&&existingState?.banned_until&&new Date(String(existingState.banned_until)).getTime()>Date.now();
+      const nextState={user_id:moderationUserId,status:action==='ban_user'?'banned':action==='unban_user'?'active':priorBanActive?'banned':'active',warnings_count:nextWarnings,banned_until:action==='ban_user'?bannedUntil:action==='unban_user'?null:priorBanActive?existingState?.banned_until:null,last_reason:moderationReason,updated_by:user.id,updated_at:new Date().toISOString()};
       const {error:stateWriteError}=await server.from('admin_user_moderation_state').upsert(nextState,{onConflict:'user_id'});
       if(stateWriteError)throw new Error('moderation_state_write_failed');
       const {data:historyRow,error:historyError}=await server.from('admin_user_moderation_history').insert({target_user_id:moderationUserId,actor_user_id:user.id,action:action==='warn_user'?'warning':action==='ban_user'?'ban':'unban',reason:moderationReason,ban_duration:action==='ban_user'?moderationDuration:null,banned_until:bannedUntil}).select('id,action,created_at').single();
