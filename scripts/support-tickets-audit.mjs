@@ -16,3 +16,8 @@ check('admin API includes audited support actions',api.includes('list_support_ti
 check('SQL CI and release workflow run support tests',ci.includes('20261117180000_support_tickets_private_intake.sql')&&wf.includes('npm run audit:support-tickets'));
 check('admin audit allowlist includes content reports and support actions',adminAuditMigration.includes('review_content_report')&&adminAuditMigration.includes('review_support_ticket')&&adminAuditTest.includes('admin_action_logs_action_check')&&ci.includes('20261117190000_admin_action_logs_report_and_support_actions.sql'));
 console.log('SUPPORT_TICKETS_AUDIT=PASS');
+
+check('new support submissions notify active project owners without exposing ticket contents',fn.includes("from('admin_staff_roles')")&&fn.includes("role','owner'")&&fn.includes("بلاغ دعم جديد")&&fn.includes("from('notifications').insert"));
+check('admin inbox defaults to all statuses and retains tickets after triage or work starts',admin.includes('جميع الشكاوى والحالات')&&admin.includes("status:$('supportStatus').value||'all'")&&admin.includes('data-ticket-action="triage"')&&!admin.includes('data-ticket-status="in_progress"'));
+check('support processing does not itself create a development task; owner approval is a separate action',admin.includes("data-ticket-action=\"create-task\"")&&admin.includes("اعتماد أمر التطوير الآن")&&admin.includes("proposal")===false);
+console.log('SUPPORT_TICKETS_AUDIT=PASS (updated owner inbox + approval workflow)');
