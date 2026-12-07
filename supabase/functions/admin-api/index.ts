@@ -245,7 +245,7 @@ Deno.serve(async (req: Request) => {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(moderationUserId)) return json({ error: 'معرّف الحساب غير صالح.' }, 400);
   }
   if (['warn_user','ban_user','unban_user'].includes(action)) {
-    moderationReason = String(body.reason || '').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,1000);
+    moderationReason = String(body.reason || '').replace(/[\x00-\x1F\x7F]/g,' ').trim().slice(0,1000);
     if (moderationReason.length < 10) return json({ error: 'اكتب سبباً واضحاً لا يقل عن 10 أحرف.' }, 400);
   }
   if (action === 'ban_user') {
@@ -262,8 +262,8 @@ Deno.serve(async (req: Request) => {
   let developmentTaskPriority = 50;
   let developmentSourceTicketId = '';
   if (action === 'create_development_task') {
-    developmentTaskTitle = String(body.title || '').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,160);
-    developmentTaskDescription = String(body.description || '').replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/g,' ').trim().slice(0,5000);
+    developmentTaskTitle = String(body.title || '').replace(/[\x00-\x1F\x7F]/g,' ').trim().slice(0,160);
+    developmentTaskDescription = String(body.description || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,' ').trim().slice(0,5000);
     developmentTaskCategory = String(body.category || 'bug');
     developmentTaskPriority = boundedInteger(body.priority,50,0,100);
     developmentTaskAssignee = String(body.assignedTo || user.id);
@@ -276,7 +276,7 @@ Deno.serve(async (req: Request) => {
   if (action === 'update_development_task') {
     developmentTaskId = String(body.id || '');
     developmentTaskStatus = String(body.status || '');
-    developmentTaskNote = String(body.note || '').replace(/[\\u0000-\\u001f\\u007f]/g,' ').trim().slice(0,1200);
+    developmentTaskNote = String(body.note || '').replace(/[\x00-\x1F\x7F]/g,' ').trim().slice(0,1200);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(developmentTaskId)) return json({ error: 'معرّف مهمة التطوير غير صالح.' }, 400);
     if (!['approved','in_progress','ready_for_review','completed','rejected'].includes(developmentTaskStatus)) return json({ error: 'حالة مهمة التطوير غير صالحة.' }, 400);
   }
@@ -470,7 +470,7 @@ Deno.serve(async (req: Request) => {
         const {error}=await server.auth.admin.updateUserById(moderationUserId,{ban_duration:'none'});
         if(error)throw new Error('auth_user_unban_failed');
       }
-      const {data:existingState,error:stateReadError}=await server.from('admin_user_moderation_state').select('warnings_count').eq('user_id',moderationUserId).maybeSingle();
+      const {data:existingState,error:stateReadError}=await server.from('admin_user_moderation_state').select('warnings_count,status,banned_until').eq('user_id',moderationUserId).maybeSingle();
       if(stateReadError)throw new Error('moderation_state_read_failed');
       const nextWarnings=(Number(existingState?.warnings_count)||0)+(action==='warn_user'?1:0);
       const priorBanActive=existingState?.status==='banned'&&existingState?.banned_until&&new Date(String(existingState.banned_until)).getTime()>Date.now();
