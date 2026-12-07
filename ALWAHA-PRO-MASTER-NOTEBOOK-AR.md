@@ -173,3 +173,22 @@
 - تبويب سجل التدقيق: زر تصدير CSV لغاية 1000 سجل، مع حماية CSV formula injection وتحقق من صلاحية المدير قبل كل طلب.
 - تبويب الخطط: زر تنزيل نسخة JSON للحصص والخطط. النسخة لا تتضمن أي مراجع حسابات دفع أو تعليمات تحويل أو أسرار.
 - الأدوات لا تغير قاعدة البيانات ولا تمنح صلاحية، وتستخدم واجهة الإدارة المحمية فقط. اختبارات التحقق ثابتة ضمن `scripts/admin-app-audit.mjs`؛ انتظر نتيجة CI على رأس العمل الحالي قبل الترويج إلى `release`.
+
+
+## 15. قبول ونشر Beta 1486 — 7 ديسمبر 2026
+
+المرجع التفصيلي الملزم: [تقرير قبول الإصدار 3.0.4 Beta 1486](docs/RELEASE-ACCEPTANCE-20261207-AR.md). هذا القسم أحدث من لقطات 6 ديسمبر في القسمين 12 و13، ويصحح حالة الاعتماديات وترحيل السوق في الإنتاج.
+
+- App CI: [Run 47691446600](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/actions/runs/47691446600)، Build/VersionCode 1486، commit `9af7935915acc3c6438f562e2d8313a919534a58`، جميع jobs المطلوبة SUCCESS.
+- التوزيع العام: [v3.0.4-beta.1486](https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases/tag/v3.0.4-beta.1486). APK SHA-256: `50682b4de63e98ae6918d53490e00172c3a57e8879647a9c9ff2f4a90192e246`. بصمة شهادة APK: `41d039324101241546173f196c0f781ec23b33003ca7d7be2eca5dc329a925fb`. هوية التطبيق `pro.alwaha.app`، target SDK 36.
+- Admin CI: [Run 47691446649](https://github.com/nasreldinkbk09260-art/Alwaha-Pro/actions/runs/47691446649)، Admin Beta 56، هوية `pro.alwaha.admin`، target API 36، و`ADMIN_APP_AUDIT=PASS (40 checks)`.
+- نتائج التطبيق: `MARKETPLACE_BUY_SELL_ACCEPTANCE=PASS (56 checks)`، `MARKETPLACE_GUEST_ACCESS_AUDIT=PASS`، `BUTTON_ROUTE_INVENTORY=PASS (207)`، `BROWSER_VISUAL_ACCEPTANCE=PASS)، ونتائج تدقيق الاعتماديات صفر ثغرات.
+- تحديث الاعتماديات أزال ثغرات أدوات البناء التي أوقفت CI في 6 ديسمبر: Capacitor CLI 8.6.3 وoverrides آمنة لـ cross-spawn/glob/minimatch/tar؛ لا تستخدم `npm audit fix --force`.
+- فحص Supabase للقراءة فقط أكد أن ترحيل الضيف مسجل بالإصدار `20261206191548` في الإنتاج، وأن سياسات القراءة العامة والقيود على عمليات الكتابة للضيف موجودة. لم تُنفذ أي كتابة إنتاجية أو نشر Edge Functions.
+- لا يوجد حساب Auth مجهول حالياً (`anonymous_auth_users=0`). لم يمكن إثبات إعداد Anonymous Sign-ins من واجهة الأدوات؛ يلزم التحقق منه في Dashboard وتجربة حية.
+- لا توجد مشكلات أمنية حرجة في Supabase. تبقى تحذيرات حماية كلمات المرور المسرّبة وتحذيرات أداء RLS كما هي؛ لا تعالجها بتوسيع الصلاحيات.
+- بناء مخرجات الموقع وروابط التوزيع نجح في CI؛ تأكيد آخر deployment الفعلي يظل من لوحة Cloudflare Pages. عنوان الإنتاج الموثق: https://alwaha-pro.pages.dev/.
+- المستودع المصدر ما زال عاماً وقت الفحص، خلاف هدف الملكية الفكرية. لا يمكن تغيير الرؤية عبر أدوات GitHub المتاحة هنا؛ قبل جعله خاصاً تأكد من وصول Cloudflare GitHub App إلى المستودع الخاص، ثم غيّرها من GitHub Settings. مستودع التوزيع يبقى عاماً.
+- قبول الهاتفين الحقيقيين واختبار تحديث APK فوق نسخة مثبتة لم ينفذا من CI؛ يبقيان `NOT RUN` حتى تسجيل دليل من الأجهزة.
+
+**حالة الفروع وقت فحص الإصدار:** `work=e452c6b`، `release=26160c9`، `main=9af7935`؛ شجرة الملفات كانت متطابقة. أضيف بعد ذلك تقرير توثيق قبول فقط إلى `work)، ويجب تمريره عبر release ثم main وفق سياسة الفروع قبل اعتبار ملفات التوثيق موحدة.
