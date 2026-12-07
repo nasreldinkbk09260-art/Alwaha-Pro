@@ -358,10 +358,10 @@ Deno.serve(async (req: Request) => {
         server.from('users').select('id', { count: 'exact', head: true }),
         server.from('verification_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
         server.from('content_reports').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-        server.from('support_tickets').select('id', { count: 'exact', head: true }).in('status', ['open','triaged','in_progress']),
+        server.from('support_tickets').select('id', { count: 'exact', head: true }).in('status', ['open','triaged']),
       ]);
       if (u.error || p.error || r.error || t.error) throw new Error('summary_query_failed');
-      result = { usersCount: u.count ?? 0, pendingCount: p.count ?? 0, pendingReportsCount: r.count ?? 0, pendingSupportTicketsCount: t.count ?? 0 };
+      result = { usersCount: u.count ?? 0, pendingCount: p.count ?? 0, pendingReportsCount: r.count ?? 0, pendingSupportTicketsCount: t.count ?? 0, actorRole };
     } else if (action === 'list_users') {
       const columns = 'id,first_name,last_name,identifier,username,is_verified,is_admin,created_at';
       let rows: Record<string, unknown>[] = [];
