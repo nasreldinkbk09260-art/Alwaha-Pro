@@ -173,14 +173,7 @@ Deno.serve(async (req: Request) => {
     console.error('admin-api role lookup failed:', profileError.message);
     return json({ error: 'تعذر التحقق من صلاحية الإدارة.' }, 503);
   }
-  if (!profile?.is_admin) {
-    const { error: deniedLogError } = await server.from('admin_action_logs').insert({
-      actor_user_id: user.id, action: 'summary', outcome: 'denied',
-      details: { reason: 'admin_required' },
-    });
-    if (deniedLogError) console.error('admin-api denied request could not be audited:', deniedLogError.message);
-    return json({ error: 'هذا الحساب لا يملك صلاحية الإدارة.' }, 403);
-  }
+  if (!profile) return json({ error: 'الحساب الإداري غير معروف.' }, 403);
 
   let body: Record<string, unknown>;
   try {
@@ -201,6 +194,9 @@ Deno.serve(async (req: Request) => {
   const actorRole = String(staffRole?.role || '');
   if (staffRole?.status !== 'active' || !ROLE_ACTIONS[actorRole]?.has(action)) {
     return json({ error: 'هذا الإجراء غير متاح للدور الإداري الحالي.' }, 403);
+  }
+  if ((actorRole === 'owner' && profile.is_admin !== true) || (actorRole !== 'owner' && profile.is_admin === true)) {
+    return json({ error: 'تعارض بين دور لوحة الإدارة وصلاحيات الحساب العامة.' }, 403);
   }
   if (action === 'purge_test_media' && body.confirmPurge !== TEST_MEDIA_PURGE_CONFIRMATION) {
     return json({ error: 'يلزم تأكيد صريح قبل حذف ملفات التجارب.' }, 400);
@@ -540,8 +536,6 @@ Deno.serve(async (req: Request) => {
       const {data:existingRole,error:roleError}=await server.from('admin_staff_roles').select('role').eq('user_id',staffTargetUserId).maybeSingle();
       if(roleError)throw new Error('staff_role_lookup_failed');
       if(existingRole?.role==='owner')return json({error:'لا يمكن تغيير دور المالك الأساسي.'},403);
-      const {error:accountError}=await server.from('users').update({is_admin:staffTargetStatus==='active'}).eq('id',staffTargetUserId);
-      if(accountError)throw new Error('staff_admin_flag_update_failed');
       const {error:roleWriteError}=await server.from('admin_staff_roles').upsert({user_id:staffTargetUserId,role:staffTargetRole,status:staffTargetStatus,assigned_by:user.id,updated_at:new Date().toISOString()},{onConflict:'user_id'});
       if(roleWriteError)throw new Error('staff_role_write_failed');
       result={staff:{user_id:staffTargetUserId,role:staffTargetRole,status:staffTargetStatus}};
