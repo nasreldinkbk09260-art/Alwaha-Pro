@@ -8,7 +8,7 @@
     "start": "npx serve .",
     "build": "node scripts/build-web.mjs",
     "cap:sync": "npx cap sync",
-    "audit:release": "node scripts/proprietary-license-audit.mjs && node scripts/release-preflight.mjs && npm run audit:offline-cache && npm run audit:security-definers && npm run audit:marketplace-delivery",
+    "audit:release": "node scripts/proprietary-license-audit.mjs && node scripts/release-preflight.mjs && npm run audit:offline-cache && npm run audit:security-definers && npm run audit:marketplace-delivery && node scripts/public-contact-audit.mjs",
     "prebuild": "node scripts/vendor-assets.mjs && node scripts/generate-notification-tones.mjs",
     "audit:performance": "node scripts/performance-audit.mjs",
     "audit:field-repair": "node scripts/field-repair-audit.mjs",
@@ -61,7 +61,7 @@
     "@capacitor/cli": "8.6.3",
     "esbuild": "^0.28.2"
   },
-  "author": "Nasreldin",
+  "author": "Alwaha-Pro",
   "license": "UNLICENSED",
   "overrides": {
     "cross-spawn": "7.1.2",
