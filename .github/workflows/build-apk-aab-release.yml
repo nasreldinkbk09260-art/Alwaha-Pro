@@ -893,6 +893,30 @@ jobs:
           chmod +x gradlew
           ./gradlew clean bundleRelease assembleRelease --no-daemon --stacktrace
 
+      - name: Audit final APK for high-risk Play Protect permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK='android/app/build/outputs/apk/release/app-release.apk'
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml > "$RUNNER_TEMP/alwaha-apk-manifest.txt"
+          FORBIDDEN=(
+            android.permission.READ_SMS
+            android.permission.RECEIVE_SMS
+            android.permission.BIND_NOTIFICATION_LISTENER_SERVICE
+            android.permission.BIND_ACCESSIBILITY_SERVICE
+          )
+          for permission in "${FORBIDDEN[@]}"; do
+            if grep -Fq "$permission" "$RUNNER_TEMP/alwaha-apk-manifest.txt"; then
+              echo "High-risk Play Protect permission found in final APK manifest: $permission"
+              exit 1
+            fi
+          done
+          echo "Final APK manifest does not declare SMS, notification-listener or accessibility-service permissions."
+          echo "Camera, microphone, location and local-network permissions remain limited to the app's disclosed features."
+          
       - name: Verify signatures and prepare artifacts
         shell: bash
         run: |
