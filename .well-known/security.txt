@@ -1,0 +1,4 @@
+Contact: mailto:AlwahaPro.app@gmail.com
+Expires: 2027-12-08T00:00:00.000Z
+Preferred-Languages: ar, en
+Canonical: https://alwaha-pro.pages.dev/.well-known/security.txt
