@@ -17,6 +17,17 @@ for (const [text, label] of [
   ['name="twitter:card"', "social preview metadata"]
 ]) if (!site.includes(text)) fail.push("Official site is missing " + label);
 
+const googleVerificationFile = "googlea030f7063a8ee9f9.html";
+const googleVerificationExpected = "google-site-verification: googlea030f7063a8ee9f9.html";
+if (!fs.existsSync(googleVerificationFile)) {
+  fail.push("Google Search Console HTML verification file is missing");
+} else if (read(googleVerificationFile).trim() !== googleVerificationExpected) {
+  fail.push("Google Search Console verification file content does not match Google's token");
+}
+if (!build.includes(googleVerificationFile)) {
+  fail.push("Web build does not copy the Google verification file to the site root");
+}
+
 for (const file of ["robots.txt", "sitemap.xml", "_headers", ".well-known/security.txt"]) {
   if (!fs.existsSync(file)) fail.push("Missing public discovery/security file: " + file);
   if (!build.includes(file.replace(".well-known/security.txt", ".well-known"))) {
