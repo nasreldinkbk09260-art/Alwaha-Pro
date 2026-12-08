@@ -4,7 +4,7 @@ import { build, transform } from 'esbuild';
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
-const required = ['index.html', 'manifest.json', 'robots.txt', 'sitemap.xml', '_headers', 'sw.js', 'icon.png', 'games.js', 'alwaha-update-checker.mjs', 'production-polish.js', 'alwaha-profile-editor.js', 'alwaha-call-feedback.js', 'compatibility.js', 'alwaha-local-vault.js', 'alwaha-local-mesh.js', 'alwaha-experience.js', 'alwaha-modal-shell.js', 'alwaha-runtime-guard.js', 'alwaha-kids-room.js', 'alwaha-smart-assistant.js', 'alwaha-theme-system.css'];
+const required = ['index.html', 'manifest.json', 'robots.txt', 'sitemap.xml', '_headers', 'googlea030f7063a8ee9f9.html', 'sw.js', 'icon.png', 'games.js', 'alwaha-update-checker.mjs', 'production-polish.js', 'alwaha-profile-editor.js', 'alwaha-call-feedback.js', 'compatibility.js', 'alwaha-local-vault.js', 'alwaha-local-mesh.js', 'alwaha-experience.js', 'alwaha-modal-shell.js', 'alwaha-runtime-guard.js', 'alwaha-kids-room.js', 'alwaha-smart-assistant.js', 'alwaha-theme-system.css'];
 
 for (const file of required) {
   if (!fs.existsSync(path.join(root, file))) {
