@@ -1209,6 +1209,8 @@ jobs:
         run: |
           set -euo pipefail
           test -s dist/index.html
+          test -s dist/googlea030f7063a8ee9f9.html
+          grep -Fxq 'google-site-verification: googlea030f7063a8ee9f9.html' dist/googlea030f7063a8ee9f9.html
           test -s dist/manifest.json
           test -s dist/sw.js
           test -s dist/icon.png
