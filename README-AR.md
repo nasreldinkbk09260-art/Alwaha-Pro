@@ -11,6 +11,9 @@
 - **الموقع الرسمي ودليل الاستخدام:** https://alwaha-pro.pages.dev/official/
 - **تنزيل APK لأجهزة Android:** افتح قائمة الإصدارات العامة واختر أحدث نسخة تجريبية، ثم نزّل APK وملف SHA-256 وشهادة التوقيع من الإصدار نفسه: https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases
 - **الإصدارات الرسمية:** https://github.com/nasreldinkbk09260-art/Alwaha-Pro-Distribution/releases
+- **الدعم والتواصل الرسمي:** [AlwahaPro.app@gmail.com](mailto:AlwahaPro.app@gmail.com)
+- **صفحة Alwaha-Pro على Facebook:** https://www.facebook.com/share/1HweNWAsqA/
+- **ترشيح التطبيق للأصدقاء:** https://alwaha-pro.pages.dev/official/#recommend
 
 إنشاء الحساب يتطلب الاسم واسم المستخدم وكلمة المرور وتأكيدها؛ البريد الإلكتروني والهاتف اختياريان. عند إضافة بريد حقيقي يجب تأكيده لاستخدامه في تسجيل الدخول والاستعادة. إذا تُرك البريد فارغًا، يمكن تسجيل الدخول باسم المستخدم وكلمة المرور، لكن لا تتاح استعادة كلمة المرور بالبريد عند نسيانها. الصورة واسم العائلة وبقية تفاصيل الملف اختيارية، ويمكن للمستخدم استكمالها أو تعديلها بعد التسجيل من زر «تعديل بياناتي».
 

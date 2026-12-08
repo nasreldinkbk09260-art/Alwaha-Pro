@@ -7,6 +7,7 @@ const ci=read('scripts/ci-validate-supabase-sql.sh'),wf=read('.github/workflows/
 const adminAuditMigration=read('supabase/migrations/20261117190000_admin_action_logs_report_and_support_actions.sql'),adminAuditTest=read('supabase/tests/20261117190000_admin_action_logs_report_and_support_actions.sql');
 check('user support form and admin queue are linked',ui.includes('openAlwahaSupportTicket()')&&admin.includes('supportPane'));
 check('form is text-only and warns against secrets',dialog.includes("functions.invoke('support-tickets'")&&dialog.includes('لا تكتب كلمة المرور أو رمز التحقق')&&!dialog.includes('type="file"'));
+check('successful feedback submissions thank the user and confirm review',ui.includes('شكراً لاهتمامك بالواحة ومساعدتنا على تحسينها')&&ui.includes('وصلنا طلبك وسنراجعه بعناية'));
 check('Edge Function verifies auth and sanitizes text',fn.includes('auth.auth.getUser(')&&fn.includes('cleanText(')&&fn.includes('[سر محذوف]'));
 check('daily user rate limit is present',fn.includes('86400000')&&fn.includes('(count||0)>=5'));
 check('ticket table RLS denies direct client grants',sql.includes('ENABLE ROW LEVEL SECURITY')&&sql.includes('REVOKE ALL ON TABLE public.support_tickets FROM PUBLIC, anon, authenticated'));
@@ -15,4 +16,8 @@ check('support function requires JWT',cfg.includes('[functions.support-tickets]'
 check('admin API includes audited support actions',api.includes('list_support_tickets')&&api.includes('review_support_ticket')&&api.includes('pendingSupportTicketsCount'));
 check('SQL CI and release workflow run support tests',ci.includes('20261117180000_support_tickets_private_intake.sql')&&wf.includes('npm run audit:support-tickets'));
 check('admin audit allowlist includes content reports and support actions',adminAuditMigration.includes('review_content_report')&&adminAuditMigration.includes('review_support_ticket')&&adminAuditTest.includes('admin_action_logs_action_check')&&ci.includes('20261117190000_admin_action_logs_report_and_support_actions.sql'));
+
+check('new support submissions notify active project owners without exposing ticket contents',fn.includes("from('admin_staff_roles')")&&fn.includes("role','owner'")&&fn.includes("بلاغ دعم جديد")&&fn.includes("from('notifications').insert"));
+check('admin inbox defaults to all statuses and retains tickets after triage or work starts',admin.includes('جميع الشكاوى والحالات')&&admin.includes("status:$('supportStatus').value||'all'")&&admin.includes('data-ticket-action="triage"')&&!admin.includes('data-ticket-status="in_progress"'));
+check('support staff can propose development but only the owner sees the approval action',admin.includes('اقتراح مهمة للمالك')&&admin.includes('اعتماد أمر التطوير الآن')&&api.includes("actorRole==='owner'"));
 console.log('SUPPORT_TICKETS_AUDIT=PASS');

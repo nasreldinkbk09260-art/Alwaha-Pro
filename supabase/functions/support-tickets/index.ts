@@ -57,7 +57,16 @@ Deno.serve(async(req:Request)=>{
   const triage=classify(category,subject,description);
   const {data,error}=await db.from('support_tickets').insert({user_id:user.id,category,subject,description,app_version:appVersion,platform,status:'open',priority:triage.priority,triage_label:triage.label}).select('id,status,priority,created_at').single();
   if(error||!data)throw new Error('support_ticket_create_failed');
-  return json({ok:true,ticket:data,message:'وصل بلاغك إلى فريق الدعم.'});
+  // Notify the project owner(s) without exposing the complaint body or reporter details.
+  const {data:owners,error:ownersError}=await db.from('admin_staff_roles')
+   .select('user_id').eq('role','owner').eq('status','active');
+  if(ownersError)console.error('support ticket owner notification lookup failed:',ownersError.message);
+  else if(owners?.length){
+   const notifications=owners.map(owner=>({recipient_id:owner.user_id,title:'بلاغ دعم جديد',body:`وصل بلاغ جديد في قسم ${category}. رقم الطلب: ${data.id}`,type:'info'}));
+   const {error:notifyError}=await db.from('notifications').insert(notifications);
+   if(notifyError)console.error('support ticket owner notification insert failed:',notifyError.message);
+  }
+  return json({ok:true,ticket:data,message:'وصل بلاغك إلى فريق الدعم، وأُرسل إشعار للمالك.'});
  }catch(error){
   console.error('support-tickets request failed:',error instanceof Error?error.message:'unknown');
   return json({error:'تعذر إرسال الطلب الآن. حاول مرة أخرى.'},503);
