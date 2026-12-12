@@ -15,8 +15,7 @@ CREATE TABLE IF NOT EXISTS public.push_devices (
     updated_at timestamptz NOT NULL DEFAULT now(),
     last_seen_at timestamptz NOT NULL DEFAULT now(),
     revoked_at timestamptz,
-    CONSTRAINT push_devices_user_device_unique UNIQUE (user_id, device_id),
-    CONSTRAINT push_devices_token_unique UNIQUE (token)
+    CONSTRAINT push_devices_user_device_unique UNIQUE (user_id, device_id)
 );
 
 ALTER TABLE public.push_devices ENABLE ROW LEVEL SECURITY;
@@ -44,6 +43,10 @@ COMMENT ON TABLE public.push_delivery_receipts IS
 
 CREATE INDEX IF NOT EXISTS push_devices_active_user_idx
     ON public.push_devices (user_id, last_seen_at DESC)
+    WHERE revoked_at IS NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS push_devices_active_token_unique
+    ON public.push_devices (token)
     WHERE revoked_at IS NULL;
 
 COMMENT ON TABLE public.push_devices IS
