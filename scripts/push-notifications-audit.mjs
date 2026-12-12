@@ -32,6 +32,7 @@ const checks = [
   ['blocked users do not receive personal push notifications', dispatch.includes('async function isBlocked') && dispatch.includes('if (await isBlocked(db, user.id, recipientId))')],
   ['push delivery is idempotent and rate-limited at the call invitation endpoint', dispatch.includes('push_delivery_receipts') && calls.includes('recentCount') && calls.includes('24 * 60 * 60 * 1000')],
   ['FCM content excludes message text, email, phone and SDP', fcm.includes('event_id: payload.eventId') && !fcm.includes('messageText') && !fcm.includes('sdp') && !fcm.includes('email:') && !fcm.includes('phone:')],
+  ['incoming call pushes expire with the same 45-second invitation window', fcm.includes("...(payload.call ? { ttl: '45s' } : {})")],
   ['incoming calls are persisted and can be fetched only by the authenticated recipient', calls.includes("action === 'pending'") && calls.includes(".eq('receiver_id', user.id)") && calls.includes("action === 'create'")],
   ['the user revokes current device push registration during app sign-out', html.includes('AlwahaPushNotifications?.beforeSignOut?.()') && entry.includes('async function beforeSignOut()') && entry.includes("action: 'revoke'")],
   ['opt-out and sign-out remove previously delivered private notifications from the device tray', entry.split('removeAllDeliveredNotifications()').length - 1 >= 2],
