@@ -15,6 +15,7 @@ const calls = read('supabase/functions/call-invites/index.ts');
 const migration = read('supabase/migrations/20261212010000_push_devices_and_call_invites.sql');
 const sqlTest = read('supabase/tests/20261212010000_push_devices_and_call_invites.sql');
 const config = read('supabase/config.toml');
+const sw = read('sw.js');
 const failures = [];
 const checks = [
   ['Capacitor Push Notifications is pinned to the Capacitor 8 release line', pkg.dependencies?.['@capacitor/push-notifications'] === '8.1.3' && lock.packages?.['node_modules/@capacitor/push-notifications']?.version === '8.1.3'],
@@ -34,7 +35,13 @@ const checks = [
   ['incoming calls are persisted and can be fetched only by the authenticated recipient', calls.includes("action === 'pending'") && calls.includes(".eq('receiver_id', user.id)") && calls.includes("action === 'create'")],
   ['the user revokes current device push registration during app sign-out', html.includes('AlwahaPushNotifications?.beforeSignOut?.()') && entry.includes('async function beforeSignOut()') && entry.includes("action: 'revoke'")],
   ['the client and workflow keep Firebase credentials out of the Git tree', !fs.existsSync('google-services.json') && !fs.existsSync('android/app/google-services.json') && workflow.includes('secrets.GOOGLE_SERVICES_JSON') && workflow.includes('FIREBASE_SERVICE_ACCOUNT_JSON') === false],
-  ['the service worker is not misrepresented as native Android background push', !read('sw.js').includes("addEventListener('push'") && entry.includes('PushNotifications.addListener')
+  ['the service worker precaches generated push scripts without claiming web-push support', sw.includes("'./alwaha-push-notifications.js'") && sw.includes("'./alwaha-push-config.js'") && !sw.includes("addEventListener('push'")],
+  ['opted-in app startup waits for token registration and links it to the restored account', entry.includes('const tokenPromise = waitForRegistration(15000)') && entry.includes('if (token) await registerTokenForUser(token, user.id)')],
+  ['account switching revokes the previous device association before registering the next account', entry.includes('void revokeCurrentDevice().finally') && entry.includes('registerTokenForUser(currentToken, nextUserId)')],
+  ['incoming call restore revalidates block, accepted friendship and market conversation participation', calls.includes('async function canCallOnline') && calls.includes('if (await isBlocked(db, row.caller_id, row.receiver_id))') && calls.includes('conversation.archived_at')],
+  ['call display name is derived from authenticated profile, not caller-supplied text', calls.includes("select('first_name,last_name')") && calls.includes("eq('id', user.id)")],
+  ['market conversation deletion cascades private short-lived call invitations', migration.includes('REFERENCES public.market_conversations(id) ON DELETE CASCADE')],
+  ['Firebase setup remains external and no google-services.json is committed', workflow.includes('secrets.GOOGLE_SERVICES_JSON') && !fs.existsSync('google-services.json') && !fs.existsSync('android/app/google-services.json')]
 ];
 
 for (const [label, ok] of checks) {
