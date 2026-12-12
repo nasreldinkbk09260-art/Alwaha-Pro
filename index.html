@@ -3964,7 +3964,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             const rows=await supabaseFetch('friend_requests?or=(and(requester_id.eq.'+encodeURIComponent(user.id)+',target_id.eq.'+encodeURIComponent(targetId)+'),and(requester_id.eq.'+encodeURIComponent(targetId)+',target_id.eq.'+encodeURIComponent(user.id)+'))&select=id,requester_id,target_id,status&order=created_at.desc&limit=1');
             if(!Array.isArray(rows))return triggerToastNotification('تعذر التحقق من طلب الصداقة.','error');
             if(rows.length){const r=rows[0];if(r.status==='accepted')return triggerToastNotification('أنتما بالفعل صديقان.','info');if(r.status==='pending'&&r.target_id===user.id){await respondFriendRequest(r.id,'accepted');return;}if(r.status==='pending')return triggerToastNotification('طلب الصداقة قيد الانتظار بالفعل.','info');return triggerToastNotification('يوجد طلب سابق بحالة '+r.status+'. راجع مركز الإشعارات.','info');}
-            const result=await supabaseFetch('friend_requests',{method:'POST',body:JSON.stringify({requester_id:user.id,target_id:targetId})});if(!Array.isArray(result)||!result.length)return triggerToastNotification('تعذر إرسال طلب الصداقة. تحقق من الاتصال أو وجود طلب سابق.','error');triggerToastNotification('تم إرسال طلب الصداقة.','success');loadAllRegisteredUsersList();
+            const result=await supabaseFetch('friend_requests',{method:'POST',body:JSON.stringify({requester_id:user.id,target_id:targetId})});if(!Array.isArray(result)||!result.length)return triggerToastNotification('تعذر إرسال طلب الصداقة. تحقق من الاتصال أو وجود طلب سابق.','error');if(result[0]?.id&&window.alwahaInvokeEdgeFunction){void window.alwahaInvokeEdgeFunction('push-dispatch',{kind:'friend_request',eventId:String(result[0].id)}).catch(error=>console.info('[Alwaha Push] Friend-request push was not dispatched:',error?.message||'unavailable'));}triggerToastNotification('تم إرسال طلب الصداقة.','success');loadAllRegisteredUsersList();
         }
 
         async function respondFriendRequest(requestId,status) {
@@ -4217,6 +4217,12 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 if(peerId!==String(currentChatUserId||''))return;
                 const payload={sender_id:user.id,receiver_id:peerId,message:content};if(replyTarget)payload.reply_to_id=replyTarget.id;
                 const result=await supabaseFetch('messages',{method:'POST',body:JSON.stringify(payload)});
+                const insertedMessage = Array.isArray(result) ? result[0] : result;
+                if (insertedMessage?.id && window.alwahaInvokeEdgeFunction) {
+                    void window.alwahaInvokeEdgeFunction('push-dispatch', {
+                        kind: 'direct_message', eventId: String(insertedMessage.id)
+                    }).catch(error => console.info('[Alwaha Push] Direct message push was not dispatched:', error?.message || 'unavailable'));
+                }
                 if(!result){
                     const apiError=window.__alwahaLastApiError||{};console.warn('Message insert failed safely:',apiError);
                     let friendly='تعذر حفظ الرسالة. حاول مرة أخرى.';
@@ -4315,6 +4321,11 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 const result=await marketFetch(me,'market_messages',{method:'POST',body:JSON.stringify(payload),prefer:'return=representation'});
                 if(!Array.isArray(result)||!result.length){const e=window.__alwahaLastApiError||{};const detail=String(e.message||e.details||'');const friendly=detail.includes('ALWAHA_QUOTA_EXCEEDED')?'وصلت إلى حد رسائل السوق المجانية اليومي أو الأسبوعي. يتجدد الحد في الفترة التالية.':(e.status===403?'لا تملك صلاحية الإرسال في هذه المحادثة.':(e.status===0?'انقطع الاتصال؛ بقي النص في خانة الكتابة ويمكن إعادة إرساله.':'تعذر إرسال الرسالة ('+(e.status||'خطأ اتصال')+'). بقي النص في خانة الكتابة.'));triggerToastNotification(friendly,'error');return;}
                 if(input)input.value='';currentMarketReplyTarget=null;renderMarketReplyPreview();
+                if (!me.is_anonymous && result[0]?.id && window.alwahaInvokeEdgeFunction) {
+                    void window.alwahaInvokeEdgeFunction('push-dispatch', {
+                        kind: 'market_message', eventId: String(result[0].id)
+                    }).catch(error => console.info('[Alwaha Push] Market message push was not dispatched:', error?.message || 'unavailable'));
+                }
                 triggerToastNotification(me.is_anonymous?'أُرسلت رسالتك إلى البائع من جلسة زائر مؤقتة.':'تم إرسال رسالتك إلى البائع.','success');
                 void loadMarketMessages();void renderMarketConversationsList();
             }finally{marketMessageSendInFlight=false;if(button){button.disabled=false;button.textContent='إرسال';}}
