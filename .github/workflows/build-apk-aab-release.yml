@@ -520,7 +520,7 @@ jobs:
 
       - name: Upload browser visual screenshots
         if: always() && hashFiles('artifacts/browser-visual/**') != ''
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: Alwaha-Pro-Browser-Visual-${{ github.run_number }}
           path: artifacts/browser-visual/
@@ -1017,7 +1017,7 @@ jobs:
 
       - name: Upload verified Android artifacts (no source archive)
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: Alwaha-Pro-3.0.4-build-${{ github.run_number }}
           path: release/
