@@ -97,6 +97,14 @@ Deno.serve(async (req: Request) => {
       await db.from('call_invites').update({ status: 'expired', updated_at: now })
         .eq('receiver_id', receiverId).eq('status', 'pending').lt('expires_at', now);
 
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { count: recentCount, error: rateError } = await db.from('call_invites')
+        .select('id', { count: 'exact', head: true })
+        .eq('caller_id', user.id)
+        .gte('created_at', since);
+      if (rateError) throw new Error('call_invite_rate_check_failed');
+      if ((recentCount || 0) >= 20) return json({ error: 'وصلت إلى الحد اليومي للمكالمات الصادرة. حاول لاحقاً.' }, 429);
+
       const { data: active, error: activeError } = await db.from('call_invites').select('id')
         .eq('receiver_id', receiverId).eq('status', 'pending').gt('expires_at', now).limit(1);
       if (activeError) throw new Error('call_invite_busy_check_failed');
@@ -167,11 +175,14 @@ Deno.serve(async (req: Request) => {
       const isReceiver = invite.receiver_id === user.id;
       if (!isCaller && !isReceiver) return json({ error: 'Not a call participant.' }, 403);
       if (['accepted', 'declined', 'busy'].includes(status) && !isReceiver) return json({ error: 'Only the recipient may respond to this call.' }, 403);
-      if (['cancelled', 'no-answer', 'unavailable'].includes(status) && !isCaller && !isReceiver) return json({ error: 'Not allowed.' }, 403);
+      if (status === 'cancelled' && !isCaller) return json({ error: 'Only the caller may cancel a pending invitation.' }, 403);
+      if (status === 'unavailable' && !isReceiver) return json({ error: 'Only the recipient may mark the invitation unavailable.' }, 403);
+      if (status === 'no-answer' && !isCaller && !isReceiver) return json({ error: 'Not allowed.' }, 403);
       if (status === 'ended' && invite.status !== 'accepted') return json({ error: 'Only an accepted call can be ended.' }, 409);
       if (invite.status !== 'pending' && !(status === 'ended' && invite.status === 'accepted')) {
         return json({ ok: true, unchanged: true, status: invite.status });
       }
+      if (status === 'ended' && invite.status !== 'accepted') return json({ error: 'Only an accepted call can be ended.' }, 409);
       if (invite.status === 'pending' && new Date(invite.expires_at).getTime() <= Date.now() && status !== 'no-answer') {
         await db.from('call_invites').update({ status: 'expired', updated_at: new Date().toISOString() }).eq('id', inviteId).eq('status', 'pending');
         return json({ error: 'انتهت صلاحية دعوة المكالمة.' }, 410);
