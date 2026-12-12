@@ -207,7 +207,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: 'Invalid call response.' }, 400);
       }
       const { data: invite, error: lookupError } = await db.from('call_invites')
-        .select('id,caller_id,receiver_id,status,expires_at')
+        .select('id,caller_id,receiver_id,status,expires_at,mode,conversation_id')
         .eq('id', inviteId).maybeSingle();
       if (lookupError || !invite) return json({ error: 'Call invitation was not found.' }, 404);
 
@@ -217,6 +217,27 @@ Deno.serve(async (req: Request) => {
       if (['accepted', 'declined', 'busy'].includes(status) && !isReceiver) return json({ error: 'Only the recipient may respond to this call.' }, 403);
       if (status === 'cancelled' && !isCaller) return json({ error: 'Only the caller may cancel a pending invitation.' }, 403);
       if (status === 'unavailable' && !isReceiver) return json({ error: 'Only the recipient may mark the invitation unavailable.' }, 403);
+      if (status === 'accepted') {
+        if (await isBlocked(db, invite.caller_id, invite.receiver_id)) {
+          await db.from('call_invites').update({ status: 'unavailable', updated_at: new Date().toISOString() }).eq('id', inviteId).eq('status', 'pending');
+          return json({ error: 'المكالمة لم تعد متاحة بعد تحديث الحظر.' }, 403);
+        }
+        if (invite.mode === 'online' && !(await canCallOnline(db, invite.caller_id, invite.receiver_id))) {
+          await db.from('call_invites').update({ status: 'unavailable', updated_at: new Date().toISOString() }).eq('id', inviteId).eq('status', 'pending');
+          return json({ error: 'الصداقة لم تعد مقبولة؛ تم رفض دعوة المكالمة.' }, 403);
+        }
+        if (invite.mode === 'market') {
+          const { data: conversation, error: conversationError } = await db.from('market_conversations')
+            .select('id,buyer_id,seller_id,archived_at')
+            .eq('id', invite.conversation_id).maybeSingle();
+          if (conversationError || !conversation || conversation.archived_at
+            || !((conversation.buyer_id === invite.caller_id && conversation.seller_id === invite.receiver_id)
+              || (conversation.seller_id === invite.caller_id && conversation.buyer_id === invite.receiver_id))) {
+            await db.from('call_invites').update({ status: 'unavailable', updated_at: new Date().toISOString() }).eq('id', inviteId).eq('status', 'pending');
+            return json({ error: 'محادثة السوق لم تعد متاحة؛ تم رفض دعوة المكالمة.' }, 403);
+          }
+        }
+      }
       if (status === 'no-answer' && !isCaller && !isReceiver) return json({ error: 'Not allowed.' }, 403);
       if (invite.status !== 'pending' && !(status === 'ended' && invite.status === 'accepted')) {
         return json({ ok: true, unchanged: true, status: invite.status });
