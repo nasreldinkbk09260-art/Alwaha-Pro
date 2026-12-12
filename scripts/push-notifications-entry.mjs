@@ -251,6 +251,7 @@ import { PushNotifications } from '@capacitor/push-notifications';
   async function disable({ silent = false } = {}) {
     await revokeCurrentDevice();
     try { await PushNotifications.unregister(); } catch {}
+    try { await PushNotifications.removeAllDeliveredNotifications(); } catch {}
     try { localStorage.removeItem(OPT_IN_KEY); } catch {}
     setUi({ enabled: false, status: 'تم إيقاف إشعارات هذا الجهاز.' });
     if (!silent) showMessage('تم إيقاف إشعارات هذا الجهاز.', 'success');
@@ -292,6 +293,7 @@ import { PushNotifications } from '@capacitor/push-notifications';
       } catch {}
     }
     try { await PushNotifications.unregister(); } catch {}
+    try { await PushNotifications.removeAllDeliveredNotifications(); } catch {}
     try { localStorage.removeItem(OPT_IN_KEY); } catch {}
     currentToken = '';
     currentUserId = '';
