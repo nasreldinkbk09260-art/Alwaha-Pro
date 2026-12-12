@@ -105,8 +105,9 @@ Deno.serve(async (req: Request) => {
       if (rateError) throw new Error('call_invite_rate_check_failed');
       if ((recentCount || 0) >= 20) return json({ error: 'وصلت إلى الحد اليومي للمكالمات الصادرة. حاول لاحقاً.' }, 429);
 
-      await db.from('call_invites').delete()
-        .lt('expires_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+      const retentionCutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      await db.from('call_invites').delete().lt('expires_at', retentionCutoff);
+      await db.from('push_delivery_receipts').delete().lt('created_at', retentionCutoff);
       const { data: active, error: activeError } = await db.from('call_invites').select('id')
         .eq('receiver_id', receiverId).eq('status', 'pending').gt('expires_at', now).limit(1);
       if (activeError) throw new Error('call_invite_busy_check_failed');
