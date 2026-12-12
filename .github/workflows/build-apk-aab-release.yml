@@ -40,7 +40,7 @@ jobs:
       publish: ${{ steps.detect.outputs.publish }}
     steps:
       - name: Checkout complete history for push comparison
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Detect publishable source changes
@@ -94,7 +94,7 @@ jobs:
       PGDATABASE: alwaha_test
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v7
       - name: Install PostgreSQL client
         shell: bash
         run: |
@@ -117,7 +117,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v7
 
       - name: Set up Deno for Edge Function type checks
         uses: denoland/setup-deno@v2
@@ -1064,7 +1064,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout full repository history and refs
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -1186,7 +1186,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout verified release source
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v7
 
       - name: Verify public website links to the distribution release list
         shell: bash
