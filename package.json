@@ -44,7 +44,8 @@
     "audit:update": "node scripts/update-checker-audit.mjs",
     "audit:marketplace-guest": "node scripts/marketplace-guest-access-audit.mjs",
     "audit:proprietary-license": "node scripts/proprietary-license-audit.mjs",
-    "audit:public-discovery": "node scripts/public-discovery-audit.mjs"
+    "audit:public-discovery": "node scripts/public-discovery-audit.mjs",
+    "audit:push-notifications": "node scripts/push-notifications-audit.mjs"
   },
   "engines": {
     "node": ">=22"
