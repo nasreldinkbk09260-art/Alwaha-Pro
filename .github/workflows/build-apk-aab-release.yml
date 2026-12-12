@@ -134,6 +134,14 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/profile-update/index.ts
       - name: Type-check authenticated support ticket API
         run: deno check --node-modules-dir=auto supabase/functions/support-tickets/index.ts
+      - name: Type-check authenticated native push device API
+        run: deno check --node-modules-dir=auto supabase/functions/push-devices/index.ts
+      - name: Type-check authenticated generic push dispatch API
+        run: deno check --node-modules-dir=auto supabase/functions/push-dispatch/index.ts
+      - name: Type-check authenticated persistent call invitation API
+        run: deno check --node-modules-dir=auto supabase/functions/call-invites/index.ts
+      - name: Type-check server-only Firebase Cloud Messaging helper
+        run: deno check --node-modules-dir=auto supabase/functions/_shared/fcm.ts
 
       - name: Setup Node.js
         uses: actions/setup-node@v7.1.0
@@ -354,6 +362,9 @@ jobs:
       - name: Run native call and field UI audit
         run: npm run audit:native-call-ui
 
+      - name: Run native push notification architecture audit
+        run: npm run audit:push-notifications
+
       - name: Exercise call-control button routing
         run: node scripts/call-controls-runtime-test.mjs
       - name: Exercise critical notification, friend, chat and home routes
@@ -458,8 +469,16 @@ jobs:
 
       - name: Build web application
         shell: bash
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ALWAHA_PUSH_BACKEND_READY: ${{ secrets.ALWAHA_PUSH_BACKEND_READY }}
         run: |
           set -euo pipefail
+          if [[ -n "${GOOGLE_SERVICES_JSON:-}" && "${ALWAHA_PUSH_BACKEND_READY:-}" == "true" ]]; then
+            export ALWAHA_FCM_CONFIGURED=true
+          else
+            export ALWAHA_FCM_CONFIGURED=false
+          fi
           npm run build
           test -s dist/index.html
           test -s dist/official/index.html
@@ -474,6 +493,8 @@ jobs:
           test -s dist/alwaha-runtime-guard.js
           test -s dist/compatibility.js
           test -s dist/alwaha-native-back-handler.js
+          test -s dist/alwaha-push-notifications.js
+          test -s dist/alwaha-push-config.js
           test -s dist/assets/sounds/saffron_tide.mp3
           test -s dist/assets/sounds/marimba_bloom.mp3
           test -s dist/assets/backgrounds/bg-nebula.webp
@@ -507,12 +528,37 @@ jobs:
 
       - name: Create or sync Android project
         shell: bash
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ALWAHA_PUSH_BACKEND_READY: ${{ secrets.ALWAHA_PUSH_BACKEND_READY }}
         run: |
           set -euo pipefail
           if [ ! -d android ]; then
             npx cap add android
           fi
           npx cap sync android
+          if [[ -n "${GOOGLE_SERVICES_JSON:-}" && "${ALWAHA_PUSH_BACKEND_READY:-}" == "true" ]]; then
+            GOOGLE_SERVICES_JSON="$GOOGLE_SERVICES_JSON" python3 <<'PY'
+          import json, os
+          from pathlib import Path
+          value = os.environ['GOOGLE_SERVICES_JSON']
+          config = json.loads(value)
+          apps = config.get('client', [])
+          package_names = {
+              row.get('client_info', {}).get('android_client_info', {}).get('package_name')
+              for row in apps
+          }
+          if 'pro.alwaha.app' not in package_names:
+              raise SystemExit('GOOGLE_SERVICES_JSON does not contain the production Android appId pro.alwaha.app.')
+          path = Path('android/app/google-services.json')
+          path.write_text(json.dumps(config, separators=(',', ':')), encoding='utf-8')
+          path.chmod(0o600)
+          print('Firebase Android config validated and installed without printing its contents.')
+          PY
+          else
+            rm -f android/app/google-services.json
+            echo 'Push remains disabled in this build: Firebase/backend readiness secrets are not both configured.'
+          fi
           test -s assets/sounds/message_chime.wav
           test -s assets/sounds/notification_chime.wav
           mkdir -p android/app/src/main/res/raw
