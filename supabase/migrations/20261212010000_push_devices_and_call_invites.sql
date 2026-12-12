@@ -23,6 +23,25 @@ ALTER TABLE public.push_devices ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.push_devices FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.push_devices TO service_role;
 
+CREATE TABLE IF NOT EXISTS public.push_delivery_receipts (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    recipient_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    event_type text NOT NULL CHECK (event_type IN ('direct_message', 'market_message', 'friend_request', 'incoming_call')),
+    event_id text NOT NULL CHECK (length(event_id) BETWEEN 1 AND 80),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT push_delivery_receipts_unique_event UNIQUE (recipient_id, event_type, event_id)
+);
+
+ALTER TABLE public.push_delivery_receipts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.push_delivery_receipts FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.push_delivery_receipts TO service_role;
+
+CREATE INDEX IF NOT EXISTS push_delivery_receipts_created_idx
+    ON public.push_delivery_receipts (created_at);
+
+COMMENT ON TABLE public.push_delivery_receipts IS
+    'Server-only idempotency receipts preventing a client from replaying the same Push event repeatedly.';
+
 CREATE INDEX IF NOT EXISTS push_devices_active_user_idx
     ON public.push_devices (user_id, last_seen_at DESC)
     WHERE revoked_at IS NULL;
