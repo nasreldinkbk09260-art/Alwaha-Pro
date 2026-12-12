@@ -105,6 +105,8 @@ Deno.serve(async (req: Request) => {
       if (rateError) throw new Error('call_invite_rate_check_failed');
       if ((recentCount || 0) >= 20) return json({ error: 'وصلت إلى الحد اليومي للمكالمات الصادرة. حاول لاحقاً.' }, 429);
 
+      await db.from('call_invites').delete()
+        .lt('expires_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
       const { data: active, error: activeError } = await db.from('call_invites').select('id')
         .eq('receiver_id', receiverId).eq('status', 'pending').gt('expires_at', now).limit(1);
       if (activeError) throw new Error('call_invite_busy_check_failed');
@@ -125,6 +127,12 @@ Deno.serve(async (req: Request) => {
       }).select('id,session_id,expires_at').single();
       if (error || !invite) throw new Error('call_invite_create_failed');
 
+      if (Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')) {
+        const { error: receiptError } = await db.from('push_delivery_receipts').insert({
+          recipient_id: receiverId, event_type: 'incoming_call', event_id: String(invite.id)
+        });
+        if (receiptError?.code && receiptError.code !== '23505') throw new Error('call_push_receipt_failed');
+      }
       const push = await sendPushToUser(db, receiverId, {
         title: 'مكالمة واردة',
         body: mediaType === 'video' ? 'لديك مكالمة فيديو واردة.' : 'لديك مكالمة صوتية واردة.',
