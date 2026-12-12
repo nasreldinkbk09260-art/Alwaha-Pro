@@ -139,7 +139,8 @@ import { PushNotifications } from '@capacitor/push-notifications';
         visibility: 1,
         vibration: true,
         lights: true,
-        lightColor: '#8bf4ff'
+        lightColor: '#8bf4ff',
+        sound: 'alwaha_message_chime'
       });
       await PushNotifications.createChannel({
         id: CALL_CHANNEL,
@@ -149,7 +150,8 @@ import { PushNotifications } from '@capacitor/push-notifications';
         visibility: 1,
         vibration: true,
         lights: true,
-        lightColor: '#27ae78'
+        lightColor: '#27ae78',
+        sound: 'alwaha_notification_chime'
       });
     } catch (error) {
       // Older Android versions do not expose notification channels.
