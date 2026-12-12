@@ -42,6 +42,12 @@ function pemToBytes(pem: string): Uint8Array {
   return bytes;
 }
 
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+}
+
 async function getFirebaseAccessToken(account: FirebaseServiceAccount): Promise<string> {
   if (cachedAccessToken && cachedAccessTokenExpiresAt > Date.now() + 60_000) return cachedAccessToken;
   if (!account.client_email || !account.private_key) throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is incomplete');
@@ -58,7 +64,7 @@ async function getFirebaseAccessToken(account: FirebaseServiceAccount): Promise<
   const unsigned = header + '.' + claims;
   const key = await crypto.subtle.importKey(
     'pkcs8',
-    pemToBytes(account.private_key),
+    toArrayBuffer(pemToBytes(account.private_key)),
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
     false,
     ['sign'],
@@ -66,7 +72,7 @@ async function getFirebaseAccessToken(account: FirebaseServiceAccount): Promise<
   const signature = new Uint8Array(await crypto.subtle.sign(
     'RSASSA-PKCS1-v1_5',
     key,
-    new TextEncoder().encode(unsigned),
+    toArrayBuffer(new TextEncoder().encode(unsigned)),
   ));
   const assertion = unsigned + '.' + bytesToBase64Url(signature);
   const response = await fetch('https://oauth2.googleapis.com/token', {
