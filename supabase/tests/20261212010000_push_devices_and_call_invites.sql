@@ -5,7 +5,7 @@ DECLARE
   v_table text;
   v_rls boolean;
 BEGIN
-  FOREACH v_table IN ARRAY ARRAY['push_devices','call_invites'] LOOP
+  FOREACH v_table IN ARRAY ARRAY['push_devices','call_invites','push_delivery_receipts'] LOOP
     SELECT relrowsecurity INTO v_rls
       FROM pg_class
       WHERE oid = format('public.%I', v_table)::regclass;
