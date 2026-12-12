@@ -23,3 +23,12 @@ verify_jwt = true
 
 [functions.support-tickets]
 verify_jwt = true
+
+[functions.push-devices]
+verify_jwt = true
+
+[functions.push-dispatch]
+verify_jwt = true
+
+[functions.call-invites]
+verify_jwt = true
