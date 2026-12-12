@@ -104,6 +104,14 @@ Deno.serve(async (req: Request) => {
     if (!uuid.test(recipientId) || recipientId === user.id) return json({ ok: true, sent: 0, skipped: 'no_recipient' });
     if (await isBlocked(db, user.id, recipientId)) return json({ ok: true, sent: 0, skipped: 'blocked' });
 
+    if (Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')) {
+      const { error: receiptError } = await db.from('push_delivery_receipts').insert({
+        recipient_id: recipientId, event_type: kind, event_id: eventId
+      });
+      if (receiptError?.code === '23505') return json({ ok: true, sent: 0, skipped: 'duplicate_event' });
+      if (receiptError) throw new Error('push_delivery_receipt_failed');
+    }
+
     const result = await sendPushToUser(db, recipientId, {
       title,
       body: message,
