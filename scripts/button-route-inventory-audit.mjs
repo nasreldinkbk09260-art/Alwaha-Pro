@@ -66,7 +66,11 @@ for(const b of buttons){
     inlineCount++;
     const calls=[...b.onclick.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(name=>!ignored.has(name));
     const forwardsToFileInput=b.onclick.includes('document.getElementById(')&&b.onclick.includes(').click()');
-    need(calls.length>0||forwardsToFileInput,'Button #'+b.index+' at line '+b.line+' has an onclick but no recognized action or file-input route.');
+    const forwardsToNativePushModule=b.id==='profile-push-toggle'
+      && b.onclick.includes('AlwahaPushNotifications')
+      && b.onclick.includes('toggleFromProfile')
+      && html.includes('src="./alwaha-push-notifications.js"');
+    need(calls.length>0||forwardsToFileInput||forwardsToNativePushModule,'Button #'+b.index+' at line '+b.line+' has an onclick but no recognized action or file-input route.');
     for(const name of calls)need(definitions.has(name),'Button #'+b.index+' at line '+b.line+' calls undefined handler '+name+'.');
     continue;
   }
