@@ -270,9 +270,13 @@ import { PushNotifications } from '@capacitor/push-notifications';
       const permission = await PushNotifications.checkPermissions();
       if (isOptedIn() && permission?.receive === 'granted') {
         await ensureChannels();
+        const tokenPromise = waitForRegistration(15000).catch(() => currentToken || '');
         await PushNotifications.register();
-        const user = await getCurrentUser();
-        if (user) currentUserId = user.id;
+        const [token, user] = await Promise.all([tokenPromise, getCurrentUser()]);
+        if (user) {
+          currentUserId = user.id;
+          if (token) await registerTokenForUser(token, user.id);
+        }
       }
     } catch (error) {
       console.info('[Alwaha Push] Startup registration deferred:', error?.message || 'unavailable');
@@ -314,7 +318,15 @@ import { PushNotifications } from '@capacitor/push-notifications';
       currentUserId = '';
       return;
     }
-    if (currentUserId && currentUserId !== nextUserId) void revokeCurrentDevice();
+    if (currentUserId && currentUserId !== nextUserId) {
+      void revokeCurrentDevice().finally(() => {
+        currentUserId = nextUserId;
+        if (isOptedIn() && currentToken && isConfigured() && isAndroid()) {
+          void registerTokenForUser(currentToken, nextUserId).catch(error => console.warn('[Alwaha Push] Auth refresh registration failed:', error?.message || 'unavailable'));
+        }
+      });
+      return;
+    }
     currentUserId = nextUserId;
     if (isOptedIn() && currentToken && isConfigured() && isAndroid()) {
       void registerTokenForUser(currentToken, nextUserId).catch(error => console.warn('[Alwaha Push] Auth refresh registration failed:', error?.message || 'unavailable'));
