@@ -36,6 +36,8 @@ const PRECACHE_ASSETS = [
   './alwaha-native-back-handler.js?v=3.0.4-dev',
   './alwaha-theme-system.css?v=3.0.4-dev',
   './alwaha-native-back-handler.js',
+  './alwaha-push-notifications.js',
+  './alwaha-push-config.js',
   './assets/chess.min.js',
   './assets/qr/qrcode-generator.min.js',
   './assets/qr/jsQR.min.js',
