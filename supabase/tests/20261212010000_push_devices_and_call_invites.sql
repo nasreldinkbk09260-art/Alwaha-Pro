@@ -47,6 +47,11 @@ BEGIN
 
   IF NOT EXISTS (
     SELECT 1 FROM pg_indexes
+    WHERE schemaname = 'public' AND indexname = 'push_devices_active_token_unique'
+  ) THEN RAISE EXCEPTION 'active push-token uniqueness index missing'; END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_indexes
     WHERE schemaname = 'public' AND indexname = 'call_invites_receiver_pending_idx'
   ) THEN RAISE EXCEPTION 'pending call lookup index missing'; END IF;
 
