@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS public.call_invites (
     caller_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     receiver_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     mode text NOT NULL CHECK (mode IN ('online', 'market')),
-    conversation_id uuid REFERENCES public.market_conversations(id) ON DELETE SET NULL,
+    conversation_id uuid REFERENCES public.market_conversations(id) ON DELETE CASCADE,
     media_type text NOT NULL CHECK (media_type IN ('audio', 'video')),
     room_id text NOT NULL CHECK (length(room_id) BETWEEN 1 AND 128),
     display_name text NOT NULL DEFAULT 'مستخدم Alwaha-Pro' CHECK (length(display_name) BETWEEN 1 AND 80),
