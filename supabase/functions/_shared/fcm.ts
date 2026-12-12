@@ -146,6 +146,7 @@ export async function sendPushToUser(
             data,
             android: {
               priority: payload.call ? 'HIGH' : 'NORMAL',
+              ...(payload.call ? { ttl: '45s' } : {}),
               notification: {
                 channel_id: channelId,
                 sound: payload.call ? 'alwaha_notification_chime' : 'alwaha_message_chime',
