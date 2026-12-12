@@ -44,7 +44,8 @@
     "audit:update": "node scripts/update-checker-audit.mjs",
     "audit:marketplace-guest": "node scripts/marketplace-guest-access-audit.mjs",
     "audit:proprietary-license": "node scripts/proprietary-license-audit.mjs",
-    "audit:public-discovery": "node scripts/public-discovery-audit.mjs"
+    "audit:public-discovery": "node scripts/public-discovery-audit.mjs",
+    "audit:push-notifications": "node scripts/push-notifications-audit.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -56,7 +57,8 @@
     "@capacitor/ios": "8.5.2",
     "@fontsource/cairo": "5.3.0",
     "@fortawesome/fontawesome-free": "7.3.1",
-    "@supabase/supabase-js": "2.116.0"
+    "@supabase/supabase-js": "2.116.0",
+    "@capacitor/push-notifications": "8.1.3"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",
