@@ -151,7 +151,30 @@ Deno.serve(async (req: Request) => {
         .eq('receiver_id', user.id).eq('status', 'pending').gt('expires_at', now)
         .order('created_at', { ascending: false }).limit(3);
       if (error) throw new Error('call_invite_pending_lookup_failed');
-      const invites = (data || []).map((row: any) => ({
+      const safeInvites = [];
+      for (const row of data || []) {
+        if (await isBlocked(db, row.caller_id, row.receiver_id)) {
+          await db.from('call_invites').update({ status: 'unavailable', updated_at: now }).eq('id', row.id).eq('status', 'pending');
+          continue;
+        }
+        if (row.mode === 'online' && !(await canCallOnline(db, row.caller_id, row.receiver_id))) {
+          await db.from('call_invites').update({ status: 'unavailable', updated_at: now }).eq('id', row.id).eq('status', 'pending');
+          continue;
+        }
+        if (row.mode === 'market') {
+          const { data: conversation, error: conversationError } = await db.from('market_conversations')
+            .select('id,buyer_id,seller_id,archived_at')
+            .eq('id', row.conversation_id).maybeSingle();
+          if (conversationError || !conversation || conversation.archived_at
+            || !((conversation.buyer_id === row.caller_id && conversation.seller_id === row.receiver_id)
+              || (conversation.seller_id === row.caller_id && conversation.buyer_id === row.receiver_id))) {
+            await db.from('call_invites').update({ status: 'unavailable', updated_at: now }).eq('id', row.id).eq('status', 'pending');
+            continue;
+          }
+        }
+        safeInvites.push(row);
+      }
+      const invites = safeInvites.map((row: any) => ({
         inviteId: row.id,
         type: 'offer',
         mode: row.mode,
@@ -186,7 +209,6 @@ Deno.serve(async (req: Request) => {
       if (status === 'cancelled' && !isCaller) return json({ error: 'Only the caller may cancel a pending invitation.' }, 403);
       if (status === 'unavailable' && !isReceiver) return json({ error: 'Only the recipient may mark the invitation unavailable.' }, 403);
       if (status === 'no-answer' && !isCaller && !isReceiver) return json({ error: 'Not allowed.' }, 403);
-      if (status === 'ended' && invite.status !== 'accepted') return json({ error: 'Only an accepted call can be ended.' }, 409);
       if (invite.status !== 'pending' && !(status === 'ended' && invite.status === 'accepted')) {
         return json({ ok: true, unchanged: true, status: invite.status });
       }
