@@ -201,3 +201,8 @@ echo 'APPLY TEST MIGRATION: 20261207202500_admin_and_reel_foreign_key_indexes.sq
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261207202500_admin_and_reel_foreign_key_indexes.sql"
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261207202500_admin_and_reel_foreign_key_indexes.sql"
 echo 'ADMIN_AND_REEL_FK_INDEXES=PASS'
+
+echo 'APPLY TEST MIGRATION: 20261212010000_push_devices_and_call_invites.sql'
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261212010000_push_devices_and_call_invites.sql"
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261212010000_push_devices_and_call_invites.sql"
+echo 'PUSH_DEVICES_AND_CALL_INVITES_RLS=PASS'

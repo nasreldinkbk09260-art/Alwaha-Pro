@@ -87,6 +87,7 @@ const checks=[
 
  ['legacy local discovery modal and every manual device list have been removed',!html.includes('async function openAlwahaLocalDiscovery')&&!html.includes('data-alwaha-local-discovery-modal')&&!html.includes('data-bluetooth-server')],
  ['a missing Nearby service never falls back to a user-visible device list',html.includes('ميزة الجسر المخفي التلقائي غير مدعومة')&&!html.includes('void openAlwahaLocalDiscovery()')],
+ ['profile menu exposes the free-network start/stop control independently of chat screens',html.includes('id="profile-free-network-toggle"')&&html.includes('data-alwaha-mesh-toggle')&&html.includes('onclick="toggleAlwahaLocalChatMode()"')],
 ];
 let failures=0;
 for(const [label,ok] of checks){console.log((ok?'PASS: ':'FAIL: ')+label);if(!ok)failures++;}

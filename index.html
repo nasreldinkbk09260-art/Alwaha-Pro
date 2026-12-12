@@ -601,6 +601,8 @@ img,video,canvas{max-width:100%}
 .notification-nav-item{position:relative}
 </style>
     <link rel="stylesheet" href="./alwaha-theme-system.css?v=3.0.4-dev">
+    <script src="./alwaha-push-config.js" defer></script>
+    <script src="./alwaha-push-notifications.js" defer></script>
 </head>
 <body>
 
@@ -908,6 +910,9 @@ img,video,canvas{max-width:100%}
                 <i class="fa-solid fa-chevron-left" style="font-size:11px; color:#aaa;"></i>
             </div>
             <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(139,244,255,.06);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #8bf4ff22;color:#8bf4ff;font:inherit;text-align:right;" onclick="showAlwahaPrivacyNotice()"><span style="font-size:13px;"><i class="fa-solid fa-shield-halved"></i> معلومات الخصوصية والأذونات</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
+            <button type="button" id="profile-free-network-toggle" class="profile-menu-btn" data-alwaha-mesh-toggle aria-pressed="false" style="width:100%;background:rgba(39,174,120,.12);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="toggleAlwahaLocalChatMode()" aria-label="تشغيل أو إيقاف الشبكة الحرة المحلية"><span style="font-size:13px;"><i class="fa-solid fa-route"></i> تشغيل / إيقاف الشبكة الحرة</span><i class="fa-solid fa-power-off" style="font-size:11px;color:#a8ffd7;"></i></button>
+            <button type="button" id="profile-push-toggle" class="profile-menu-btn" style="width:100%;background:rgba(139,244,255,.06);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #8bf4ff22;color:#8bf4ff;font:inherit;text-align:right;" onclick="window.AlwahaPushNotifications?.toggleFromProfile?.()" aria-label="تفعيل أو إيقاف إشعارات هذا الجهاز"><span style="font-size:13px;"><i class="fa-solid fa-bell"></i> <span data-push-toggle-label>إشعارات هذا الجهاز</span></span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
+            <small id="profile-push-status" style="display:block;padding:0 12px 8px;color:#9fb6c9;font-size:10px;">إشعارات الجهاز غير مهيأة بعد.</small>
             <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(39,174,120,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="openAlwahaMeshBridgeConsentSettings()"><span style="font-size:13px;"><i class="fa-solid fa-route"></i> إدارة موافقة جسر الشبكة الحرة</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(103,232,249,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #67e8f944;color:#9befff;font:inherit;text-align:right;" onclick="openAlwahaSupportTicket()"><span style="font-size:13px;"><i class="fa-solid fa-headset"></i> إرسال شكوى أو اقتراح</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" onclick="openSubProfileView('sub-prof-privacy')">
@@ -1421,6 +1426,7 @@ img,video,canvas{max-width:100%}
                 storageKey: 'alwaha-pro-auth'
             }
         }) : null;
+        window.__alwahaSupabaseClient = supabaseClient;
         // Guest sessions are isolated to marketplace browsing/chat. They never replace the app account session.
         const marketGuestClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
             auth: {
@@ -2681,6 +2687,7 @@ async function editActiveReelTitle(){if(!activeReelContext.id)return triggerToas
 
         async function signOutAlwaha() {
             if (!supabaseClient) return;
+            try { await window.AlwahaPushNotifications?.beforeSignOut?.(); } catch (error) { console.warn('[Alwaha Push] Device revocation before sign-out failed:', error?.message || error); }
             if(marketConversationChannel&&marketConversationClient){try{await marketConversationClient.removeChannel(marketConversationChannel);}catch(e){}}
             if(marketInboxChannel&&marketInboxClient){try{await marketInboxClient.removeChannel(marketInboxChannel);}catch(e){}}
             marketConversationChannel = null; marketConversationClient = null;
@@ -3957,7 +3964,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             const rows=await supabaseFetch('friend_requests?or=(and(requester_id.eq.'+encodeURIComponent(user.id)+',target_id.eq.'+encodeURIComponent(targetId)+'),and(requester_id.eq.'+encodeURIComponent(targetId)+',target_id.eq.'+encodeURIComponent(user.id)+'))&select=id,requester_id,target_id,status&order=created_at.desc&limit=1');
             if(!Array.isArray(rows))return triggerToastNotification('تعذر التحقق من طلب الصداقة.','error');
             if(rows.length){const r=rows[0];if(r.status==='accepted')return triggerToastNotification('أنتما بالفعل صديقان.','info');if(r.status==='pending'&&r.target_id===user.id){await respondFriendRequest(r.id,'accepted');return;}if(r.status==='pending')return triggerToastNotification('طلب الصداقة قيد الانتظار بالفعل.','info');return triggerToastNotification('يوجد طلب سابق بحالة '+r.status+'. راجع مركز الإشعارات.','info');}
-            const result=await supabaseFetch('friend_requests',{method:'POST',body:JSON.stringify({requester_id:user.id,target_id:targetId})});if(!Array.isArray(result)||!result.length)return triggerToastNotification('تعذر إرسال طلب الصداقة. تحقق من الاتصال أو وجود طلب سابق.','error');triggerToastNotification('تم إرسال طلب الصداقة.','success');loadAllRegisteredUsersList();
+            const result=await supabaseFetch('friend_requests',{method:'POST',body:JSON.stringify({requester_id:user.id,target_id:targetId})});if(!Array.isArray(result)||!result.length)return triggerToastNotification('تعذر إرسال طلب الصداقة. تحقق من الاتصال أو وجود طلب سابق.','error');if(result[0]?.id&&window.alwahaInvokeEdgeFunction){void window.alwahaInvokeEdgeFunction('push-dispatch',{kind:'friend_request',eventId:String(result[0].id)}).catch(error=>console.info('[Alwaha Push] Friend-request push was not dispatched:',error?.message||'unavailable'));}triggerToastNotification('تم إرسال طلب الصداقة.','success');loadAllRegisteredUsersList();
         }
 
         async function respondFriendRequest(requestId,status) {
@@ -4210,6 +4217,12 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 if(peerId!==String(currentChatUserId||''))return;
                 const payload={sender_id:user.id,receiver_id:peerId,message:content};if(replyTarget)payload.reply_to_id=replyTarget.id;
                 const result=await supabaseFetch('messages',{method:'POST',body:JSON.stringify(payload)});
+                const insertedMessage = Array.isArray(result) ? result[0] : result;
+                if (insertedMessage?.id && window.alwahaInvokeEdgeFunction) {
+                    void window.alwahaInvokeEdgeFunction('push-dispatch', {
+                        kind: 'direct_message', eventId: String(insertedMessage.id)
+                    }).catch(error => console.info('[Alwaha Push] Direct message push was not dispatched:', error?.message || 'unavailable'));
+                }
                 if(!result){
                     const apiError=window.__alwahaLastApiError||{};console.warn('Message insert failed safely:',apiError);
                     let friendly='تعذر حفظ الرسالة. حاول مرة أخرى.';
@@ -4308,6 +4321,11 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 const result=await marketFetch(me,'market_messages',{method:'POST',body:JSON.stringify(payload),prefer:'return=representation'});
                 if(!Array.isArray(result)||!result.length){const e=window.__alwahaLastApiError||{};const detail=String(e.message||e.details||'');const friendly=detail.includes('ALWAHA_QUOTA_EXCEEDED')?'وصلت إلى حد رسائل السوق المجانية اليومي أو الأسبوعي. يتجدد الحد في الفترة التالية.':(e.status===403?'لا تملك صلاحية الإرسال في هذه المحادثة.':(e.status===0?'انقطع الاتصال؛ بقي النص في خانة الكتابة ويمكن إعادة إرساله.':'تعذر إرسال الرسالة ('+(e.status||'خطأ اتصال')+'). بقي النص في خانة الكتابة.'));triggerToastNotification(friendly,'error');return;}
                 if(input)input.value='';currentMarketReplyTarget=null;renderMarketReplyPreview();
+                if (!me.is_anonymous && result[0]?.id && window.alwahaInvokeEdgeFunction) {
+                    void window.alwahaInvokeEdgeFunction('push-dispatch', {
+                        kind: 'market_message', eventId: String(result[0].id)
+                    }).catch(error => console.info('[Alwaha Push] Market message push was not dispatched:', error?.message || 'unavailable'));
+                }
                 triggerToastNotification(me.is_anonymous?'أُرسلت رسالتك إلى البائع من جلسة زائر مؤقتة.':'تم إرسال رسالتك إلى البائع.','success');
                 void loadMarketMessages();void renderMarketConversationsList();
             }finally{marketMessageSendInFlight=false;if(button){button.disabled=false;button.textContent='إرسال';}}
@@ -5181,6 +5199,14 @@ async function renderConversationsList(){
             constructor() {
                 this.client = supabaseClient;
                 this.myId = null;
+                this.inviteId = null;
+                this.inviteAccepted = false;
+                this.pendingInviteRestore = false;
+                window.addEventListener('alwaha:push-action', event => {
+                    if (event?.detail?.type === 'incoming_call') {
+                        void this.restorePendingInvites().catch(error => console.warn('[Alwaha Call] Push resume failed:', error?.message || error));
+                    }
+                });
                 this.roomChannel = null;
                 this.inboxChannel = null;
                 this.marketInboxChannel = null;
@@ -5211,6 +5237,7 @@ async function renderConversationsList(){
                     if(incomingPayload&&this.pendingIncoming?.sessionId!==sessionId)return;
                     if(!incomingPayload&&!this.call)return;
                     const target=currentChatUser||incomingPayload?.displayName||'المستخدم';
+                    void this.respondToPersistentInvite('no-answer').catch(()=>false);
                     if(incomingPayload){
                         void Promise.resolve().then(()=>this.sendCallResult(incomingPayload.from,sessionId,'no-answer',this.mode)).catch(error=>console.warn('[Alwaha Call] No-answer result failed:',error));
                     }
@@ -5260,6 +5287,46 @@ async function renderConversationsList(){
                     channel.on('broadcast',{event:'webrtc-market-call-result'},({payload})=>{if(payload?.to===this.myId)this.handleIncomingCallResult(payload).catch(err=>console.warn('[Alwaha Market Call Result]',err));});
                     try{await this.subscribeChannel(channel);}catch(error){this.marketInboxChannel=null;try{await this.client.removeChannel(channel);}catch(e){}console.info('[Alwaha Market Call] Inbox waits until a market conversation exists:',error?.message||error);}
                 }
+                void this.restorePendingInvites().catch(error => console.warn('[Alwaha Call] Pending invitation restore failed:', error?.message || error));
+            }
+            async restorePendingInvites() {
+                if (this.pendingInviteRestore || !this.client || this.localOnly || this.call || this.pendingIncoming || this.sessionId) return false;
+                const user = await getCurrentAuthUser();
+                if (!user?.id) return false;
+                this.pendingInviteRestore = true;
+                try {
+                    const { data, error } = await this.client.functions.invoke('call-invites', { body: { action: 'pending' } });
+                    if (error || data?.error) {
+                        if (error) console.info('[Alwaha Call] Persistent invite endpoint is not ready yet.');
+                        return false;
+                    }
+                    const invites = Array.isArray(data?.invites) ? data.invites : [];
+                    for (const invite of invites) {
+                        if (this.call || this.pendingIncoming || this.sessionId) break;
+                        await this.handleIncomingOffer(invite);
+                    }
+                    return invites.length > 0;
+                } finally {
+                    this.pendingInviteRestore = false;
+                }
+            }
+            async respondToPersistentInvite(status, inviteId = this.inviteId) {
+                if (!inviteId || !this.client?.functions?.invoke) return false;
+                const { data, error } = await this.client.functions.invoke('call-invites', {
+                    body: { action: 'respond', inviteId, status }
+                });
+                if (error || data?.error) {
+                    console.info('[Alwaha Call] Persistent invitation status was not updated:', status);
+                    return false;
+                }
+                if (status === 'accepted') this.inviteAccepted = true;
+                if (['declined', 'busy', 'no-answer', 'unavailable', 'cancelled', 'ended'].includes(status)) {
+                    if (this.inviteId === inviteId) {
+                        this.inviteId = null;
+                        this.inviteAccepted = false;
+                    }
+                }
+                return true;
             }
             async createRoom(peerId, sessionId, conversationId = null) {
                 if(this.mode==='offline'||this.mode==='offline-market'){
@@ -5350,7 +5417,32 @@ async function renderConversationsList(){
                 const localAudio=document.getElementById('localAudio'),remoteAudio=document.getElementById('remoteAudio'),localVideo=document.getElementById('localVideo'),remoteVideo=document.getElementById('remoteVideo');
                 this.call=new VoiceCall({signaling:{send:payload=>this.sendRoom(payload)},localAudioEl:localAudio,remoteAudioEl:remoteAudio,localVideoEl:localVideo,remoteVideoEl:remoteVideo,mediaType:this.mediaType,onState:state=>this.handleCallState(state)});
                 await this.call.startOutgoing();
-                await this.sendToPeerInbox({type:'offer',mode:market?'market':'online',conversationId:this.conversationId||undefined,to:this.peerId,from:this.myId,displayName:localStorage.getItem('alwaha_profile_name')||'مستخدم Alwaha-Pro',roomId:this.roomId,sessionId:this.sessionId,mediaType:this.mediaType,offer:this.call.peerConnection.localDescription});
+                const outgoingOffer = {
+                    type:'offer', mode:market?'market':'online', conversationId:this.conversationId||undefined,
+                    to:this.peerId, from:this.myId, displayName:localStorage.getItem('alwaha_profile_name')||'مستخدم Alwaha-Pro',
+                    roomId:this.roomId, sessionId:this.sessionId, mediaType:this.mediaType,
+                    offer:this.call.peerConnection.localDescription
+                };
+                try {
+                    const { data, error } = await this.client.functions.invoke('call-invites', {
+                        body: {
+                            action: 'create', to: this.peerId, sessionId: this.sessionId,
+                            mode: market ? 'market' : 'online', conversationId: this.conversationId || undefined,
+                            mediaType: this.mediaType, roomId: this.roomId,
+                            displayName: outgoingOffer.displayName, offer: outgoingOffer.offer
+                        }
+                    });
+                    if (!error && data?.inviteId) {
+                        this.inviteId = data.inviteId;
+                        this.inviteAccepted = false;
+                        outgoingOffer.inviteId = data.inviteId;
+                    } else if (error) {
+                        console.info('[Alwaha Call] Persistent invite service is not deployed yet; using Realtime fallback.');
+                    }
+                } catch (error) {
+                    console.info('[Alwaha Call] Persistent invite unavailable; using Realtime fallback:', error?.message || 'unavailable');
+                }
+                await this.sendToPeerInbox(outgoingOffer);
                 window.AlwahaCallFeedback?.start('ringback');this.scheduleCallTimeout(this.sessionId,35000);
                 return true;
             }
@@ -5433,7 +5525,13 @@ async function renderConversationsList(){
                 if(!payload)return;
                 const authUser=await getCurrentAuthUser();this.myId=authUser?.id||this.myId;if(!this.myId)return;
                 if(this.pendingIncoming?.sessionId===payload.sessionId)return;
-                if(this.call||this.pendingIncoming||this.sessionId){await this.sendCallResult(payload.from,payload.sessionId,'busy',payload.mode==='market'?'market':'online').catch(error=>console.warn('[Alwaha Call] Busy response failed:',error));return;}
+                if(this.call||this.pendingIncoming||this.sessionId){
+                    if(payload.inviteId)void this.respondToPersistentInvite('busy',payload.inviteId).catch(()=>{});
+                    await this.sendCallResult(payload.from,payload.sessionId,'busy',payload.mode==='market'?'market':'online').catch(error=>console.warn('[Alwaha Call] Busy response failed:',error));
+                    return;
+                }
+                this.inviteId = payload.inviteId || null;
+                this.inviteAccepted = false;
                 const market=payload.mode==='market'&&!!payload.conversationId;
                 if(market){
                     const rows=await supabaseFetch(`market_conversations?id=eq.${encodeURIComponent(payload.conversationId)}&select=id,buyer_id,seller_id&limit=1`),c=Array.isArray(rows)?rows[0]:null;
@@ -5453,6 +5551,10 @@ async function renderConversationsList(){
                 this.clearCallTimeout();stopAlwahaCallRingtone();
                 if (!this.pendingIncoming) return;
                 const payload = this.pendingIncoming;
+                if (payload.inviteId) {
+                    this.inviteId = payload.inviteId;
+                    await this.respondToPersistentInvite('accepted', payload.inviteId).catch(()=>false);
+                }
                 this.pendingIncoming = null;
                 const localMode=payload.mode==='offline'||payload.mode==='offline-market'||this.mode==='offline'||this.mode==='offline-market';
                 if(!localMode)await this.createRoom(payload.from, payload.sessionId, payload.conversationId||null);
@@ -5479,6 +5581,7 @@ async function renderConversationsList(){
                 stopAlwahaCallRingtone();
                 const payload=this.pendingIncoming;
                 this.pendingIncoming=null;
+                if(payload?.inviteId)void this.respondToPersistentInvite('declined',payload.inviteId).catch(()=>false);
                 if(payload&&this.roomChannel){
                     void Promise.resolve().then(()=>this.sendRoom({type:'end',reason:'declined'})).catch(error=>console.warn('[Alwaha Call] Decline signal failed:',error));
                 }
@@ -5529,6 +5632,10 @@ async function renderConversationsList(){
                 }
             }
             async end(notify = true, reason = 'ended') {
+                if (this.inviteId) {
+                    const status = this.inviteAccepted ? 'ended' : 'cancelled';
+                    void this.respondToPersistentInvite(status).catch(() => false);
+                }
                 cancelPendingKidsRoomAfterConnect();
                 this.clearCallTimeout();
                 window.AlwahaCallFeedback?.stop();
@@ -5554,6 +5661,8 @@ async function renderConversationsList(){
                 this.peerId='';
                 this.conversationId=null;
                 this.mode='online';
+                this.inviteId=null;
+                this.inviteAccepted=false;
                 const cleanupTasks=[this.runCleanup(()=>resetAlwahaCallAudioRoute(),'audio route reset')];
                 if(roomChannel&&client)cleanupTasks.push(this.runCleanup(()=>client.removeChannel(roomChannel),'Realtime room removal'));
                 this.endCleanupPromise=Promise.all(cleanupTasks);
@@ -6920,6 +7029,7 @@ function triggerAnimeAiConverterFilter() {
 
             if (supabaseClient) {
                 safeStartup('auth-listener', () => supabaseClient.auth.onAuthStateChange((event, session) => {
+                    window.dispatchEvent(new CustomEvent('alwaha:auth-state', { detail: { event, userId: session?.user?.id || null } }));
                     if (event === 'SIGNED_OUT') {
                         window.__alwahaPublicReadCache?.clear();
                         clearLocalProfileCache()
