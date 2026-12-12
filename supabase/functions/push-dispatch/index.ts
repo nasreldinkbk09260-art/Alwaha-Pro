@@ -105,6 +105,8 @@ Deno.serve(async (req: Request) => {
     if (await isBlocked(db, user.id, recipientId)) return json({ ok: true, sent: 0, skipped: 'blocked' });
 
     if (Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')) {
+      const receiptCutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      await db.from('push_delivery_receipts').delete().lt('created_at', receiptCutoff);
       const { error: receiptError } = await db.from('push_delivery_receipts').insert({
         recipient_id: recipientId, event_type: kind, event_id: eventId
       });
