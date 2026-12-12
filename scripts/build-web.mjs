@@ -114,7 +114,7 @@ await build({
 });
 if (!fs.existsSync(path.join(dist, 'alwaha-push-notifications.js'))) throw new Error('Native push notification bundle was not generated.');
 const pushConfigured = process.env.ALWAHA_FCM_CONFIGURED === 'true' && process.env.ALWAHA_PUSH_BACKEND_READY === 'true';
-fs.writeFileSync(path.join(dist, 'alwaha-push-config.js'), `window.__ALWAHA_PUSH_READY__ = ${pushConfigured ? 'true' : 'false'};\\n`, 'utf8');
+fs.writeFileSync(path.join(dist, 'alwaha-push-config.js'), `window.__ALWAHA_PUSH_READY__ = ${pushConfigured ? 'true' : 'false'};\n`, 'utf8');
 
 console.log('Offline QR decoder and encoder minified into dist/assets/qr/.');
 console.log(`Web build complete: ${required.join(', ')}, QR runtime and alwaha-native-back-handler.js -> dist/`);
