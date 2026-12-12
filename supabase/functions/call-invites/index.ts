@@ -65,7 +65,15 @@ Deno.serve(async (req: Request) => {
       const mode = String(body.mode || 'online');
       const mediaType = String(body.mediaType || 'audio');
       const conversationId = body.conversationId ? String(body.conversationId) : null;
-      const displayName = String(body.displayName || 'مستخدم Alwaha-Pro').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80) || 'مستخدم Alwaha-Pro';
+      const { data: callerProfile } = await db.from('users')
+        .select('first_name,last_name')
+        .eq('id', user.id)
+        .maybeSingle();
+      const displayName = [callerProfile?.first_name, callerProfile?.last_name]
+        .map(value => String(value || '').trim())
+        .filter(Boolean)
+        .join(' ')
+        .slice(0, 80) || 'مستخدم Alwaha-Pro';
       const offer = asBody(body.offer);
       const sdp = String(offer.sdp || '');
       if (!uuid.test(receiverId) || receiverId === user.id || !uuid.test(sessionId)
