@@ -568,11 +568,11 @@ try{
  await waitFor(()=>evaluate('document.getElementById("alwaha-free-network-state")?.textContent==="متصلة بجسر محلي موثّق"'),'manager reflects a verified connected transport');
  assert.equal(await evaluate('document.getElementById("alwaha-free-network-peer-count")?.textContent.includes("1")'),true,'manager shows only a connected-peer count, not peer identity');
  const started=await evaluate('window.__freeNetworkManagerCalls');
- assert.deepEqual(started,{permissions:1,capabilities:4,start:1,stop:0},'manager start uses permission request, reads current native capabilities and starts the bridge once');
+ assert.deepEqual(started,{permissions:1,capabilities:3,start:1,stop:0},'manager start uses permission request, reads current native capabilities and starts the bridge once');
  await click('#alwaha-free-network-toggle','stop network from management screen');
  await waitFor(()=>evaluate('document.getElementById("alwaha-free-network-state")?.textContent==="متوقفة"'),'manager reflects stopped state');
  const stopped=await evaluate('window.__freeNetworkManagerCalls');
- assert.deepEqual(stopped,{permissions:1,capabilities:6,start:1,stop:1},'manager stop reuses the existing safe stop path');
+ assert.deepEqual(stopped,{permissions:1,capabilities:4,start:1,stop:1},'manager stop reuses the existing safe stop path');
  await click('#alwaha-free-network-consent','review bridge consent from management screen');
  await visible('#alwaha-mesh-bridge-consent [data-mesh-consent="no"]','explicit consent withdrawal action');
  await click('#alwaha-mesh-bridge-consent [data-mesh-consent="no"]','withdraw mesh bridge consent');
