@@ -5893,7 +5893,7 @@ async function renderConversationsList(){
             const existing=document.getElementById('alwaha-free-network-manager');
             if(existing){existing.querySelector('[data-free-network-close]')?.focus();return;}
             const previousFocus=document.activeElement;
-            const state={capabilities:null,error:'',busy:false,refreshing:false,connectedPeers:0,transport:''};
+            const state={capabilities:null,error:'',busy:false,refreshing:false,transport:''};
             const overlay=document.createElement('div');
             overlay.id='alwaha-free-network-manager';
             overlay.setAttribute('role','dialog');
@@ -5909,7 +5909,7 @@ async function renderConversationsList(){
               +'<div style="padding:12px;margin:10px 0;border-radius:13px;border:1px solid #8bf4ff35;background:#081726;">'
               +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="font:800 12px Cairo,sans-serif;color:#8bf4ff;">الحالة الفعلية</strong><span id="alwaha-free-network-state" role="status" style="font:800 11px Cairo,sans-serif;color:#ffd88b;">جارٍ الفحص…</span></div>'
               +'<p id="alwaha-free-network-state-detail" style="margin:7px 0 0;color:#b7c9dc;font:10px/1.9 Cairo,sans-serif;">يتم قراءة حالة الجهاز محلياً.</p>'
-              +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;"><span id="alwaha-free-network-peer-count" style="padding:5px 8px;border:1px solid #ffffff20;border-radius:20px;color:#c8d8e8;font:10px Cairo,sans-serif;">الأجهزة المتصلة: غير معروف</span><span id="alwaha-free-network-transport" style="padding:5px 8px;border:1px solid #ffffff20;border-radius:20px;color:#c8d8e8;font:10px Cairo,sans-serif;">وسيلة النقل: غير متصلة</span></div>'
+              +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;"><span id="alwaha-free-network-peer-count" style="padding:5px 8px;border:1px solid #ffffff20;border-radius:20px;color:#c8d8e8;font:10px Cairo,sans-serif;">الأقران الموثّقون: 0</span><span id="alwaha-free-network-transport" style="padding:5px 8px;border:1px solid #ffffff20;border-radius:20px;color:#c8d8e8;font:10px Cairo,sans-serif;">وسيلة النقل: غير متصلة</span></div>'
               +'</div>'
               +'<div style="padding:12px;margin:10px 0;border-radius:13px;border:1px solid #ffffff20;background:#ffffff06;">'
               +'<strong style="font:800 12px Cairo,sans-serif;color:#dceafa;">قدرات الجهاز والأذونات</strong>'
@@ -5955,8 +5955,8 @@ async function renderConversationsList(){
                     else if(!plugin()||!mesh())detail.textContent='يتطلب تشغيل الجسر إضافة Android الأصلية؛ لا يمكن للمتصفح تشغيل Wi‑Fi أو Bluetooth نيابة عن النظام.';
                     else detail.textContent='لم يبدأ الجسر المحلي. يمكنك تشغيله بعد مراجعة الموافقة والأذونات.';
                 }
-                const verifiedCount=mesh()?.getConnectedPeerCount?.();const connected=Number.isFinite(Number(verifiedCount))?Math.max(0,Number(verifiedCount)):Math.max(0,Number(state.connectedPeers||0));
-                byId('alwaha-free-network-peer-count').textContent='الأجهزة المتصلة: '+connected;
+                const verifiedCount=mesh()?.getConnectedPeerCount?.();const connected=typeof verifiedCount==='number'&&Number.isFinite(verifiedCount)?Math.max(0,verifiedCount):0;
+                byId('alwaha-free-network-peer-count').textContent='الأقران الموثّقون: '+connected;
                 const transport=String(mesh()?.getTransportType?.()||state.transport||'');
                 const labels={'nearby-connections':'Nearby','wifi-direct-tcp':'Wi‑Fi Direct','bluetooth-rfcomm':'Bluetooth'};
                 byId('alwaha-free-network-transport').textContent='وسيلة النقل: '+(transport?(labels[transport]||'اتصال محلي'):'غير متصلة');
@@ -5995,14 +5995,14 @@ async function renderConversationsList(){
                 try{
                     if(plugin()?.getCapabilities)state.capabilities=await plugin().getCapabilities();
                     else state.capabilities=null;
-                    state.connectedPeers=Number(state.capabilities?.nearbyConnectedPeers||0);
+                    
                     state.transport=String(mesh()?.getTransportType?.()||state.transport||'');
                 }catch(error){state.error=String(error?.message||'تعذر قراءة حالة الجهاز.').slice(0,150);}
                 finally{state.refreshing=false;render();}
             }
             const onMeshMode=()=>render();
             const onMeshTransport=event=>{
-                state.connectedPeers=Math.max(0,Number(event?.detail?.connectedPeers||0));
+                
                 state.transport=String(event?.detail?.transport||state.transport||'');
                 render();
             };
