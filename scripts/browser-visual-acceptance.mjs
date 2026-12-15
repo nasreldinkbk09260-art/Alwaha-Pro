@@ -504,6 +504,89 @@ try{
  await evaluate('closeMarketConversationChat();Object.assign(window,{requireAuthenticatedUser:window.__uiSmokeSaved.requireAuthenticatedUser,getCurrentAuthUser:window.__uiSmokeSaved.getCurrentAuthUser,supabaseFetch:window.__uiSmokeSaved.supabaseFetch,loadMarketMessages:window.__uiSmokeSaved.loadMarketMessages,subscribeToMarketConversation:window.__uiSmokeSaved.subscribeToMarketConversation});delete window.__uiSmokeSaved;');
  await click('.nav-item.profile-me','profile navigation');
  await section('profile-section','profile');
+ const managerMock=await evaluate(`window.__freeNetworkManagerSaved={
+   plugin:window.alwahaLocalNetwork,
+   mesh:window.AlwahaLocalMesh,
+   pin:window.ensureAlwahaMeshPeerPinned,
+   online:navigator.onLine,
+   consent:localStorage.getItem('alwaha_mesh_bridge_consent_v1'),
+   disabled:localStorage.getItem('alwaha_mesh_user_disabled_v1')
+ };
+ window.__freeNetworkManagerCalls={permissions:0,capabilities:0,start:0,stop:0};
+ let requested=false,active=false;
+ window.ensureAlwahaMeshPeerPinned=async()=>true;
+ window.AlwahaLocalMesh={
+   isRequested:()=>requested,
+   isBridgeActive:()=>active,
+   getTransportType:()=>active?'nearby-connections':'',
+   setMode:async enabled=>{
+     requested=!!enabled;
+     if(!requested)active=false;
+     window.dispatchEvent(new CustomEvent('alwaha:mesh-mode',{detail:{enabled:active,requested,connectedPeers:active?1:0}}));
+     return true;
+   }
+ };
+ window.alwahaLocalNetwork={
+   requestLocalPermissions:async()=>{window.__freeNetworkManagerCalls.permissions++;return {granted:true};},
+   getCapabilities:async()=>{
+     window.__freeNetworkManagerCalls.capabilities++;
+     return {nearbyConnectionsSupported:true,wifiDirectSupported:true,wifiEnabled:true,bluetoothClassicSupported:true,bluetoothEnabled:true,permissionsGranted:true,notificationsGranted:true,nearbyConnectedPeers:active?1:0,nearbyMeshActive:active,callMediaReady:false};
+   },
+   startNearbyMesh:async()=>{
+     window.__freeNetworkManagerCalls.start++;active=true;
+     window.dispatchEvent(new CustomEvent('alwaha:mesh-mode',{detail:{enabled:true,requested:true,connectedPeers:1}}));
+     window.dispatchEvent(new CustomEvent('alwaha:mesh-transport',{detail:{state:'connected',transport:'nearby-connections',connectedPeers:1}}));
+     return {started:true};
+   },
+   stopNearbyMesh:async()=>{window.__freeNetworkManagerCalls.stop++;active=false;return {stopped:true};},
+   stopDiscovery:async()=>({stopped:true}),
+   stopPacketTransport:async()=>({stopped:true})
+ };
+ Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
+ localStorage.setItem('alwaha_mesh_bridge_consent_v1','accepted');
+ localStorage.removeItem('alwaha_mesh_user_disabled_v1');
+ true;`); 
+ assert.equal(managerMock,true,'free network manager native mock must install');
+ await evaluate('document.getElementById("profile-free-network-manager")?.scrollIntoView({block:"center",behavior:"instant"})');
+ await sleep(160);
+ await visible('#profile-free-network-manager','dedicated free network manager entry');
+ await click('#profile-free-network-manager','open dedicated free network manager');
+ await visible('#alwaha-free-network-manager','free network manager modal');
+ await visible('#alwaha-free-network-connectivity','offline connectivity status');
+ await visible('#alwaha-free-network-capabilities','native capability and permission matrix');
+ await waitFor(()=>evaluate('document.getElementById("alwaha-free-network-connectivity")?.textContent.includes("لا يوجد اتصال بالإنترنت")&&document.getElementById("alwaha-free-network-capabilities")?.textContent.includes("Wi‑Fi")'),'offline manager state and capability list');
+ await auditActiveControls('free network manager');
+ const managerInitial=await evaluate(`({
+   offline:document.getElementById('alwaha-free-network-connectivity')?.textContent.includes('لا يوجد اتصال بالإنترنت'),
+   stopped:document.getElementById('alwaha-free-network-state')?.textContent==='متوقفة',
+   consent:document.getElementById('alwaha-free-network-consent-state')?.textContent.includes('الموافقة محفوظة'),
+   calls:document.getElementById('alwaha-free-network-capabilities')?.textContent.includes('غير مدعومة حالياً'),
+   peerNames:/CI-Fingerprint|endpointId|alwaha-local-peers/i.test(document.getElementById('alwaha-free-network-manager')?.textContent||'')
+ })`);
+ assert.deepEqual(managerInitial,{offline:true,stopped:true,consent:true,calls:true,peerNames:false},'manager shows offline state, actual stopped state, consent, unavailable call media and no peer identity');
+ await click('#alwaha-free-network-toggle','start network from management screen');
+ await waitFor(()=>evaluate('document.getElementById("alwaha-free-network-state")?.textContent==="متصلة بجسر محلي موثّق"'),'manager reflects a verified connected transport');
+ assert.equal(await evaluate('document.getElementById("alwaha-free-network-peer-count")?.textContent.includes("1")'),true,'manager shows only a connected-peer count, not peer identity');
+ const started=await evaluate('window.__freeNetworkManagerCalls');
+ assert.deepEqual(started,{permissions:1,capabilities:4,start:1,stop:0},'manager start uses permission request, reads current native capabilities and starts the bridge once');
+ await click('#alwaha-free-network-toggle','stop network from management screen');
+ await waitFor(()=>evaluate('document.getElementById("alwaha-free-network-state")?.textContent==="متوقفة"'),'manager reflects stopped state');
+ const stopped=await evaluate('window.__freeNetworkManagerCalls');
+ assert.deepEqual(stopped,{permissions:1,capabilities:6,start:1,stop:1},'manager stop reuses the existing safe stop path');
+ await click('#alwaha-free-network-consent','review bridge consent from management screen');
+ await visible('#alwaha-mesh-bridge-consent [data-mesh-consent="no"]','explicit consent withdrawal action');
+ await click('#alwaha-mesh-bridge-consent [data-mesh-consent="no"]','withdraw mesh bridge consent');
+ await waitFor(()=>evaluate('document.getElementById("alwaha-free-network-consent-state")?.textContent.includes("رفضت المشاركة")'),'manager reflects revoked consent');
+ await click('#alwaha-free-network-close','close free network manager');
+ await evaluate(`const saved=window.__freeNetworkManagerSaved;
+ window.alwahaLocalNetwork=saved.plugin;
+ window.AlwahaLocalMesh=saved.mesh;
+ if(saved.pin)window.ensureAlwahaMeshPeerPinned=saved.pin;else delete window.ensureAlwahaMeshPeerPinned;
+ Object.defineProperty(navigator,'onLine',{configurable:true,value:saved.online});
+ if(saved.consent===null)localStorage.removeItem('alwaha_mesh_bridge_consent_v1');else localStorage.setItem('alwaha_mesh_bridge_consent_v1',saved.consent);
+ if(saved.disabled===null)localStorage.removeItem('alwaha_mesh_user_disabled_v1');else localStorage.setItem('alwaha_mesh_user_disabled_v1',saved.disabled);
+ delete window.__freeNetworkManagerSaved;delete window.__freeNetworkManagerCalls;
+ true;`);
  await evaluate('document.querySelector("#alwaha-device-suite-menu-button")?.scrollIntoView({block:"center",behavior:"instant"})');
  await sleep(160);
  await visible('#alwaha-device-suite-menu-button','feature/test dashboard entry after scrolling it into the visible profile viewport');
