@@ -362,6 +362,9 @@ jobs:
       - name: Audit dedicated free network manager controls and lifecycle
         run: npm run audit:free-network-manager
 
+      - name: Audit friend presence, social counts and message delivery receipts
+        run: npm run audit:social-presence
+
       - name: Run native call and field UI audit
         run: npm run audit:native-call-ui
 
