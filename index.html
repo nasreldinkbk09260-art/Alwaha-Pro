@@ -793,11 +793,14 @@ img,video,canvas{max-width:100%}
     <section id="chat-section" class="app-section">
         <div id="chat-main-lobby-wrapper">
             <h2 style="font-size:18px; color:#00ff88; margin-bottom:15px;"><i class="fa-solid fa-comments"></i> مركز المحادثات والتواصل</h2>
-            <div style="display:flex; gap:10px; margin-bottom:15px;">
-                <button class="btn-action" style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:10px; border-radius:8px; color:#00ff88; font-size:12px;" onclick="expandChatSubWindow('recent')">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;">
+                <button class="btn-action" style="flex:1 1 46%;background:rgba(39,174,120,.12);border:1px solid #27ae7855;padding:10px;border-radius:8px;color:#a8ffd7;font-size:12px;" onclick="expandChatSubWindow('friends')">
+                    <i class="fa-solid fa-user-group"></i> الأصدقاء والمتابعون <span id="chat-social-counts" style="font-weight:900;">—</span>
+                </button>
+                <button class="btn-action" style="flex:1 1 46%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;color:#00ff88;font-size:12px;" onclick="expandChatSubWindow('recent')">
                     <i class="fa-solid fa-clock-rotate-left"></i> المحادثات السابقة
                 </button>
-                <button class="btn-action" style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:10px; border-radius:8px; color:#00ffff; font-size:12px;" onclick="expandChatSubWindow('all-users')">
+                <button class="btn-action" style="flex:1 1 100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;color:#00ffff;font-size:12px;" onclick="expandChatSubWindow('all-users')">
                     <i class="fa-solid fa-users"></i> دليل المستخدمين
                 </button>
             </div>
@@ -809,6 +812,17 @@ img,video,canvas{max-width:100%}
                 <button class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <strong style="color:#00ff88;font-size:13px;">المحادثات السابقة</strong>
             </div>
+        </div>
+        <div id="friends-tab" class="chat-tab-content" style="display:none;">
+            <div class="chat-sub-topbar">
+                <button class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <strong style="color:#a8ffd7;font-size:13px;">الأصدقاء والمتابعون</strong>
+            </div>
+            <div id="chat-social-count-cards" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;"></div>
+            <div id="chat-active-friends" style="margin:10px 0;"></div>
+            <div id="chat-friends-list"></div>
+            <div id="chat-followers-list"></div>
+            <div id="chat-following-list"></div>
         </div>
         <div id="all-users-tab" class="chat-tab-content" style="display:none;">
             <div class="chat-sub-topbar">
@@ -3944,6 +3958,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             if(targetTab) targetTab.style.display = 'block';
 
             if(tabId === 'recent') renderConversationsList();
+            if(tabId === 'friends') renderFriendsAndFollowersList();
             if(tabId === 'all-users') loadAllRegisteredUsersList();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -3996,6 +4011,101 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             await renderInternalNotificationCenter();
         }
 
+        async function publishAlwahaPresence(activityStatus='active'){
+            if(!navigator.onLine||window.AlwahaLocalMesh?.isEnabled())return false;
+            const me=await getCurrentAuthUser();if(!me||me.is_anonymous)return false;
+            const now=new Date().toISOString();
+            const result=await supabaseFetch('user_presence?on_conflict=user_id',{
+                method:'POST',
+                body:JSON.stringify({user_id:me.id,last_seen_at:now,activity_status:activityStatus==='away'?'away':'active',updated_at:now}),
+                prefer:'resolution=merge-duplicates,return=minimal'
+            });
+            return result!==null;
+        }
+        let alwahaPresenceHooksReady=false;
+        function initializeAlwahaPresence(){
+            if(alwahaPresenceHooksReady)return;
+            alwahaPresenceHooksReady=true;
+            const heartbeat=()=>{void publishAlwahaPresence(document.visibilityState==='visible'?'active':'away');};
+            document.addEventListener('visibilitychange',heartbeat);
+            window.addEventListener('online',heartbeat);
+            window.addEventListener('pagehide',()=>{void publishAlwahaPresence('away');});
+            if(!window.__alwahaPresenceHeartbeat)window.__alwahaPresenceHeartbeat=setInterval(heartbeat,45000);
+            heartbeat();
+        }
+
+        async function renderFriendsAndFollowersList(){
+            const friendsHost=document.getElementById('chat-friends-list');
+            const followersHost=document.getElementById('chat-followers-list');
+            const followingHost=document.getElementById('chat-following-list');
+            const activeHost=document.getElementById('chat-active-friends');
+            const cards=document.getElementById('chat-social-count-cards');
+            if(!friendsHost||!followersHost||!followingHost||!activeHost||!cards)return;
+            const me=await requireAuthenticatedUser('سجل الدخول أولاً لعرض الأصدقاء والمتابعين.');if(!me)return;
+            friendsHost.innerHTML='<p style="color:#9befff;text-align:center;font-size:11px;">جارٍ تحميل الأصدقاء والمتابعين…</p>';
+            if(!navigator.onLine||window.AlwahaLocalMesh?.isEnabled()){
+                const cached=await window.AlwahaLocalVault?.getAccountViewCache?.(me.id,'friend-relations');
+                if(!Array.isArray(cached)){friendsHost.innerHTML='<p style="color:#ffd88b;text-align:center;font-size:10px;">قائمة العلاقات تحتاج اتصالاً لتحديثها.</p>';return;}
+            }
+            const [countsResult,friendRows,followersRows,followingRows]=await Promise.all([
+                supabaseFetch('rpc/get_social_counts',{method:'POST',body:JSON.stringify({p_user_id:me.id})}),
+                supabaseFetch('friend_requests?status=eq.accepted&or=(requester_id.eq.'+encodeURIComponent(me.id)+',target_id.eq.'+encodeURIComponent(me.id)+')&select=requester_id,target_id&limit=1000'),
+                supabaseFetch('follows?following_id=eq.'+encodeURIComponent(me.id)+'&select=follower_id&limit=1000'),
+                supabaseFetch('follows?follower_id=eq.'+encodeURIComponent(me.id)+'&select=following_id&limit=1000')
+            ]);
+            if(!Array.isArray(countsResult)||!Array.isArray(friendRows)||!Array.isArray(followersRows)||!Array.isArray(followingRows)){
+                friendsHost.innerHTML='<p role="alert" style="color:#ffb1c5;text-align:center;font-size:10px;">تعذر تحميل العلاقات أو أعدادها. تحقق من تطبيق ترحيل الحضور الاجتماعي ثم أعد المحاولة.</p>';return;
+            }
+            const counts=countsResult[0]||{};
+            const friendIds=[...new Set(friendRows.map(row=>String(row.requester_id===me.id?row.target_id:row.requester_id)).filter(id=>id&&id!==me.id))];
+            const followerIds=[...new Set(followersRows.map(row=>String(row.follower_id)).filter(id=>id!==me.id))];
+            const followingIds=[...new Set(followingRows.map(row=>String(row.following_id)).filter(id=>id!==me.id))];
+            const allIds=[...new Set([...friendIds,...followerIds,...followingIds])];
+            const [profiles,presence]=await Promise.all([
+                allIds.length?supabaseFetch('user_directory?id=in.('+allIds.map(encodeURIComponent).join(',')+')&select=id,first_name,last_name,username,avatar_url,is_verified,gender'):Promise.resolve([]),
+                friendIds.length?supabaseFetch('user_presence?user_id=in.('+friendIds.map(encodeURIComponent).join(',')+')&select=user_id,last_seen_at,activity_status'):Promise.resolve([])
+            ]);
+            if(!Array.isArray(profiles)||!Array.isArray(presence)){
+                friendsHost.innerHTML='<p role="alert" style="color:#ffb1c5;text-align:center;font-size:10px;">تعذر تحميل ملفات الأصدقاء أو حالات نشاطهم.</p>';return;
+            }
+            const profileMap=new Map(profiles.map(user=>[String(user.id),user]));
+            const presenceMap=new Map(presence.map(row=>[String(row.user_id),row]));
+            const onlineIds=friendIds.filter(id=>{
+                const row=presenceMap.get(id);if(!row?.last_seen_at)return false;
+                return Date.now()-Date.parse(row.last_seen_at)<=90000;
+            });
+            const countText='الأصدقاء '+Number(counts.friend_count||friendIds.length)+' · المتابعون '+Number(counts.follower_count||followerIds.length)+' · تتابع '+Number(counts.following_count||followingIds.length);
+            const badge=document.getElementById('chat-social-counts');if(badge)badge.textContent=String(Number(counts.friend_count||friendIds.length)+' / '+Number(counts.follower_count||followerIds.length));
+            cards.innerHTML=[
+                ['الأصدقاء',counts.friend_count??friendIds.length,'fa-user-group'],
+                ['المتابعون',counts.follower_count??followerIds.length,'fa-users'],
+                ['تتابعهم',counts.following_count??followingIds.length,'fa-user-plus']
+            ].map(([label,value,icon])=>'<div style="padding:9px 5px;border:1px solid #ffffff1b;border-radius:11px;background:#ffffff08;text-align:center;"><i class="fa-solid '+icon+'" style="color:#8bf4ff;"></i><strong style="display:block;color:#fff;font-size:15px;">'+Number(value||0)+'</strong><span style="color:#9fb3c8;font-size:9px;">'+label+'</span></div>').join('');
+            activeHost.innerHTML='<h3 style="font-size:12px;color:#a8ffd7;margin:12px 0 7px;">النشطون الآن ('+onlineIds.length+')</h3>'+
+                (onlineIds.length?onlineIds.map(id=>renderSocialPersonRow(profileMap.get(id),id,presenceMap.get(id),'active')).join(''):'<p style="color:#91a2b5;font-size:10px;">لا يوجد صديق نشط الآن.</p>');
+            const renderGroup=(host,title,ids,kind)=>{
+                host.innerHTML='<h3 style="font-size:12px;color:#8bf4ff;margin:14px 0 7px;">'+title+' ('+ids.length+')</h3>'+
+                    (ids.length?ids.map(id=>renderSocialPersonRow(profileMap.get(id),id,presenceMap.get(id),kind==='friend'?'friend':'offline')).join(''):'<p style="color:#91a2b5;font-size:10px;">لا توجد حسابات في هذه القائمة بعد.</p>');
+            };
+            renderGroup(friendsHost,'الأصدقاء',friendIds,'friend');
+            renderGroup(followersHost,'المتابعون',followerIds,'follower');
+            renderGroup(followingHost,'تتابعهم',followingIds,'following');
+        }
+        function renderSocialPersonRow(user,id,presence,kind){
+            user=user||{};
+            const name=([user.first_name||'',user.last_name||''].join(' ').trim()||user.username||'عضو في الواحة');
+            const age=presence?.last_seen_at?Math.max(0,Date.now()-Date.parse(presence.last_seen_at)):Infinity;
+            const active=kind==='active'||(kind==='friend'&&age<=90000);
+            const away=kind==='friend'&&age>90000&&age<=600000;
+            const status=active?'نشط الآن':away?'غير نشط مؤقتاً':'غير متصل';
+            const color=active?'#8dffbd':away?'#ffd88b':'#8294a8';
+            return '<div style="display:flex;align-items:center;gap:9px;padding:9px;margin:6px 0;border:1px solid #ffffff14;border-radius:12px;background:#ffffff06;">'+
+                '<img src="'+escapeHtml(user.avatar_url||'icon.png')+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">'+
+                '<div style="flex:1;min-width:0;"><strong style="display:block;color:#eaf7ff;font-size:11px;">'+escapeHtml(name)+(user.is_verified?' <i class="fa-solid fa-circle-check" style="color:#8bf4ff;"></i>':'')+'</strong>'+
+                '<span style="font-size:9px;color:'+color+';"><i class="fa-solid fa-circle" style="font-size:6px;"></i> '+status+'</span></div>'+
+                '<button type="button" class="btn-action" aria-label="مراسلة '+escapeHtml(name)+'" onclick="openTargetUserDirectChat(\''+escapeJs(name)+'\',\'\',\''+escapeJs(id)+'\')" style="padding:6px 10px;border-radius:18px;background:#8bf4ff;color:#102033;"><i class="fa-solid fa-message"></i></button></div>';
+        }
+
         function searchUsersByPhoneOrName(query) {
             const filter = query.toLowerCase();
             document.querySelectorAll('#all-users-list .profile-menu-btn').forEach(node => {
@@ -4036,7 +4146,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                     table: 'messages',
                     filter: `receiver_id=eq.${me.id}`
                 }, async (payload) => {
-                    if (payload?.new?.sender_id && payload.new.sender_id !== me.id) playAlwahaInboundSound('message');
+                    if (payload?.new?.sender_id && payload.new.sender_id !== me.id) { playAlwahaInboundSound('message'); void supabaseFetch('messages?id=eq.'+encodeURIComponent(payload.new.id)+'&receiver_id=eq.'+encodeURIComponent(me.id),{method:'PATCH',body:JSON.stringify({delivered_at:new Date().toISOString()}),prefer:'return=minimal'}); }
                     if (payload?.new?.sender_id === currentChatUserId) await loadDirectMessages();
                 })
                 .subscribe();
@@ -4077,10 +4187,10 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             if(fromLocal){
                 rows=await window.AlwahaLocalVault?.getDirectChatCache?.(me.id,peerId)||null;
             }else{
-                rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,read_at,reply_to_id&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
+                rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,delivered_at,read_at,reply_to_id&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
                 if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
                 directReplySchemaAvailable=Array.isArray(rows);
-                if(!Array.isArray(rows))rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,read_at&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
+                if(!Array.isArray(rows))rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,delivered_at,read_at&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
             }
             if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
             if(!Array.isArray(rows)){
@@ -4096,7 +4206,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             currentDirectMessages=rows;
             if(!fromLocal){
                 window.AlwahaLocalVault?.saveDirectChatCache?.(me.id,peerId,rows).catch(error=>console.warn('[Alwaha Vault] direct chat cache failed:',error));
-                await supabaseFetch(`messages?sender_id=eq.${encodeURIComponent(peerId)}&receiver_id=eq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:new Date().toISOString()}),prefer:'return=minimal'});
+                await supabaseFetch(`messages?sender_id=eq.${encodeURIComponent(peerId)}&receiver_id=eq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}),prefer:'return=minimal'});
             }
             if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
             if(!rows.length){container.innerHTML=fromLocal?'<div style="text-align:center;color:#ffd88b;font-size:11px;padding:20px;">لا توجد رسائل محفوظة محليًا لهذه المحادثة بعد.</div>':'<div style="text-align:center;color:#777;font-size:11px;padding:20px;">لا توجد رسائل بعد. ابدأ المحادثة.</div>';renderDirectReplyPreview();return;}
@@ -4250,10 +4360,10 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             let rows=null,fromLocal=!navigator.onLine||Boolean(window.AlwahaLocalMesh?.isEnabled());
             if(fromLocal)rows=await window.AlwahaLocalVault?.getMarketChatCache?.(me.id,conversationId)||null;
             else{
-                rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at,reply_to_id&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
+                rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,delivered_at,read_at,reply_to_id&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
                 if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
                 marketReplySchemaAvailable=Array.isArray(rows);
-                if(!Array.isArray(rows))rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
+                if(!Array.isArray(rows))rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,delivered_at,read_at&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
             }
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
             if(!Array.isArray(rows)){
@@ -4271,7 +4381,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             currentMarketMessages=rows;
             if(!fromLocal){
                 window.AlwahaLocalVault?.saveMarketChatCache?.(me.id,conversationId,rows).catch(error=>console.warn('[Alwaha Vault] market chat cache failed:',error));
-                await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:new Date().toISOString()}),prefer:'return=minimal'});
+                await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}),prefer:'return=minimal'});
             }
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
             if(!rows.length){holder.innerHTML=fromLocal?'<div style="color:#ffd88b;text-align:center;padding:22px;font-size:11px;">لا توجد رسائل سوق محفوظة محليًا بعد.</div>':'<div style="color:#9fb1c8;text-align:center;padding:22px;font-size:11px;">ابدأ المحادثة بخصوص هذا الإعلان.</div>';renderMarketReplyPreview();return;}
@@ -4339,7 +4449,7 @@ async function subscribeToMarketConversation() {
             const id=currentMarketConversationId;
             marketConversationClient=client;
             marketConversationChannel=client.channel(`market-conversation-${id}-${me.id}`)
-                .on('postgres_changes',{event:'INSERT',schema:'public',table:'market_messages',filter:`conversation_id=eq.${id}`},async payload=>{if(payload?.new?.sender_id&&payload.new.sender_id!==me.id)playAlwahaInboundSound('message');if(currentMarketConversationId===id)await loadMarketMessages();await renderMarketConversationsList();})
+                .on('postgres_changes',{event:'INSERT',schema:'public',table:'market_messages',filter:`conversation_id=eq.${id}`},async payload=>{if(payload?.new?.sender_id&&payload.new.sender_id!==me.id){playAlwahaInboundSound('message');void marketFetch(me,'market_messages?id=eq.'+encodeURIComponent(payload.new.id)+'&conversation_id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({delivered_at:new Date().toISOString()}),prefer:'return=minimal'});}if(currentMarketConversationId===id)await loadMarketMessages();await renderMarketConversationsList();})
                 .subscribe();
         }
         
@@ -7204,6 +7314,7 @@ function triggerAnimeAiConverterFilter() {
                         return;
                     }
                     if (session?.user) {
+                        initializeAlwahaPresence();
                         setTimeout(() => {
                             safeStartup('auth-profile-refresh', () => hydrateAuthProfile(session.user));
                             safeStartup('auth-realtime-refresh', () => Promise.allSettled([
