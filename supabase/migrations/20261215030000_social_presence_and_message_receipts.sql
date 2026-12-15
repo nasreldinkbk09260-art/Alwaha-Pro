@@ -88,7 +88,7 @@ CREATE OR REPLACE FUNCTION public.get_social_counts(p_user_id uuid)
 RETURNS TABLE(friend_count bigint, follower_count bigint, following_count bigint)
 LANGUAGE sql
 STABLE
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = ''
 AS $function$
   SELECT
@@ -100,7 +100,7 @@ AS $function$
        AND (fr.requester_id = p_user_id OR fr.target_id = p_user_id)),
     (SELECT count(*) FROM public.follows f WHERE f.following_id = p_user_id),
     (SELECT count(*) FROM public.follows f WHERE f.follower_id = p_user_id)
-  WHERE auth.uid() IS NOT NULL
+  WHERE auth.uid() = p_user_id
     AND EXISTS (SELECT 1 FROM public.users u WHERE u.id = p_user_id);
 $function$;
 REVOKE ALL ON FUNCTION public.get_social_counts(uuid) FROM PUBLIC, anon;
