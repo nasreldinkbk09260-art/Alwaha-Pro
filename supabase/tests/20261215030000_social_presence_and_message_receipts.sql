@@ -36,6 +36,9 @@ BEGIN
     OR has_function_privilege('anon','public.get_social_counts(uuid)','EXECUTE') THEN
     RAISE EXCEPTION 'social count RPC grants are incorrect';
   END IF;
+  IF (SELECT prosecdef FROM pg_proc WHERE oid='public.get_social_counts(uuid)'::regprocedure) THEN
+    RAISE EXCEPTION 'social count RPC must not run as SECURITY DEFINER';
+  END IF;
   IF NOT has_column_privilege('authenticated','public.messages','delivered_at','UPDATE')
     OR NOT has_column_privilege('authenticated','public.market_messages','delivered_at','UPDATE') THEN
     RAISE EXCEPTION 'recipient delivery receipt update grants are missing';
