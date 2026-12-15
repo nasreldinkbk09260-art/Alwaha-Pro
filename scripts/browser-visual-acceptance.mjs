@@ -588,7 +588,7 @@ try{
  await visible('#alwaha-free-network-manager','reopened manager before shared Back');
  await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));true;`);
  await waitFor(()=>evaluate('!document.getElementById("alwaha-free-network-manager")'),'shared Escape/Android Back closes the free network manager');
- await evaluate(`const saved=window.__freeNetworkManagerSaved;
+ await evaluate(`(()=>{const saved=window.__freeNetworkManagerSaved;
  window.alwahaLocalNetwork=saved.plugin;
  window.AlwahaLocalMesh=saved.mesh;
  if(saved.pin)window.ensureAlwahaMeshPeerPinned=saved.pin;else delete window.ensureAlwahaMeshPeerPinned;
@@ -596,7 +596,7 @@ try{
  if(saved.consent===null)localStorage.removeItem('alwaha_mesh_bridge_consent_v1');else localStorage.setItem('alwaha_mesh_bridge_consent_v1',saved.consent);
  if(saved.disabled===null)localStorage.removeItem('alwaha_mesh_user_disabled_v1');else localStorage.setItem('alwaha_mesh_user_disabled_v1',saved.disabled);
  delete window.__freeNetworkManagerSaved;delete window.__freeNetworkManagerCalls;
- true;`);
+ return true;})()`);
  await evaluate('document.querySelector("#alwaha-device-suite-menu-button")?.scrollIntoView({block:"center",behavior:"instant"})');
  await sleep(160);
  await visible('#alwaha-device-suite-menu-button','feature/test dashboard entry after scrolling it into the visible profile viewport');
