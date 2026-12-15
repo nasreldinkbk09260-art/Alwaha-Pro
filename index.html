@@ -5955,7 +5955,7 @@ async function renderConversationsList(){
                     else if(!plugin()||!mesh())detail.textContent='يتطلب تشغيل الجسر إضافة Android الأصلية؛ لا يمكن للمتصفح تشغيل Wi‑Fi أو Bluetooth نيابة عن النظام.';
                     else detail.textContent='لم يبدأ الجسر المحلي. يمكنك تشغيله بعد مراجعة الموافقة والأذونات.';
                 }
-                const connected=Number.isFinite(Number(caps.nearbyConnectedPeers))?Math.max(0,Number(caps.nearbyConnectedPeers)):Math.max(0,Number(state.connectedPeers||0));
+                const verifiedCount=mesh()?.getConnectedPeerCount?.();const connected=Number.isFinite(Number(verifiedCount))?Math.max(0,Number(verifiedCount)):Math.max(0,Number(state.connectedPeers||0));
                 byId('alwaha-free-network-peer-count').textContent='الأجهزة المتصلة: '+connected;
                 const transport=String(mesh()?.getTransportType?.()||state.transport||'');
                 const labels={'nearby-connections':'Nearby','wifi-direct-tcp':'Wi‑Fi Direct','bluetooth-rfcomm':'Bluetooth'};
