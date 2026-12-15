@@ -5822,7 +5822,7 @@ async function renderConversationsList(){
                 overlay.querySelector('[data-radio-retry]').addEventListener('click',async event=>{
                     const button=event.currentTarget;
                     button.disabled=true;
-                    try{const next=await plugin.getCapabilities();if(next?.wifiEnabled||next?.bluetoothEnabled)finish(true);else if(status)status.textContent='لم نكتشف وسيلة اتصال مفعّلة بعد. فعّل Wi‑Fi أو Bluetooth ثم أعد الفحص.';}
+                    try{const next=await plugin.getCapabilities();const wifiReady=!missingWifi||next?.wifiEnabled===true;const bluetoothReady=!missingBluetooth||next?.bluetoothEnabled===true;if(wifiReady&&bluetoothReady)finish(true);else if(status){const pending=[];if(!wifiReady)pending.push('Wi‑Fi');if(!bluetoothReady)pending.push('Bluetooth');status.textContent='لم نكتشف تفعيل كل وسيلة مطلوبة بعد: '+pending.join(' و')+'. فعّلها ثم أعد الفحص.';}}
                     catch(error){if(status)status.textContent=error?.message||'تعذر فحص إعدادات الجهاز.';}
                     finally{button.disabled=false;}
                 });
