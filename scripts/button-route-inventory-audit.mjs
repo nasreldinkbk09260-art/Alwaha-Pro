@@ -112,6 +112,10 @@ for(const b of buttons){
     else if(text.includes('data-market-action-close'))need(html.includes("modal.querySelector('[data-market-action-close]')?.addEventListener('click',()=>closeMarketActionForm())"),'Marketplace modal close action must be bound.');
     else if(text.includes('id="market-guest-consent-accept"'))need(html.includes("accept?.addEventListener('click',()=>finish(!!terms?.checked && !!privacy?.checked))")&&html.includes('accept.disabled = !ready')&&html.includes("terms?.addEventListener('change',update)")&&html.includes("privacy?.addEventListener('change',update)"),'Marketplace guest consent accept must require both terms and privacy checkboxes.');
     else if(text.includes('id="market-guest-consent-cancel"'))need(html.includes("modal.querySelector('#market-guest-consent-cancel')?.addEventListener('click',()=>finish(false))"),'Marketplace guest consent cancel must close without creating a guest session.');
+    else if(text.includes('data-free-network-close'))need(html.includes("byId('alwaha-free-network-close').addEventListener('click',close)"),'Free network manager close action must be explicitly bound.');
+    else if(b.id==='alwaha-free-network-toggle')need(html.includes("byId('alwaha-free-network-toggle').addEventListener('click',async()=>")&&html.includes('await toggleAlwahaLocalChatMode()'),'Free network manager start/stop action must route through the existing lifecycle handler.');
+    else if(b.id==='alwaha-free-network-refresh')need(html.includes("byId('alwaha-free-network-refresh').addEventListener('click',()=>{void refresh();})"),'Free network manager refresh action must be bound.');
+    else if(b.id==='alwaha-free-network-consent')need(html.includes("byId('alwaha-free-network-consent').addEventListener('click',async()=>")&&html.includes('await openAlwahaMeshBridgeConsentSettings()'),'Free network manager consent action must route through the existing consent flow.');
     else need(false,'Unclassified button without inline handler: #'+b.index+' at line '+b.line+' id='+b.id+'.');
   }
 }
