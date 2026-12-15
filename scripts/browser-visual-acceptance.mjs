@@ -519,6 +519,7 @@ try{
    isRequested:()=>requested,
    isBridgeActive:()=>active,
    getTransportType:()=>active?'nearby-connections':'',
+   getConnectedPeerCount:()=>active?1:0,
    setMode:async enabled=>{
      requested=!!enabled;
      if(!requested)active=false;
