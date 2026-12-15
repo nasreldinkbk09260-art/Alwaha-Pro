@@ -359,6 +359,9 @@ jobs:
       - name: Audit native Wi-Fi Direct and Bluetooth discovery foundation
         run: npm run audit:local-network-native
 
+      - name: Audit dedicated free network manager controls and lifecycle
+        run: npm run audit:free-network-manager
+
       - name: Run native call and field UI audit
         run: npm run audit:native-call-ui
 
