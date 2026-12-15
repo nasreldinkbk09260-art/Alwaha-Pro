@@ -33,7 +33,7 @@ const checks=[
  ['manager does not create fake battery or data usage estimates',manager.includes('لا توجد حالياً أداة قياس دقيقة لاستهلاك البيانات أو البطارية')&&!/estimatedBattery|estimatedDataUsage|batteryPercent\s*=|dataUsedMb\s*=/.test(manager)],
  ['native capabilities report call media as unsupported for this transport',native.includes('result.put("callMediaReady", false)')],
  ['radio setup verifies every radio that was missing rather than accepting one unrelated enabled radio',indexFileText.includes('const wifiReady=!missingWifi||next?.wifiEnabled===true;const bluetoothReady=!missingBluetooth||next?.bluetoothEnabled===true;if(wifiReady&&bluetoothReady)')&&indexFileText.includes("if(!wifiReady)pending.push('Wi‑Fi');if(!bluetoothReady)pending.push('Bluetooth');")],
- ['existing mesh API keeps its local bridge status and transport query available',mesh.includes('function isBridgeActive()')&&mesh.includes('function getTransportType()')&&mesh.includes('isBridgeActive,getTransportType')],
+ ['existing mesh API keeps its local bridge status and transport query available',mesh.includes('function isBridgeActive()')&&mesh.includes('function getTransportType()')&&mesh.includes('isBridgeActive,getConnectedPeerCount')&&mesh.includes('getTransportType')],
  ['public manager action is included in the static button-to-handler inventory',html.includes('onclick="openAlwahaFreeNetworkManager()"')&&html.includes('window.openAlwahaFreeNetworkManager=openAlwahaFreeNetworkManager;')]
 ];
 let failed=0;
