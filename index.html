@@ -913,7 +913,7 @@ img,video,canvas{max-width:100%}
             <button type="button" id="profile-free-network-toggle" class="profile-menu-btn" data-alwaha-mesh-toggle aria-pressed="false" style="width:100%;background:rgba(39,174,120,.12);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="toggleAlwahaLocalChatMode()" aria-label="تشغيل أو إيقاف الشبكة الحرة المحلية"><span style="font-size:13px;"><i class="fa-solid fa-route"></i> تشغيل / إيقاف الشبكة الحرة</span><i class="fa-solid fa-power-off" style="font-size:11px;color:#a8ffd7;"></i></button>
             <button type="button" id="profile-push-toggle" class="profile-menu-btn" style="width:100%;background:rgba(139,244,255,.06);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #8bf4ff22;color:#8bf4ff;font:inherit;text-align:right;" onclick="window.AlwahaPushNotifications?.toggleFromProfile?.()" aria-label="تفعيل أو إيقاف إشعارات هذا الجهاز"><span style="font-size:13px;"><i class="fa-solid fa-bell"></i> <span data-push-toggle-label>إشعارات هذا الجهاز</span></span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <small id="profile-push-status" style="display:block;padding:0 12px 8px;color:#9fb6c9;font-size:10px;">إشعارات الجهاز غير مهيأة بعد.</small>
-            <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(39,174,120,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="openAlwahaMeshBridgeConsentSettings()"><span style="font-size:13px;"><i class="fa-solid fa-route"></i> إدارة موافقة جسر الشبكة الحرة</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
+            <button type="button" id="profile-free-network-manager" class="profile-menu-btn" style="width:100%;background:rgba(39,174,120,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="openAlwahaFreeNetworkManager()" aria-label="فتح شاشة إدارة الشبكة الحرة"><span style="font-size:13px;"><i class="fa-solid fa-sliders"></i> إدارة الشبكة الحرة وحالتها</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(103,232,249,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #67e8f944;color:#9befff;font:inherit;text-align:right;" onclick="openAlwahaSupportTicket()"><span style="font-size:13px;"><i class="fa-solid fa-headset"></i> إرسال شكوى أو اقتراح</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" onclick="openSubProfileView('sub-prof-privacy')">
                 <span style="font-size:13px; color:#ff00ff;"><i class="fa-solid fa-user-gear"></i> إعدادات الخصوصية والاسم</span>
@@ -5888,6 +5888,161 @@ async function renderConversationsList(){
                 triggerToastNotification(error?.message||'تعذر تشغيل الشبكة الحرة. تحقق من أذونات Android وخدمات Google Play.','error');
             }
         }
+
+        function openAlwahaFreeNetworkManager(){
+            const existing=document.getElementById('alwaha-free-network-manager');
+            if(existing){existing.querySelector('[data-free-network-close]')?.focus();return;}
+            const previousFocus=document.activeElement;
+            const state={capabilities:null,error:'',busy:false,refreshing:false,connectedPeers:0,transport:''};
+            const overlay=document.createElement('div');
+            overlay.id='alwaha-free-network-manager';
+            overlay.setAttribute('role','dialog');
+            overlay.setAttribute('aria-modal','true');
+            overlay.setAttribute('aria-labelledby','alwaha-free-network-title');
+            overlay.setAttribute('tabindex','-1');
+            overlay.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;overflow:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));background:rgba(2,8,18,.97);box-sizing:border-box;';
+            overlay.innerHTML='<section style="width:min(100%,460px);max-height:100%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:18px;border:1px solid #8bf4ff55;border-radius:20px;background:linear-gradient(145deg,#10243a,#10131f);box-shadow:0 20px 70px #000b;color:#eaf7ff;text-align:right;">'
+              +'<header style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">'
+              +'<div><h2 id="alwaha-free-network-title" style="margin:0;color:#a8ffd7;font:900 17px Cairo,sans-serif;">إدارة الشبكة الحرة</h2><p style="margin:3px 0 0;color:#a9bbcf;font:10px/1.7 Cairo,sans-serif;">حالة هذا الهاتف، الأذونات، والموافقة على تمرير الحزم المشفّرة.</p></div>'
+              +'<button type="button" data-free-network-close aria-label="إغلاق شاشة إدارة الشبكة الحرة" title="إغلاق" style="flex:0 0 38px;width:38px;height:38px;border:1px solid #ffffff2b;border-radius:11px;background:#ffffff0d;color:#fff;font:18px Cairo,sans-serif;">×</button></header>'
+              +'<div id="alwaha-free-network-connectivity" role="status" style="padding:10px 11px;margin:10px 0;border-radius:12px;border:1px solid #ffffff20;background:#ffffff08;color:#dceafa;font:11px/1.9 Cairo,sans-serif;"></div>'
+              +'<div style="padding:12px;margin:10px 0;border-radius:13px;border:1px solid #8bf4ff35;background:#081726;">'
+              +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="font:800 12px Cairo,sans-serif;color:#8bf4ff;">الحالة الفعلية</strong><span id="alwaha-free-network-state" role="status" style="font:800 11px Cairo,sans-serif;color:#ffd88b;">جارٍ الفحص…</span></div>'
+              +'<p id="alwaha-free-network-state-detail" style="margin:7px 0 0;color:#b7c9dc;font:10px/1.9 Cairo,sans-serif;">يتم قراءة حالة الجهاز محلياً.</p>'
+              +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;"><span id="alwaha-free-network-peer-count" style="padding:5px 8px;border:1px solid #ffffff20;border-radius:20px;color:#c8d8e8;font:10px Cairo,sans-serif;">الأجهزة المتصلة: غير معروف</span><span id="alwaha-free-network-transport" style="padding:5px 8px;border:1px solid #ffffff20;border-radius:20px;color:#c8d8e8;font:10px Cairo,sans-serif;">وسيلة النقل: غير متصلة</span></div>'
+              +'</div>'
+              +'<div style="padding:12px;margin:10px 0;border-radius:13px;border:1px solid #ffffff20;background:#ffffff06;">'
+              +'<strong style="font:800 12px Cairo,sans-serif;color:#dceafa;">قدرات الجهاز والأذونات</strong>'
+              +'<div id="alwaha-free-network-capabilities" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;"></div>'
+              +'<p id="alwaha-free-network-capability-note" style="margin:9px 0 0;color:#a9bbcf;font:9px/1.8 Cairo,sans-serif;">يتم عرض القدرات التي يبلّغ عنها Android فقط.</p></div>'
+              +'<div style="padding:11px;margin:10px 0;border-radius:13px;border:1px solid #d9b46b33;background:#d9b46b0a;">'
+              +'<strong style="font:800 11px Cairo,sans-serif;color:#ffe1a6;">الموافقة والخصوصية</strong>'
+              +'<p id="alwaha-free-network-consent-state" style="margin:6px 0;color:#d9e4ef;font:10px/1.9 Cairo,sans-serif;"></p>'
+              +'<p style="margin:0;color:#b6c5d4;font:9px/1.8 Cairo,sans-serif;">لا تعرض الواحة أسماء الأجهزة أو معرّفاتها أو بصماتها في هذه الشاشة. يمرّر الجسر حزم الرسائل والملفات المشفّرة فقط؛ المكالمات الحية عبر التمرير المتعدد غير مفعّلة. لا يوقف التطبيق بيانات الهاتف ولا يغيّرها.</p></div>'
+              +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">'
+              +'<button type="button" id="alwaha-free-network-toggle" style="min-height:46px;border:0;border-radius:11px;background:#176747;color:#e2ffef;font:800 11px Cairo,sans-serif;">تشغيل الشبكة الحرة</button>'
+              +'<button type="button" id="alwaha-free-network-refresh" style="min-height:46px;border:1px solid #8bf4ff55;border-radius:11px;background:#102e3a;color:#c5f5ff;font:800 11px Cairo,sans-serif;">تحديث الحالة</button>'
+              +'<button type="button" id="alwaha-free-network-consent" style="grid-column:1/-1;min-height:42px;border:1px solid #d9b46b55;border-radius:11px;background:#3b2b18;color:#ffe6b3;font:700 10px Cairo,sans-serif;">مراجعة الموافقة أو سحبها</button>'
+              +'</div><p id="alwaha-free-network-feedback" role="status" aria-live="polite" style="min-height:18px;margin:8px 0 0;color:#a9bbcf;font:9px/1.8 Cairo,sans-serif;"></p>'
+              +'<p style="margin:8px 0 0;color:#7f93a9;font:9px/1.8 Cairo,sans-serif;">لا توجد حالياً أداة قياس دقيقة لاستهلاك البيانات أو البطارية؛ لن نعرض أرقاماً تقديرية على أنها قياس فعلي. إيقاف الشبكة هنا يوقف الجسر المحلي فقط ولا يعطّل الإنترنت أو ميزات التطبيق السحابية.</p>'
+              +'</section>';
+            const byId=id=>overlay.querySelector('#'+id);
+            const plugin=()=>window.alwahaLocalNetwork;
+            const mesh=()=>window.AlwahaLocalMesh;
+            const consentKey='alwaha_mesh_bridge_consent_v1';
+            const disabledKey='alwaha_mesh_user_disabled_v1';
+            const truth=value=>value===true?'متاح / مفعّل':value===false?'غير متاح / غير مفعّل':'غير معلوم';
+            const tile=(label,value)=>'<div style="padding:7px 8px;border:1px solid #ffffff18;border-radius:9px;background:#ffffff08;"><span style="display:block;color:#9eb2c7;font:9px Cairo,sans-serif;">'+label+'</span><strong style="display:block;margin-top:2px;color:#e1edf8;font:10px Cairo,sans-serif;">'+value+'</strong></div>';
+            function render(){
+                if(!overlay.isConnected)return;
+                const requested=Boolean(mesh()?.isRequested?.());
+                const active=Boolean(mesh()?.isBridgeActive?.());
+                const caps=state.capabilities||{};
+                const supported=typeof caps.nearbyConnectionsSupported==='boolean'?caps.nearbyConnectionsSupported:null;
+                const online=navigator.onLine!==false;
+                const status=byId('alwaha-free-network-state');
+                const detail=byId('alwaha-free-network-state-detail');
+                if(active){status.textContent='متصلة بجسر محلي موثّق';status.style.color='#a8ffd7';}
+                else if(requested){status.textContent='قيد البحث عن جهاز قريب';status.style.color='#ffd88b';}
+                else if(supported===false){status.textContent='غير مدعومة على هذا الجهاز';status.style.color='#ffb5a9';}
+                else if(!plugin()||!mesh()){status.textContent='تحتاج تطبيق Android';status.style.color='#ffd88b';}
+                else{status.textContent='متوقفة';status.style.color='#dceafa';}
+                if(detail){
+                    if(state.error)detail.textContent='تعذر تحديث القدرات: '+state.error;
+                    else if(active)detail.textContent='تم التحقق من اتصال محلي. تُستخدم الشبكة المحلية لنقل الحزم المشفّرة فقط.';
+                    else if(requested)detail.textContent='بدأ الإعلان والبحث؛ لم يثبت بعد اتصال موثّق بجهاز آخر.';
+                    else if(supported===false)detail.textContent='خدمات Google Play المطلوبة غير متاحة. لم نبدأ البحث ولم نعرض أجهزة قريبة.';
+                    else if(!plugin()||!mesh())detail.textContent='يتطلب تشغيل الجسر إضافة Android الأصلية؛ لا يمكن للمتصفح تشغيل Wi‑Fi أو Bluetooth نيابة عن النظام.';
+                    else detail.textContent='لم يبدأ الجسر المحلي. يمكنك تشغيله بعد مراجعة الموافقة والأذونات.';
+                }
+                const connected=Number.isFinite(Number(caps.nearbyConnectedPeers))?Math.max(0,Number(caps.nearbyConnectedPeers)):Math.max(0,Number(state.connectedPeers||0));
+                byId('alwaha-free-network-peer-count').textContent='الأجهزة المتصلة: '+connected;
+                const transport=String(mesh()?.getTransportType?.()||state.transport||'');
+                const labels={'nearby-connections':'Nearby','wifi-direct-tcp':'Wi‑Fi Direct','bluetooth-rfcomm':'Bluetooth'};
+                byId('alwaha-free-network-transport').textContent='وسيلة النقل: '+(transport?(labels[transport]||'اتصال محلي'):'غير متصلة');
+                byId('alwaha-free-network-connectivity').textContent=online
+                    ?'الإنترنت متصل. يستمر التطبيق في استخدام خدماته السحابية، ولا يتحول إلى وضع محلي لمجرد تشغيل الجسر.'
+                    :'لا يوجد اتصال بالإنترنت. قد تعمل الرسائل المحلية مع جهاز موثوق ومتصل مباشرة أو عبر وسيط مشترك؛ تسجيل الدخول والكتابة السحابية والمزامنة تحتاج الإنترنت.';
+                const consent=localStorage.getItem(consentKey);
+                const disabled=localStorage.getItem(disabledKey)==='true';
+                byId('alwaha-free-network-consent-state').textContent=consent==='accepted'
+                    ?(disabled?'وافقت سابقاً، لكنك أوقفت الجسر يدوياً.':'الموافقة محفوظة. لن يبدأ التشغيل بعد إعادة الفتح إلا وفق أذونات Android وتفضيل الإيقاف.')
+                    :consent==='declined'?'رفضت المشاركة؛ لن يبدأ الجسر حتى تغيّر اختيارك صراحةً.'
+                    :consent==='snoozed'?'أجلت القرار؛ لا يبدأ الجسر قبل اختيار الموافقة.'
+                    :'لم تختر بعد. لن يبدأ البحث أو الإعلان قبل موافقتك.';
+                const rows=[
+                    ['خدمات Nearby',truth(caps.nearbyConnectionsSupported)],
+                    ['دعم Wi‑Fi Direct',truth(caps.wifiDirectSupported)],
+                    ['حالة Wi‑Fi',truth(caps.wifiEnabled)],
+                    ['دعم Bluetooth',truth(caps.bluetoothClassicSupported)],
+                    ['حالة Bluetooth',truth(caps.bluetoothEnabled)],
+                    ['أذونات Wi‑Fi / Bluetooth',truth(caps.permissionsGranted)],
+                    ['إذن إشعار الجسر',truth(caps.notificationsGranted)],
+                    ['وسائط المكالمات عبر Mesh',caps.callMediaReady===false?'غير مدعومة حالياً':truth(caps.callMediaReady)]
+                ];
+                byId('alwaha-free-network-capabilities').innerHTML=rows.map(([label,value])=>tile(label,value)).join('');
+                const toggle=byId('alwaha-free-network-toggle');
+                toggle.disabled=state.busy||!plugin()||!mesh();
+                toggle.textContent=state.busy?'جارٍ التنفيذ…':(requested?'إيقاف الشبكة الحرة':'تشغيل الشبكة الحرة');
+                toggle.style.opacity=toggle.disabled?'.55':'1';
+                byId('alwaha-free-network-refresh').disabled=state.busy||state.refreshing;
+                byId('alwaha-free-network-consent').disabled=state.busy;
+                if(!byId('alwaha-free-network-capability-note').textContent.includes('Android'))byId('alwaha-free-network-capability-note').textContent='تُقرأ هذه القيم من Android وقت التحديث؛ عدم توفر القيمة يعني أنها لم تُقَس.';
+            }
+            async function refresh(){
+                if(state.refreshing||!overlay.isConnected)return;
+                state.refreshing=true;state.error='';render();
+                try{
+                    if(plugin()?.getCapabilities)state.capabilities=await plugin().getCapabilities();
+                    else state.capabilities=null;
+                    state.connectedPeers=Number(state.capabilities?.nearbyConnectedPeers||0);
+                    state.transport=String(mesh()?.getTransportType?.()||state.transport||'');
+                }catch(error){state.error=String(error?.message||'تعذر قراءة حالة الجهاز.').slice(0,150);}
+                finally{state.refreshing=false;render();}
+            }
+            const onMeshMode=()=>render();
+            const onMeshTransport=event=>{
+                state.connectedPeers=Math.max(0,Number(event?.detail?.connectedPeers||0));
+                state.transport=String(event?.detail?.transport||state.transport||'');
+                render();
+            };
+            const onConnectivity=()=>render();
+            const close=()=>{
+                if(!overlay.isConnected)return;
+                window.removeEventListener('alwaha:mesh-mode',onMeshMode);
+                window.removeEventListener('alwaha:mesh-transport',onMeshTransport);
+                window.removeEventListener('online',onConnectivity);
+                window.removeEventListener('offline',onConnectivity);
+                overlay.remove();document.body.classList.remove('modal-active');window.AlwahaModalShell?.sync?.();
+                if(previousFocus?.isConnected)previousFocus.focus();
+            };
+            byId('alwaha-free-network-toggle').addEventListener('click',async()=>{
+                if(state.busy)return;
+                state.busy=true;byId('alwaha-free-network-feedback').textContent='يتم تنفيذ طلب التشغيل أو الإيقاف…';render();
+                try{await toggleAlwahaLocalChatMode();}
+                catch(error){byId('alwaha-free-network-feedback').textContent=String(error?.message||'تعذر تنفيذ الطلب.').slice(0,150);}
+                finally{state.busy=false;await refresh();}
+            });
+            byId('alwaha-free-network-refresh').addEventListener('click',()=>{void refresh();});
+            byId('alwaha-free-network-consent').addEventListener('click',async()=>{
+                if(state.busy)return;
+                state.busy=true;render();
+                try{await openAlwahaMeshBridgeConsentSettings();}
+                catch(error){byId('alwaha-free-network-feedback').textContent=String(error?.message||'تعذر تحديث الموافقة.').slice(0,150);}
+                finally{state.busy=false;await refresh();}
+            });
+            byId('alwaha-free-network-close').addEventListener('click',close);
+            overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+            overlay.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();return;}if(event.key==='Tab'){const focusable=[...overlay.querySelectorAll('button:not([disabled])')];if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+            window.addEventListener('alwaha:mesh-mode',onMeshMode);
+            window.addEventListener('alwaha:mesh-transport',onMeshTransport);
+            window.addEventListener('online',onConnectivity);
+            window.addEventListener('offline',onConnectivity);
+            document.body.appendChild(overlay);document.body.classList.add('modal-active');window.AlwahaModalShell?.sync?.();overlay.focus();
+            void refresh();
+        }
+        window.openAlwahaFreeNetworkManager=openAlwahaFreeNetworkManager;
+
         window.addEventListener('alwaha:mesh-transport-error',event=>{
             const detail=String(event?.detail?.detail||event?.detail?.message||'تعذر تشغيل اكتشاف الأجهزة القريبة.');
             triggerToastNotification('الشبكة الحرة: '+detail+' — تحقق من أذونات الأجهزة القريبة وتشغيل Wi‑Fi أو Bluetooth وخدمات Google Play.','error');
