@@ -4209,6 +4209,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
                 directReplySchemaAvailable=Array.isArray(rows);
                 if(!Array.isArray(rows))rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,delivered_at,read_at&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
+                if(!Array.isArray(rows))rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,read_at&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
             }
             if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
             if(!Array.isArray(rows)){
@@ -4224,7 +4225,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             currentDirectMessages=rows;
             if(!fromLocal){
                 window.AlwahaLocalVault?.saveDirectChatCache?.(me.id,peerId,rows).catch(error=>console.warn('[Alwaha Vault] direct chat cache failed:',error));
-                await supabaseFetch(`messages?sender_id=eq.${encodeURIComponent(peerId)}&receiver_id=eq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}),prefer:'return=minimal'});
+                const readAt=new Date().toISOString();const receiptResult=await supabaseFetch(`messages?sender_id=eq.${encodeURIComponent(peerId)}&receiver_id=eq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({delivered_at:readAt,read_at:readAt}),prefer:'return=minimal'});if(!Array.isArray(receiptResult))await supabaseFetch(`messages?sender_id=eq.${encodeURIComponent(peerId)}&receiver_id=eq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:readAt}),prefer:'return=minimal'});
             }
             if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
             if(!rows.length){container.innerHTML=fromLocal?'<div style="text-align:center;color:#ffd88b;font-size:11px;padding:20px;">لا توجد رسائل محفوظة محليًا لهذه المحادثة بعد.</div>':'<div style="text-align:center;color:#777;font-size:11px;padding:20px;">لا توجد رسائل بعد. ابدأ المحادثة.</div>';renderDirectReplyPreview();return;}
@@ -4383,6 +4384,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
                 marketReplySchemaAvailable=Array.isArray(rows);
                 if(!Array.isArray(rows))rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,delivered_at,read_at&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
+                if(!Array.isArray(rows))rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
             }
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
             if(!Array.isArray(rows)){
@@ -4400,7 +4402,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             currentMarketMessages=rows;
             if(!fromLocal){
                 window.AlwahaLocalVault?.saveMarketChatCache?.(me.id,conversationId,rows).catch(error=>console.warn('[Alwaha Vault] market chat cache failed:',error));
-                await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({delivered_at:new Date().toISOString(),read_at:new Date().toISOString()}),prefer:'return=minimal'});
+                const readAt=new Date().toISOString();const receiptResult=await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({delivered_at:readAt,read_at:readAt}),prefer:'return=minimal'});if(!Array.isArray(receiptResult))await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:readAt}),prefer:'return=minimal'});
             }
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
             if(!rows.length){holder.innerHTML=fromLocal?'<div style="color:#ffd88b;text-align:center;padding:22px;font-size:11px;">لا توجد رسائل سوق محفوظة محليًا بعد.</div>':'<div style="color:#9fb1c8;text-align:center;padding:22px;font-size:11px;">ابدأ المحادثة بخصوص هذا الإعلان.</div>';renderMarketReplyPreview();return;}
