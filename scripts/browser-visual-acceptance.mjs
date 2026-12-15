@@ -578,7 +578,7 @@ try{
  await visible('#alwaha-mesh-bridge-consent [data-mesh-consent="later"]','defer consent action for shared Android Back');
  await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));true;`);
  await waitFor(()=>evaluate('!document.getElementById("alwaha-mesh-bridge-consent")'),'Escape dismisses the nested consent dialog without revoking an existing acceptance');
- await waitFor(()=>evaluate('document.getElementById("alwaha-free-network-consent-state")?.textContent.includes("الموافقة محفوظة")'),'manager keeps the existing accepted consent after nested Back');
+ await waitFor(()=>evaluate('localStorage.getItem("alwaha_mesh_bridge_consent_v1")==="accepted"&&document.getElementById("alwaha-free-network-consent-state")?.textContent.includes("أوقفت الجسر يدوياً")'),'manager preserves accepted consent and the manual-stop state after nested Back');
  await click('#alwaha-free-network-consent','review bridge consent again');
  await visible('#alwaha-mesh-bridge-consent [data-mesh-consent="no"]','explicit consent withdrawal action');
  await click('#alwaha-mesh-bridge-consent [data-mesh-consent="no"]','withdraw mesh bridge consent');
