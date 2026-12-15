@@ -3,6 +3,7 @@ import { PushNotifications } from '@capacitor/push-notifications';
 
 (() => {
   const OPT_IN_KEY = 'alwaha_push_opt_in';
+  const FIRST_LAUNCH_PROMPT_KEY = 'alwaha_push_permission_prompted_v1';
   const DEVICE_KEY = 'alwaha_push_device_id';
   const MESSAGE_CHANNEL = 'alwaha-messages';
   const CALL_CHANNEL = 'alwaha-calls';
@@ -263,13 +264,23 @@ import { PushNotifications } from '@capacitor/push-notifications';
       status: !isConfigured()
         ? 'إشعارات الخلفية غير مفعلة بعد؛ نحتاج إعداد Firebase والخادم.'
         : !isAndroid() ? 'إشعارات الجهاز متاحة حالياً على Android فقط.'
-        : isOptedIn() ? 'الإشعارات مفعلة لهذا الجهاز.' : 'الإشعارات اختيارية ويمكن تفعيلها من هنا.'
+        : isOptedIn() ? 'الإشعارات مفعلة لهذا الجهاز.' : 'سيطلب Android إذن الإشعارات عند أول تشغيل؛ ويمكن إيقافها لاحقاً.'
     });
     if (!isConfigured() || !isAndroid()) return;
     try {
       await ensureListeners();
-      const permission = await PushNotifications.checkPermissions();
-      if (isOptedIn() && permission?.receive === 'granted') {
+      let permission = await PushNotifications.checkPermissions();
+      if (!isOptedIn() && permission?.receive !== 'granted') {
+        let alreadyPrompted = false;
+        try { alreadyPrompted = localStorage.getItem(FIRST_LAUNCH_PROMPT_KEY) === 'true'; } catch {}
+        if (!alreadyPrompted) {
+          try { localStorage.setItem(FIRST_LAUNCH_PROMPT_KEY, 'true'); } catch {}
+          const requested = await PushNotifications.requestPermissions();
+          permission = { ...permission, ...requested };
+        }
+      }
+      if (permission?.receive === 'granted') {
+        try { localStorage.setItem(OPT_IN_KEY, 'true'); } catch {}
         await ensureChannels();
         const tokenPromise = waitForRegistration(15000).catch(() => currentToken || '');
         await PushNotifications.register();
@@ -278,6 +289,9 @@ import { PushNotifications } from '@capacitor/push-notifications';
           currentUserId = user.id;
           if (token) await registerTokenForUser(token, user.id);
         }
+        setUi({ enabled: true, status: 'الإشعارات مفعلة على هذا الجهاز. يمكنك إيقافها في أي وقت.' });
+      } else {
+        setUi({ enabled: false, status: 'لم يمنح Android إذن الإشعارات. يمكنك تفعيله لاحقاً من إعدادات الهاتف.' });
       }
     } catch (error) {
       console.info('[Alwaha Push] Startup registration deferred:', error?.message || 'unavailable');
