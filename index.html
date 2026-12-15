@@ -4175,9 +4175,24 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 const nameEl=document.getElementById('current-chat-name');if(nameEl)nameEl.innerText=currentChatUser;
                 await loadDirectMessages();
                 if(requestId!==directChatOpenRequestId||String(currentChatUserId||'')!==String(resolvedUserId||''))return;
-                if(navigator.onLine)await subscribeToDirectMessages();
+                if(navigator.onLine){await refreshCurrentChatPresence(resolvedUserId);await subscribeToDirectMessages();}
                 window.scrollTo({top:0,behavior:'smooth'});
             }
+        }
+
+        async function refreshCurrentChatPresence(peerId){
+            const node=document.getElementById('current-chat-presence');
+            if(!node||!peerId)return;
+            node.textContent='جارٍ تحديث حالة النشاط…';
+            const rows=await supabaseFetch('user_presence?user_id=eq.'+encodeURIComponent(peerId)+'&select=last_seen_at,activity_status&limit=1');
+            if(String(currentChatUserId||'')!==String(peerId))return;
+            if(!Array.isArray(rows)){node.textContent='حالة النشاط غير متاحة حالياً';return;}
+            const row=rows[0];
+            if(!row?.last_seen_at){node.textContent='لم يظهر مؤخراً';return;}
+            const age=Math.max(0,Date.now()-Date.parse(row.last_seen_at));
+            if(age<=90000){node.textContent='● نشط الآن';node.style.color='#8dffbd';}
+            else if(age<=600000){node.textContent='◷ غير نشط مؤقتاً';node.style.color='#ffd88b';}
+            else{node.textContent='آخر ظهور '+new Date(row.last_seen_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});node.style.color='#91a2b5';}
         }
 
         async function loadDirectMessages() {
