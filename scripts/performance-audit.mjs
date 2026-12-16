@@ -65,7 +65,7 @@ const pushBranchBlock = workflow.slice(workflow.indexOf("  push:"), workflow.ind
 const branchListBlock = pushBranchBlock.slice(pushBranchBlock.indexOf("branches:"), pushBranchBlock.indexOf("paths-ignore:") >= 0 ? pushBranchBlock.indexOf("paths-ignore:") : pushBranchBlock.length);
 const watchedBranches = branchListBlock.split("\n").map(line => line.trim()).filter(line => line.startsWith("- ")).map(line => line.slice(2).trim());
 const exactlyThreeBranches = watchedBranches.length === 3 && ["main","release","work"].every(branch => watchedBranches.includes(branch));
-const publicReleaseJobs = workflow.match(/^\s*if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true'\s*$/gm) || [];
+const publicReleaseJobs = workflow.match(/^\s*if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true' && github\.event_name == 'push' && contains\(github\.event\.head_commit\.message, '\[publish-beta\]'\)\s*$/gm) || [];
 const cloudflareBuildSection = workflow.slice(workflow.indexOf('  verify-web-build:'));
 const privateCloudflareBuild = workflow.includes('verify-web-build:') &&
   cloudflareBuildSection.includes('Build final web application') &&
@@ -73,9 +73,9 @@ const privateCloudflareBuild = workflow.includes('verify-web-build:') &&
   !cloudflareBuildSection.includes('uses: actions/upload-artifact@') &&
   !workflow.includes('uses: actions/deploy-pages@v4') && !workflow.includes('pages: write');
 if (exactlyThreeBranches && publicReleaseJobs.length === 1 && privateCloudflareBuild &&
-    !workflow.includes('ALWAHA_PUBLIC_RELEASE_ENABLED') && workflow.includes('--prerelease'))
-  pass("only main/release/work are watched; public APK publication is main-only while web output is privately built for Cloudflare");
-else fail("CI must watch main/release/work; only public APK publishing may be main-only and web build must not deploy GitHub Pages");
+    !workflow.includes('ALWAHA_PUBLIC_RELEASE_ENABLED') && workflow.includes('--prerelease') && workflow.includes('[publish-beta]'))
+  pass("only main/release/work are watched; public APK publication is main-only and requires the explicit [publish-beta] marker while web output is privately built for Cloudflare");
+else fail("CI must watch main/release/work; public APK publication must be main-only and explicitly marked [publish-beta], while web build must not deploy GitHub Pages");
 
 if (workflow.includes("npm run audit:performance"))
   pass("workflow invokes performance audit");

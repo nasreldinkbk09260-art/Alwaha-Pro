@@ -793,11 +793,14 @@ img,video,canvas{max-width:100%}
     <section id="chat-section" class="app-section">
         <div id="chat-main-lobby-wrapper">
             <h2 style="font-size:18px; color:#00ff88; margin-bottom:15px;"><i class="fa-solid fa-comments"></i> مركز المحادثات والتواصل</h2>
-            <div style="display:flex; gap:10px; margin-bottom:15px;">
-                <button class="btn-action" style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:10px; border-radius:8px; color:#00ff88; font-size:12px;" onclick="expandChatSubWindow('recent')">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;">
+                <button class="btn-action" style="flex:1 1 46%;background:rgba(39,174,120,.12);border:1px solid #27ae7855;padding:10px;border-radius:8px;color:#a8ffd7;font-size:12px;" onclick="expandChatSubWindow('friends')">
+                    <i class="fa-solid fa-user-group"></i> الأصدقاء والمتابعون <span id="chat-social-counts" style="font-weight:900;">—</span>
+                </button>
+                <button class="btn-action" style="flex:1 1 46%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;color:#00ff88;font-size:12px;" onclick="expandChatSubWindow('recent')">
                     <i class="fa-solid fa-clock-rotate-left"></i> المحادثات السابقة
                 </button>
-                <button class="btn-action" style="flex:1; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:10px; border-radius:8px; color:#00ffff; font-size:12px;" onclick="expandChatSubWindow('all-users')">
+                <button class="btn-action" style="flex:1 1 100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;color:#00ffff;font-size:12px;" onclick="expandChatSubWindow('all-users')">
                     <i class="fa-solid fa-users"></i> دليل المستخدمين
                 </button>
             </div>
@@ -809,6 +812,17 @@ img,video,canvas{max-width:100%}
                 <button class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <strong style="color:#00ff88;font-size:13px;">المحادثات السابقة</strong>
             </div>
+        </div>
+        <div id="friends-tab" class="chat-tab-content" style="display:none;">
+            <div class="chat-sub-topbar">
+                <button class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <strong style="color:#a8ffd7;font-size:13px;">الأصدقاء والمتابعون</strong>
+            </div>
+            <div id="chat-social-count-cards" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;"></div>
+            <div id="chat-active-friends" style="margin:10px 0;"></div>
+            <div id="chat-friends-list"></div>
+            <div id="chat-followers-list"></div>
+            <div id="chat-following-list"></div>
         </div>
         <div id="all-users-tab" class="chat-tab-content" style="display:none;">
             <div class="chat-sub-topbar">
@@ -913,7 +927,7 @@ img,video,canvas{max-width:100%}
             <button type="button" id="profile-free-network-toggle" class="profile-menu-btn" data-alwaha-mesh-toggle aria-pressed="false" style="width:100%;background:rgba(39,174,120,.12);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="toggleAlwahaLocalChatMode()" aria-label="تشغيل أو إيقاف الشبكة الحرة المحلية"><span style="font-size:13px;"><i class="fa-solid fa-route"></i> تشغيل / إيقاف الشبكة الحرة</span><i class="fa-solid fa-power-off" style="font-size:11px;color:#a8ffd7;"></i></button>
             <button type="button" id="profile-push-toggle" class="profile-menu-btn" style="width:100%;background:rgba(139,244,255,.06);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #8bf4ff22;color:#8bf4ff;font:inherit;text-align:right;" onclick="window.AlwahaPushNotifications?.toggleFromProfile?.()" aria-label="تفعيل أو إيقاف إشعارات هذا الجهاز"><span style="font-size:13px;"><i class="fa-solid fa-bell"></i> <span data-push-toggle-label>إشعارات هذا الجهاز</span></span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <small id="profile-push-status" style="display:block;padding:0 12px 8px;color:#9fb6c9;font-size:10px;">إشعارات الجهاز غير مهيأة بعد.</small>
-            <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(39,174,120,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="openAlwahaMeshBridgeConsentSettings()"><span style="font-size:13px;"><i class="fa-solid fa-route"></i> إدارة موافقة جسر الشبكة الحرة</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
+            <button type="button" id="profile-free-network-manager" class="profile-menu-btn" style="width:100%;background:rgba(39,174,120,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="openAlwahaFreeNetworkManager()" aria-label="فتح شاشة إدارة الشبكة الحرة"><span style="font-size:13px;"><i class="fa-solid fa-sliders"></i> إدارة الشبكة الحرة وحالتها</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(103,232,249,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #67e8f944;color:#9befff;font:inherit;text-align:right;" onclick="openAlwahaSupportTicket()"><span style="font-size:13px;"><i class="fa-solid fa-headset"></i> إرسال شكوى أو اقتراح</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" onclick="openSubProfileView('sub-prof-privacy')">
                 <span style="font-size:13px; color:#ff00ff;"><i class="fa-solid fa-user-gear"></i> إعدادات الخصوصية والاسم</span>
@@ -3944,6 +3958,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             if(targetTab) targetTab.style.display = 'block';
 
             if(tabId === 'recent') renderConversationsList();
+            if(tabId === 'friends') renderFriendsAndFollowersList();
             if(tabId === 'all-users') loadAllRegisteredUsersList();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -3996,6 +4011,101 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             await renderInternalNotificationCenter();
         }
 
+        async function publishAlwahaPresence(activityStatus='active'){
+            if(!navigator.onLine||window.AlwahaLocalMesh?.isEnabled())return false;
+            const me=await getCurrentAuthUser();if(!me||me.is_anonymous)return false;
+            const now=new Date().toISOString();
+            const result=await supabaseFetch('user_presence?on_conflict=user_id',{
+                method:'POST',
+                body:JSON.stringify({user_id:me.id,last_seen_at:now,activity_status:activityStatus==='away'?'away':'active',updated_at:now}),
+                prefer:'resolution=merge-duplicates,return=minimal'
+            });
+            return result!==null;
+        }
+        let alwahaPresenceHooksReady=false;
+        function initializeAlwahaPresence(){
+            if(alwahaPresenceHooksReady)return;
+            alwahaPresenceHooksReady=true;
+            const heartbeat=()=>{void publishAlwahaPresence(document.visibilityState==='visible'?'active':'away');};
+            document.addEventListener('visibilitychange',heartbeat);
+            window.addEventListener('online',heartbeat);
+            window.addEventListener('pagehide',()=>{void publishAlwahaPresence('away');});
+            if(!window.__alwahaPresenceHeartbeat)window.__alwahaPresenceHeartbeat=setInterval(heartbeat,45000);
+            heartbeat();
+        }
+
+        async function renderFriendsAndFollowersList(){
+            const friendsHost=document.getElementById('chat-friends-list');
+            const followersHost=document.getElementById('chat-followers-list');
+            const followingHost=document.getElementById('chat-following-list');
+            const activeHost=document.getElementById('chat-active-friends');
+            const cards=document.getElementById('chat-social-count-cards');
+            if(!friendsHost||!followersHost||!followingHost||!activeHost||!cards)return;
+            const me=await requireAuthenticatedUser('سجل الدخول أولاً لعرض الأصدقاء والمتابعين.');if(!me)return;
+            friendsHost.innerHTML='<p style="color:#9befff;text-align:center;font-size:11px;">جارٍ تحميل الأصدقاء والمتابعين…</p>';
+            if(!navigator.onLine||window.AlwahaLocalMesh?.isEnabled()){
+                friendsHost.innerHTML='<p role="status" style="color:#ffd88b;text-align:center;font-size:10px;">قائمة الأصدقاء والمتابعين وحالة النشاط تحتاج اتصالاً لتحديث الأعداد والحضور؛ لا نعرض بيانات قديمة على أنها حالة مباشرة.</p>';
+                followersHost.innerHTML='';followingHost.innerHTML='';activeHost.innerHTML='';cards.innerHTML='';return;
+            }
+            const [countsResult,friendRows,followersRows,followingRows]=await Promise.all([
+                supabaseFetch('rpc/get_social_counts',{method:'POST',body:JSON.stringify({p_user_id:me.id})}),
+                supabaseFetch('friend_requests?status=eq.accepted&or=(requester_id.eq.'+encodeURIComponent(me.id)+',target_id.eq.'+encodeURIComponent(me.id)+')&select=requester_id,target_id&limit=1000'),
+                supabaseFetch('follows?following_id=eq.'+encodeURIComponent(me.id)+'&select=follower_id&limit=1000'),
+                supabaseFetch('follows?follower_id=eq.'+encodeURIComponent(me.id)+'&select=following_id&limit=1000')
+            ]);
+            if(!Array.isArray(countsResult)||!Array.isArray(friendRows)||!Array.isArray(followersRows)||!Array.isArray(followingRows)){
+                friendsHost.innerHTML='<p role="alert" style="color:#ffb1c5;text-align:center;font-size:10px;">تعذر تحميل العلاقات أو أعدادها. تحقق من تطبيق ترحيل الحضور الاجتماعي ثم أعد المحاولة.</p>';return;
+            }
+            const counts=countsResult[0]||{};
+            const friendIds=[...new Set(friendRows.map(row=>String(row.requester_id===me.id?row.target_id:row.requester_id)).filter(id=>id&&id!==me.id))];
+            const followerIds=[...new Set(followersRows.map(row=>String(row.follower_id)).filter(id=>id!==me.id))];
+            const followingIds=[...new Set(followingRows.map(row=>String(row.following_id)).filter(id=>id!==me.id))];
+            const allIds=[...new Set([...friendIds,...followerIds,...followingIds])];
+            const [profiles,presence]=await Promise.all([
+                allIds.length?supabaseFetch('user_directory?id=in.('+allIds.map(encodeURIComponent).join(',')+')&select=id,first_name,last_name,username,avatar_url,is_verified,gender'):Promise.resolve([]),
+                friendIds.length?supabaseFetch('user_presence?user_id=in.('+friendIds.map(encodeURIComponent).join(',')+')&select=user_id,last_seen_at,activity_status'):Promise.resolve([])
+            ]);
+            if(!Array.isArray(profiles)||!Array.isArray(presence)){
+                friendsHost.innerHTML='<p role="alert" style="color:#ffb1c5;text-align:center;font-size:10px;">تعذر تحميل ملفات الأصدقاء أو حالات نشاطهم.</p>';return;
+            }
+            const profileMap=new Map(profiles.map(user=>[String(user.id),user]));
+            const presenceMap=new Map(presence.map(row=>[String(row.user_id),row]));
+            const onlineIds=friendIds.filter(id=>{
+                const row=presenceMap.get(id);if(row?.activity_status!=='active'||!row?.last_seen_at)return false;
+                const age=Date.now()-Date.parse(row.last_seen_at);return Number.isFinite(age)&&age>=0&&age<=90000;
+            });
+            const countText='الأصدقاء '+Number(counts.friend_count||friendIds.length)+' · المتابعون '+Number(counts.follower_count||followerIds.length)+' · تتابع '+Number(counts.following_count||followingIds.length);
+            const badge=document.getElementById('chat-social-counts');if(badge)badge.textContent=String(Number(counts.friend_count||friendIds.length)+' / '+Number(counts.follower_count||followerIds.length));
+            cards.innerHTML=[
+                ['الأصدقاء',counts.friend_count??friendIds.length,'fa-user-group'],
+                ['المتابعون',counts.follower_count??followerIds.length,'fa-users'],
+                ['تتابعهم',counts.following_count??followingIds.length,'fa-user-plus']
+            ].map(([label,value,icon])=>'<div style="padding:9px 5px;border:1px solid #ffffff1b;border-radius:11px;background:#ffffff08;text-align:center;"><i class="fa-solid '+icon+'" style="color:#8bf4ff;"></i><strong style="display:block;color:#fff;font-size:15px;">'+Number(value||0)+'</strong><span style="color:#9fb3c8;font-size:9px;">'+label+'</span></div>').join('');
+            activeHost.innerHTML='<h3 style="font-size:12px;color:#a8ffd7;margin:12px 0 7px;">النشطون الآن ('+onlineIds.length+')</h3>'+
+                (onlineIds.length?onlineIds.map(id=>renderSocialPersonRow(profileMap.get(id),id,presenceMap.get(id),'active')).join(''):'<p style="color:#91a2b5;font-size:10px;">لا يوجد صديق نشط الآن.</p>');
+            const renderGroup=(host,title,ids,kind)=>{
+                host.innerHTML='<h3 style="font-size:12px;color:#8bf4ff;margin:14px 0 7px;">'+title+' ('+ids.length+')</h3>'+
+                    (ids.length?ids.map(id=>renderSocialPersonRow(profileMap.get(id),id,presenceMap.get(id),kind==='friend'?'friend':'offline')).join(''):'<p style="color:#91a2b5;font-size:10px;">لا توجد حسابات في هذه القائمة بعد.</p>');
+            };
+            renderGroup(friendsHost,'الأصدقاء',friendIds,'friend');
+            renderGroup(followersHost,'المتابعون',followerIds,'follower');
+            renderGroup(followingHost,'تتابعهم',followingIds,'following');
+        }
+        function renderSocialPersonRow(user,id,presence,kind){
+            user=user||{};
+            const name=([user.first_name||'',user.last_name||''].join(' ').trim()||user.username||'عضو في الواحة');
+            const age=presence?.last_seen_at?Math.max(0,Date.now()-Date.parse(presence.last_seen_at)):Infinity;
+            const active=kind==='active'||(kind==='friend'&&presence?.activity_status==='active'&&age<=90000);
+            const away=kind==='friend'&&!active&&age<=600000;
+            const status=kind==='friend'||kind==='active'?(active?'نشط الآن':away?'غير نشط مؤقتاً':presence?.last_seen_at?'غير متصل':'لم يشارك حالة النشاط بعد'):'حالة النشاط تظهر للأصدقاء فقط';
+            const color=active?'#8dffbd':away?'#ffd88b':'#8294a8';
+            return '<div style="display:flex;align-items:center;gap:9px;padding:9px;margin:6px 0;border:1px solid #ffffff14;border-radius:12px;background:#ffffff06;">'+
+                '<img src="'+escapeHtml(user.avatar_url||'icon.png')+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">'+
+                '<div style="flex:1;min-width:0;"><strong style="display:block;color:#eaf7ff;font-size:11px;">'+escapeHtml(name)+(user.is_verified?' <i class="fa-solid fa-circle-check" style="color:#8bf4ff;"></i>':'')+'</strong>'+
+                '<span style="font-size:9px;color:'+color+';"><i class="fa-solid fa-circle" style="font-size:6px;"></i> '+status+'</span></div>'+
+                '<button type="button" class="btn-action" aria-label="مراسلة '+escapeHtml(name)+'" onclick="openTargetUserDirectChat(\''+escapeJs(name)+'\',\'\',\''+escapeJs(id)+'\')" style="padding:6px 10px;border-radius:18px;background:#8bf4ff;color:#102033;"><i class="fa-solid fa-message"></i></button></div>';
+        }
+
         function searchUsersByPhoneOrName(query) {
             const filter = query.toLowerCase();
             document.querySelectorAll('#all-users-list .profile-menu-btn').forEach(node => {
@@ -4036,8 +4146,11 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                     table: 'messages',
                     filter: `receiver_id=eq.${me.id}`
                 }, async (payload) => {
-                    if (payload?.new?.sender_id && payload.new.sender_id !== me.id) playAlwahaInboundSound('message');
+                    if (payload?.new?.sender_id && payload.new.sender_id !== me.id) { playAlwahaInboundSound('message'); void supabaseFetch('messages?id=eq.'+encodeURIComponent(payload.new.id)+'&receiver_id=eq.'+encodeURIComponent(me.id),{method:'PATCH',body:JSON.stringify({delivered_at:new Date().toISOString()}),prefer:'return=minimal'}); }
                     if (payload?.new?.sender_id === currentChatUserId) await loadDirectMessages();
+                })
+                .on('postgres_changes', { event:'UPDATE', schema:'public', table:'messages', filter:`sender_id=eq.${me.id}` }, async payload => {
+                    if(payload?.new?.receiver_id===currentChatUserId)await loadDirectMessages();
                 })
                 .subscribe();
         }
@@ -4062,9 +4175,24 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 const nameEl=document.getElementById('current-chat-name');if(nameEl)nameEl.innerText=currentChatUser;
                 await loadDirectMessages();
                 if(requestId!==directChatOpenRequestId||String(currentChatUserId||'')!==String(resolvedUserId||''))return;
-                if(navigator.onLine)await subscribeToDirectMessages();
+                if(navigator.onLine){await refreshCurrentChatPresence(resolvedUserId);await subscribeToDirectMessages();}
                 window.scrollTo({top:0,behavior:'smooth'});
             }
+        }
+
+        async function refreshCurrentChatPresence(peerId){
+            const node=document.getElementById('current-chat-presence');
+            if(!node||!peerId)return;
+            node.textContent='جارٍ تحديث حالة النشاط…';
+            const rows=await supabaseFetch('user_presence?user_id=eq.'+encodeURIComponent(peerId)+'&select=last_seen_at,activity_status&limit=1');
+            if(String(currentChatUserId||'')!==String(peerId))return;
+            if(!Array.isArray(rows)){node.textContent='حالة النشاط غير متاحة حالياً';return;}
+            const row=rows[0];
+            if(!row?.last_seen_at){node.textContent='لم يظهر مؤخراً';return;}
+            const age=Math.max(0,Date.now()-Date.parse(row.last_seen_at));
+            if(row.activity_status==='active'&&age<=90000){node.textContent='● نشط الآن';node.style.color='#8dffbd';}
+            else if(age<=600000){node.textContent='◷ غير نشط مؤقتاً';node.style.color='#ffd88b';}
+            else{node.textContent='آخر ظهور '+new Date(row.last_seen_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});node.style.color='#91a2b5';}
         }
 
         async function loadDirectMessages() {
@@ -4077,9 +4205,10 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             if(fromLocal){
                 rows=await window.AlwahaLocalVault?.getDirectChatCache?.(me.id,peerId)||null;
             }else{
-                rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,read_at,reply_to_id&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
+                rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,delivered_at,read_at,reply_to_id&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
                 if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
                 directReplySchemaAvailable=Array.isArray(rows);
+                if(!Array.isArray(rows))rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,delivered_at,read_at&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
                 if(!Array.isArray(rows))rows=await supabaseFetch(`messages?select=id,sender_id,receiver_id,message,created_at,read_at&or=(and(sender_id.eq.${encodeURIComponent(me.id)},receiver_id.eq.${encodeURIComponent(peerId)}),and(sender_id.eq.${encodeURIComponent(peerId)},receiver_id.eq.${encodeURIComponent(me.id)}))&order=created_at.asc&limit=1000`);
             }
             if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
@@ -4096,7 +4225,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             currentDirectMessages=rows;
             if(!fromLocal){
                 window.AlwahaLocalVault?.saveDirectChatCache?.(me.id,peerId,rows).catch(error=>console.warn('[Alwaha Vault] direct chat cache failed:',error));
-                await supabaseFetch(`messages?sender_id=eq.${encodeURIComponent(peerId)}&receiver_id=eq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:new Date().toISOString()}),prefer:'return=minimal'});
+                const readAt=new Date().toISOString();const receiptResult=await supabaseFetch(`messages?sender_id=eq.${encodeURIComponent(peerId)}&receiver_id=eq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({delivered_at:readAt,read_at:readAt}),prefer:'return=minimal'});if(!Array.isArray(receiptResult))await supabaseFetch(`messages?sender_id=eq.${encodeURIComponent(peerId)}&receiver_id=eq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:readAt}),prefer:'return=minimal'});
             }
             if(requestId!==directMessagesRequestId||peerId!==String(currentChatUserId||''))return;
             if(!rows.length){container.innerHTML=fromLocal?'<div style="text-align:center;color:#ffd88b;font-size:11px;padding:20px;">لا توجد رسائل محفوظة محليًا لهذه المحادثة بعد.</div>':'<div style="text-align:center;color:#777;font-size:11px;padding:20px;">لا توجد رسائل بعد. ابدأ المحادثة.</div>';renderDirectReplyPreview();return;}
@@ -4106,7 +4235,8 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 const quote=m.reply_to_id?`<div style="border-right:3px solid #8bf4ff;padding:5px 8px;margin-bottom:7px;background:#00000012;border-radius:7px;font-size:10px;color:inherit;opacity:.9;">رد على: ${escapeHtml(parent?.message||'الرسالة الأصلية غير متاحة')}</div>`:'';
                 const replyButton=directReplySchemaAvailable&&!fromLocal&&!m.local_mesh?`<button type="button" onclick="setDirectMessageReply('${escapeJs(m.id)}')" style="margin-top:4px;border:0;background:transparent;color:#8bf4ff;font:10px Cairo,sans-serif;padding:2px 5px;">رد ↩</button>`:'';
                 const body=await renderAlwahaChatMessageContent(m.message);
-                return `<div style="text-align:${mine?'left':'right'};margin:10px 0;display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};"><div style="display:inline-block;background:${mine?'linear-gradient(135deg,#3a86ff,#00ffff)':'rgba(255,255,255,.08)'};color:${mine?'#000':'#fff'};padding:10px 15px;border-radius:15px;max-width:90%;direction:rtl;text-align:right;overflow-wrap:anywhere;">${quote}${body}</div><span style="font-size:9px;color:#777;margin-top:3px;">${new Date(m.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>${m.local_mesh?'<span style="font-size:8px;color:#ffd88b;margin-top:2px;">محلي — غير مرفوع للسحابة</span>':''}${replyButton}</div>`;
+                const receipt=mine?(m.local_mesh?'<span style="font-size:8px;color:#ffd88b;margin-top:2px;">مرسلة محلياً — خارج إيصالات الخادم</span>':m.read_at?'<span aria-label="تمت قراءة الرسالة" style="font-size:9px;color:#62e6b2;margin-top:2px;">✓✓ تمت القراءة</span>':m.delivered_at?'<span aria-label="تم استلام الرسالة" style="font-size:9px;color:#8bf4ff;margin-top:2px;">✓✓ تم الاستلام</span>':'<span aria-label="تم إرسال الرسالة ولم يصل تأكيد الاستلام بعد" style="font-size:9px;color:#9fb4c8;margin-top:2px;">✓ تم الإرسال · لم يصل تأكيد الاستلام بعد</span>'):'';
+                return `<div style="text-align:${mine?'left':'right'};margin:10px 0;display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};"><div style="display:inline-block;background:${mine?'linear-gradient(135deg,#3a86ff,#00ffff)':'rgba(255,255,255,.08)'};color:${mine?'#000':'#fff'};padding:10px 15px;border-radius:15px;max-width:90%;direction:rtl;text-align:right;overflow-wrap:anywhere;">${quote}${body}</div><span style="font-size:9px;color:#777;margin-top:3px;">${new Date(m.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>${m.local_mesh?'<span style="font-size:8px;color:#ffd88b;margin-top:2px;">محلي — غير مرفوع للسحابة</span>':''}${receipt}${replyButton}</div>`;
             }));
             container.innerHTML=(fromLocal?'<div role="status" style="padding:7px;text-align:center;color:#ffd88b;font-size:10px;">نسخة محلية مشفّرة — الإرسال والمزامنة متوقفان حتى عودة الإنترنت.</div>':'')+renderedRows.join('');
             renderDirectReplyPreview();container.scrollTop=container.scrollHeight;
@@ -4250,9 +4380,10 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             let rows=null,fromLocal=!navigator.onLine||Boolean(window.AlwahaLocalMesh?.isEnabled());
             if(fromLocal)rows=await window.AlwahaLocalVault?.getMarketChatCache?.(me.id,conversationId)||null;
             else{
-                rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at,reply_to_id&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
+                rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,delivered_at,read_at,reply_to_id&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
                 if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
                 marketReplySchemaAvailable=Array.isArray(rows);
+                if(!Array.isArray(rows))rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,delivered_at,read_at&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
                 if(!Array.isArray(rows))rows=await marketFetch(me,`market_messages?select=id,conversation_id,sender_id,message,created_at,read_at&conversation_id=eq.${encodeURIComponent(conversationId)}&order=created_at.asc&limit=1000`);
             }
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
@@ -4271,7 +4402,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             currentMarketMessages=rows;
             if(!fromLocal){
                 window.AlwahaLocalVault?.saveMarketChatCache?.(me.id,conversationId,rows).catch(error=>console.warn('[Alwaha Vault] market chat cache failed:',error));
-                await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:new Date().toISOString()}),prefer:'return=minimal'});
+                const readAt=new Date().toISOString();const receiptResult=await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({delivered_at:readAt,read_at:readAt}),prefer:'return=minimal'});if(!Array.isArray(receiptResult))await marketFetch(me,`market_messages?conversation_id=eq.${encodeURIComponent(conversationId)}&sender_id=neq.${encodeURIComponent(me.id)}&read_at=is.null`,{method:'PATCH',body:JSON.stringify({read_at:readAt}),prefer:'return=minimal'});
             }
             if(requestId!==marketMessagesRequestId||conversationId!==String(currentMarketConversationId||''))return;
             if(!rows.length){holder.innerHTML=fromLocal?'<div style="color:#ffd88b;text-align:center;padding:22px;font-size:11px;">لا توجد رسائل سوق محفوظة محليًا بعد.</div>':'<div style="color:#9fb1c8;text-align:center;padding:22px;font-size:11px;">ابدأ المحادثة بخصوص هذا الإعلان.</div>';renderMarketReplyPreview();return;}
@@ -4281,7 +4412,8 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
                 const quote=row.reply_to_id?`<div style="border-right:3px solid #8bf4ff;padding:5px 8px;margin-bottom:7px;background:#00000012;border-radius:7px;font-size:10px;opacity:.9;">رد على: ${escapeHtml(parent?.message||'الرسالة الأصلية غير متاحة')}</div>`:'';
                 const replyButton=marketReplySchemaAvailable&&!fromLocal&&!row.local_mesh?`<button type="button" onclick="setMarketMessageReply('${escapeJs(row.id)}')" style="margin-top:3px;border:0;background:transparent;color:#8bf4ff;font:10px Cairo,sans-serif;padding:2px 5px;">رد ↩</button>`:'';
                 const body=await renderAlwahaChatMessageContent(row.message);
-                return `<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};margin:9px 0;"><div style="max-width:90%;padding:10px 13px;border-radius:14px;background:${mine?'linear-gradient(135deg,#2875a5,#53c9d5)':'#ffffff12'};color:${mine?'#05131e':'#fff'};font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;">${quote}${body}</div><span style="font-size:9px;color:#8192a8;margin-top:3px;">${new Date(row.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>${row.local_mesh?'<span style="font-size:8px;color:#ffd88b;margin-top:2px;">محلي — غير مرفوع للسحابة</span>':''}${replyButton}</div>`;
+                const receipt=mine?(row.local_mesh?'<span style="font-size:8px;color:#ffd88b;margin-top:2px;">مرسلة محلياً — خارج إيصالات الخادم</span>':row.read_at?'<span aria-label="تمت قراءة الرسالة" style="font-size:9px;color:#62e6b2;margin-top:2px;">✓✓ تمت القراءة</span>':row.delivered_at?'<span aria-label="تم استلام الرسالة" style="font-size:9px;color:#8bf4ff;margin-top:2px;">✓✓ تم الاستلام</span>':'<span aria-label="تم إرسال الرسالة ولم يصل تأكيد الاستلام بعد" style="font-size:9px;color:#9fb4c8;margin-top:2px;">✓ تم الإرسال · لم يصل تأكيد الاستلام بعد</span>'):'';
+                return `<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};margin:9px 0;"><div style="max-width:90%;padding:10px 13px;border-radius:14px;background:${mine?'linear-gradient(135deg,#2875a5,#53c9d5)':'#ffffff12'};color:${mine?'#05131e':'#fff'};font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;">${quote}${body}</div><span style="font-size:9px;color:#8192a8;margin-top:3px;">${new Date(row.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span>${row.local_mesh?'<span style="font-size:8px;color:#ffd88b;margin-top:2px;">محلي — غير مرفوع للسحابة</span>':''}${receipt}${replyButton}</div>`;
             }));
             holder.innerHTML=(fromLocal?'<div role="status" style="padding:7px;text-align:center;color:#ffd88b;font-size:10px;">نسخة محلية مشفّرة — الإرسال والمزامنة متوقفان حتى عودة الإنترنت.</div>':'')+renderedRows.join('');
             renderMarketReplyPreview();holder.scrollTop=holder.scrollHeight;
@@ -4339,7 +4471,8 @@ async function subscribeToMarketConversation() {
             const id=currentMarketConversationId;
             marketConversationClient=client;
             marketConversationChannel=client.channel(`market-conversation-${id}-${me.id}`)
-                .on('postgres_changes',{event:'INSERT',schema:'public',table:'market_messages',filter:`conversation_id=eq.${id}`},async payload=>{if(payload?.new?.sender_id&&payload.new.sender_id!==me.id)playAlwahaInboundSound('message');if(currentMarketConversationId===id)await loadMarketMessages();await renderMarketConversationsList();})
+                .on('postgres_changes',{event:'INSERT',schema:'public',table:'market_messages',filter:`conversation_id=eq.${id}`},async payload=>{if(payload?.new?.sender_id&&payload.new.sender_id!==me.id){playAlwahaInboundSound('message');void marketFetch(me,'market_messages?id=eq.'+encodeURIComponent(payload.new.id)+'&conversation_id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({delivered_at:new Date().toISOString()}),prefer:'return=minimal'});}if(currentMarketConversationId===id)await loadMarketMessages();await renderMarketConversationsList();})
+                .on('postgres_changes',{event:'UPDATE',schema:'public',table:'market_messages',filter:`conversation_id=eq.${id}`},async payload=>{if(payload?.new?.sender_id===me.id&&currentMarketConversationId===id)await loadMarketMessages();})
                 .subscribe();
         }
         
@@ -5822,7 +5955,7 @@ async function renderConversationsList(){
                 overlay.querySelector('[data-radio-retry]').addEventListener('click',async event=>{
                     const button=event.currentTarget;
                     button.disabled=true;
-                    try{const next=await plugin.getCapabilities();if(next?.wifiEnabled||next?.bluetoothEnabled)finish(true);else if(status)status.textContent='لم نكتشف وسيلة اتصال مفعّلة بعد. فعّل Wi‑Fi أو Bluetooth ثم أعد الفحص.';}
+                    try{const next=await plugin.getCapabilities();const wifiReady=!missingWifi||next?.wifiEnabled===true;const bluetoothReady=!missingBluetooth||next?.bluetoothEnabled===true;if(wifiReady&&bluetoothReady)finish(true);else if(status){const pending=[];if(!wifiReady)pending.push('Wi‑Fi');if(!bluetoothReady)pending.push('Bluetooth');status.textContent='لم نكتشف تفعيل كل وسيلة مطلوبة بعد: '+pending.join(' و')+'. فعّلها ثم أعد الفحص.';}}
                     catch(error){if(status)status.textContent=error?.message||'تعذر فحص إعدادات الجهاز.';}
                     finally{button.disabled=false;}
                 });
@@ -5888,6 +6021,163 @@ async function renderConversationsList(){
                 triggerToastNotification(error?.message||'تعذر تشغيل الشبكة الحرة. تحقق من أذونات Android وخدمات Google Play.','error');
             }
         }
+
+        function openAlwahaFreeNetworkManager(){
+            const existing=document.getElementById('alwaha-free-network-manager');
+            if(existing){existing.querySelector('[data-free-network-close]')?.focus();return;}
+            const previousFocus=document.activeElement;
+            const state={capabilities:null,error:'',busy:false,refreshing:false,transport:''};
+            const overlay=document.createElement('div');
+            overlay.id='alwaha-free-network-manager';
+            overlay.setAttribute('role','dialog');
+            overlay.setAttribute('aria-modal','true');
+            overlay.setAttribute('aria-labelledby','alwaha-free-network-title');
+            overlay.setAttribute('tabindex','-1');
+            overlay.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;overflow:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));background:rgba(2,8,18,.97);box-sizing:border-box;';
+            overlay.innerHTML='<section style="width:min(100%,460px);max-height:100%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:18px;border:1px solid #8bf4ff55;border-radius:20px;background:linear-gradient(145deg,#10243a,#10131f);box-shadow:0 20px 70px #000b;color:#eaf7ff;text-align:right;">'
+              +'<header style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">'
+              +'<div><h2 id="alwaha-free-network-title" style="margin:0;color:#a8ffd7;font:900 17px Cairo,sans-serif;">إدارة الشبكة الحرة</h2><p style="margin:3px 0 0;color:#a9bbcf;font:10px/1.7 Cairo,sans-serif;">حالة هذا الهاتف، الأذونات، والموافقة على تمرير الحزم المشفّرة.</p></div>'
+              +'<button type="button" id="alwaha-free-network-close" data-free-network-close aria-label="إغلاق شاشة إدارة الشبكة الحرة" title="إغلاق" style="flex:0 0 38px;width:38px;height:38px;border:1px solid #ffffff2b;border-radius:11px;background:#ffffff0d;color:#fff;font:18px Cairo,sans-serif;">×</button></header>'
+              +'<div id="alwaha-free-network-connectivity" role="status" style="padding:10px 11px;margin:10px 0;border-radius:12px;border:1px solid #ffffff20;background:#ffffff08;color:#dceafa;font:11px/1.9 Cairo,sans-serif;"></div>'
+              +'<div style="padding:12px;margin:10px 0;border-radius:13px;border:1px solid #8bf4ff35;background:#081726;">'
+              +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="font:800 12px Cairo,sans-serif;color:#8bf4ff;">الحالة الفعلية</strong><span id="alwaha-free-network-state" role="status" style="font:800 11px Cairo,sans-serif;color:#ffd88b;">جارٍ الفحص…</span></div>'
+              +'<p id="alwaha-free-network-state-detail" style="margin:7px 0 0;color:#b7c9dc;font:10px/1.9 Cairo,sans-serif;">يتم قراءة حالة الجهاز محلياً.</p>'
+              +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;"><span id="alwaha-free-network-peer-count" style="padding:5px 8px;border:1px solid #ffffff20;border-radius:20px;color:#c8d8e8;font:10px Cairo,sans-serif;">الأقران الموثّقون: 0</span><span id="alwaha-free-network-transport" style="padding:5px 8px;border:1px solid #ffffff20;border-radius:20px;color:#c8d8e8;font:10px Cairo,sans-serif;">وسيلة النقل: غير متصلة</span></div>'
+              +'</div>'
+              +'<div style="padding:12px;margin:10px 0;border-radius:13px;border:1px solid #ffffff20;background:#ffffff06;">'
+              +'<strong style="font:800 12px Cairo,sans-serif;color:#dceafa;">قدرات الجهاز والأذونات</strong>'
+              +'<div id="alwaha-free-network-capabilities" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;"></div>'
+              +'<p id="alwaha-free-network-capability-note" style="margin:9px 0 0;color:#a9bbcf;font:9px/1.8 Cairo,sans-serif;">يتم عرض القدرات التي يبلّغ عنها Android فقط.</p></div>'
+              +'<div style="padding:11px;margin:10px 0;border-radius:13px;border:1px solid #d9b46b33;background:#d9b46b0a;">'
+              +'<strong style="font:800 11px Cairo,sans-serif;color:#ffe1a6;">الموافقة والخصوصية</strong>'
+              +'<p id="alwaha-free-network-consent-state" style="margin:6px 0;color:#d9e4ef;font:10px/1.9 Cairo,sans-serif;"></p>'
+              +'<p style="margin:0;color:#b6c5d4;font:9px/1.8 Cairo,sans-serif;">لا تعرض الواحة أسماء الأجهزة أو معرّفاتها أو بصماتها في هذه الشاشة. يمرّر الجسر حزم الرسائل والملفات المشفّرة فقط؛ المكالمات الحية عبر التمرير المتعدد غير مفعّلة. لا يوقف التطبيق بيانات الهاتف ولا يغيّرها.</p></div>'
+              +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">'
+              +'<button type="button" id="alwaha-free-network-toggle" style="min-height:46px;border:0;border-radius:11px;background:#176747;color:#e2ffef;font:800 11px Cairo,sans-serif;">تشغيل الشبكة الحرة</button>'
+              +'<button type="button" id="alwaha-free-network-refresh" style="min-height:46px;border:1px solid #8bf4ff55;border-radius:11px;background:#102e3a;color:#c5f5ff;font:800 11px Cairo,sans-serif;">تحديث الحالة</button>'
+              +'<button type="button" id="alwaha-free-network-consent" style="grid-column:1/-1;min-height:42px;border:1px solid #d9b46b55;border-radius:11px;background:#3b2b18;color:#ffe6b3;font:700 10px Cairo,sans-serif;">مراجعة الموافقة أو سحبها</button>'
+              +'</div><p id="alwaha-free-network-feedback" role="status" aria-live="polite" style="min-height:18px;margin:8px 0 0;color:#a9bbcf;font:9px/1.8 Cairo,sans-serif;"></p>'
+              +'<p style="margin:8px 0 0;color:#7f93a9;font:9px/1.8 Cairo,sans-serif;">لا توجد حالياً أداة قياس دقيقة لاستهلاك البيانات أو البطارية؛ لن نعرض أرقاماً تقديرية على أنها قياس فعلي. إيقاف الشبكة هنا يوقف الجسر المحلي فقط ولا يعطّل الإنترنت أو ميزات التطبيق السحابية.</p>'
+              +'</section>';
+            const byId=id=>overlay.querySelector('#'+id);
+            const plugin=()=>window.alwahaLocalNetwork;
+            const mesh=()=>window.AlwahaLocalMesh;
+            const consentKey='alwaha_mesh_bridge_consent_v1';
+            const disabledKey='alwaha_mesh_user_disabled_v1';
+            const truth=value=>value===true?'متاح / مفعّل':value===false?'غير متاح / غير مفعّل':'غير معلوم';
+            const tile=(label,value)=>'<div style="padding:7px 8px;border:1px solid #ffffff18;border-radius:9px;background:#ffffff08;"><span style="display:block;color:#9eb2c7;font:9px Cairo,sans-serif;">'+label+'</span><strong style="display:block;margin-top:2px;color:#e1edf8;font:10px Cairo,sans-serif;">'+value+'</strong></div>';
+            function render(){
+                if(!overlay.isConnected)return;
+                const requested=Boolean(mesh()?.isRequested?.());
+                const active=Boolean(mesh()?.isBridgeActive?.());
+                const caps=state.capabilities||{};
+                const supported=typeof caps.nearbyConnectionsSupported==='boolean'?caps.nearbyConnectionsSupported:null;
+                const online=navigator.onLine!==false;
+                const status=byId('alwaha-free-network-state');
+                const detail=byId('alwaha-free-network-state-detail');
+                if(active){status.textContent='متصلة بجسر محلي موثّق';status.style.color='#a8ffd7';}
+                else if(requested){status.textContent='قيد البحث عن جهاز قريب';status.style.color='#ffd88b';}
+                else if(supported===false){status.textContent='غير مدعومة على هذا الجهاز';status.style.color='#ffb5a9';}
+                else if(!plugin()||!mesh()){status.textContent='تحتاج تطبيق Android';status.style.color='#ffd88b';}
+                else{status.textContent='متوقفة';status.style.color='#dceafa';}
+                if(detail){
+                    if(state.error)detail.textContent='تعذر تحديث القدرات: '+state.error;
+                    else if(active)detail.textContent='تم التحقق من اتصال محلي. تُستخدم الشبكة المحلية لنقل الحزم المشفّرة فقط.';
+                    else if(requested)detail.textContent='بدأ الإعلان والبحث؛ لم يثبت بعد اتصال موثّق بجهاز آخر.';
+                    else if(supported===false)detail.textContent='خدمات Google Play المطلوبة غير متاحة. لم نبدأ البحث ولم نعرض أجهزة قريبة.';
+                    else if(!plugin()||!mesh())detail.textContent='يتطلب تشغيل الجسر إضافة Android الأصلية؛ لا يمكن للمتصفح تشغيل Wi‑Fi أو Bluetooth نيابة عن النظام.';
+                    else detail.textContent='لم يبدأ الجسر المحلي. يمكنك تشغيله بعد مراجعة الموافقة والأذونات.';
+                }
+                const verifiedCount=mesh()?.getConnectedPeerCount?.();const connected=typeof verifiedCount==='number'&&Number.isFinite(verifiedCount)?Math.max(0,verifiedCount):0;
+                byId('alwaha-free-network-peer-count').textContent='الأقران الموثّقون: '+connected;
+                const transport=String(mesh()?.getTransportType?.()||state.transport||'');
+                const labels={'nearby-connections':'Nearby','wifi-direct-tcp':'Wi‑Fi Direct','bluetooth-rfcomm':'Bluetooth'};
+                byId('alwaha-free-network-transport').textContent='وسيلة النقل: '+(transport?(labels[transport]||'اتصال محلي'):'غير متصلة');
+                byId('alwaha-free-network-connectivity').textContent=online
+                    ?'الإنترنت متصل. يستمر التطبيق في استخدام خدماته السحابية، ولا يتحول إلى وضع محلي لمجرد تشغيل الجسر.'
+                    :'لا يوجد اتصال بالإنترنت. قد تعمل الرسائل المحلية مع جهاز موثوق ومتصل مباشرة أو عبر وسيط مشترك؛ تسجيل الدخول والكتابة السحابية والمزامنة تحتاج الإنترنت.';
+                const consent=localStorage.getItem(consentKey);
+                const disabled=localStorage.getItem(disabledKey)==='true';
+                byId('alwaha-free-network-consent-state').textContent=consent==='accepted'
+                    ?(disabled?'وافقت سابقاً، لكنك أوقفت الجسر يدوياً.':'الموافقة محفوظة. لن يبدأ التشغيل بعد إعادة الفتح إلا وفق أذونات Android وتفضيل الإيقاف.')
+                    :consent==='declined'?'رفضت المشاركة؛ لن يبدأ الجسر حتى تغيّر اختيارك صراحةً.'
+                    :consent==='snoozed'?'أجلت القرار؛ لا يبدأ الجسر قبل اختيار الموافقة.'
+                    :'لم تختر بعد. لن يبدأ البحث أو الإعلان قبل موافقتك.';
+                const rows=[
+                    ['خدمات Nearby',truth(caps.nearbyConnectionsSupported)],
+                    ['دعم Wi‑Fi Direct',truth(caps.wifiDirectSupported)],
+                    ['حالة Wi‑Fi',truth(caps.wifiEnabled)],
+                    ['دعم Bluetooth',truth(caps.bluetoothClassicSupported)],
+                    ['حالة Bluetooth',truth(caps.bluetoothEnabled)],
+                    ['أذونات Wi‑Fi / Bluetooth',truth(caps.permissionsGranted)],
+                    ['إذن إشعار الجسر',truth(caps.notificationsGranted)],
+                    ['وسائط المكالمات عبر Mesh',caps.callMediaReady===false?'غير مدعومة حالياً':truth(caps.callMediaReady)]
+                ];
+                byId('alwaha-free-network-capabilities').innerHTML=rows.map(([label,value])=>tile(label,value)).join('');
+                const toggle=byId('alwaha-free-network-toggle');
+                toggle.disabled=state.busy||!plugin()||!mesh();
+                toggle.textContent=state.busy?'جارٍ التنفيذ…':(requested?'إيقاف الشبكة الحرة':'تشغيل الشبكة الحرة');
+                toggle.style.opacity=toggle.disabled?'.55':'1';
+                byId('alwaha-free-network-refresh').disabled=state.busy||state.refreshing;
+                byId('alwaha-free-network-consent').disabled=state.busy;
+                if(!byId('alwaha-free-network-capability-note').textContent.includes('Android'))byId('alwaha-free-network-capability-note').textContent='تُقرأ هذه القيم من Android وقت التحديث؛ عدم توفر القيمة يعني أنها لم تُقَس.';
+            }
+            async function refresh(){
+                if(state.refreshing||!overlay.isConnected)return;
+                state.refreshing=true;state.error='';render();
+                try{
+                    if(plugin()?.getCapabilities)state.capabilities=await plugin().getCapabilities();
+                    else state.capabilities=null;
+                    
+                    state.transport=String(mesh()?.getTransportType?.()||state.transport||'');
+                }catch(error){state.error=String(error?.message||'تعذر قراءة حالة الجهاز.').slice(0,150);}
+                finally{state.refreshing=false;render();}
+            }
+            const onMeshMode=()=>render();
+            const onMeshTransport=event=>{
+                
+                state.transport=String(event?.detail?.transport||state.transport||'');
+                render();
+            };
+            const onConnectivity=()=>render();
+            const close=()=>{
+                if(!overlay.isConnected)return;
+                window.removeEventListener('alwaha:mesh-mode',onMeshMode);
+                window.removeEventListener('alwaha:mesh-transport',onMeshTransport);
+                window.removeEventListener('online',onConnectivity);
+                window.removeEventListener('offline',onConnectivity);
+                overlay.remove();document.body.classList.remove('modal-active');window.AlwahaModalShell?.sync?.();
+                if(window.closeAlwahaFreeNetworkManager===close)delete window.closeAlwahaFreeNetworkManager;
+                if(previousFocus?.isConnected)previousFocus.focus();
+            };
+            window.closeAlwahaFreeNetworkManager=close;
+            byId('alwaha-free-network-toggle').addEventListener('click',async()=>{
+                if(state.busy)return;
+                state.busy=true;byId('alwaha-free-network-feedback').textContent='يتم تنفيذ طلب التشغيل أو الإيقاف…';render();
+                try{await toggleAlwahaLocalChatMode();}
+                catch(error){byId('alwaha-free-network-feedback').textContent=String(error?.message||'تعذر تنفيذ الطلب.').slice(0,150);}
+                finally{state.busy=false;await refresh();}
+            });
+            byId('alwaha-free-network-refresh').addEventListener('click',()=>{void refresh();});
+            byId('alwaha-free-network-consent').addEventListener('click',async()=>{
+                if(state.busy)return;
+                state.busy=true;render();
+                try{await openAlwahaMeshBridgeConsentSettings();}
+                catch(error){byId('alwaha-free-network-feedback').textContent=String(error?.message||'تعذر تحديث الموافقة.').slice(0,150);}
+                finally{state.busy=false;await refresh();}
+            });
+            byId('alwaha-free-network-close').addEventListener('click',close);
+            overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+            overlay.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();return;}if(event.key==='Tab'){const focusable=[...overlay.querySelectorAll('button:not([disabled])')];if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+            window.addEventListener('alwaha:mesh-mode',onMeshMode);
+            window.addEventListener('alwaha:mesh-transport',onMeshTransport);
+            window.addEventListener('online',onConnectivity);
+            window.addEventListener('offline',onConnectivity);
+            document.body.appendChild(overlay);document.body.classList.add('modal-active');window.AlwahaModalShell?.sync?.();overlay.focus();
+            void refresh();
+        }
+        window.openAlwahaFreeNetworkManager=openAlwahaFreeNetworkManager;
+
         window.addEventListener('alwaha:mesh-transport-error',event=>{
             const detail=String(event?.detail?.detail||event?.detail?.message||'تعذر تشغيل اكتشاف الأجهزة القريبة.');
             triggerToastNotification('الشبكة الحرة: '+detail+' — تحقق من أذونات الأجهزة القريبة وتشغيل Wi‑Fi أو Bluetooth وخدمات Google Play.','error');
@@ -7047,6 +7337,7 @@ function triggerAnimeAiConverterFilter() {
                         return;
                     }
                     if (session?.user) {
+                        initializeAlwahaPresence();
                         setTimeout(() => {
                             safeStartup('auth-profile-refresh', () => hydrateAuthProfile(session.user));
                             safeStartup('auth-realtime-refresh', () => Promise.allSettled([
@@ -7199,6 +7490,15 @@ function triggerAnimeAiConverterFilter() {
         function navigateBack() {
             const exit = document.getElementById('exit-modal-confirmation');
             if (alwahaIsVisible(exit)) { return; }
+            const meshConsent = document.getElementById('alwaha-mesh-bridge-consent');
+            if (alwahaIsVisible(meshConsent)) {
+                const later = meshConsent.querySelector('[data-mesh-consent="later"]');
+                if (later) later.click();
+                else { meshConsent.remove(); document.body.classList.remove('modal-active'); window.AlwahaModalShell?.sync?.(); }
+                return;
+            }
+            const freeNetworkManager = document.getElementById('alwaha-free-network-manager');
+            if (alwahaIsVisible(freeNetworkManager) && typeof window.closeAlwahaFreeNetworkManager === 'function') { window.closeAlwahaFreeNetworkManager(); return; }
             const marketActionForm=document.getElementById('market-action-form-modal');
             if (alwahaIsVisible(marketActionForm)) { closeMarketActionForm(); return; }
             const subViews = Array.from(document.querySelectorAll('.sub-profile-view-box')).filter(alwahaIsVisible);

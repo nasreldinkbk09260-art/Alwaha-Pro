@@ -523,6 +523,7 @@
     return modeEnabled && (typeof navigator==='undefined' || navigator.onLine===false);
   }
   function isBridgeActive(){return modeEnabled&&(transportEndpoints.size>0||Boolean(transportPeerFingerprint));}
+  function getConnectedPeerCount(){return transportEndpoints.size;}
   async function canRouteToAccount(accountUserId){
     if(!modeEnabled||!(transportEndpoints.size>0||transportPeerFingerprint))return false;
     return Boolean(await getPeerByAccountId(accountUserId));
@@ -563,6 +564,6 @@
     transportHandles.forEach(handle=>Promise.resolve(handle.remove()).catch(()=>{}));
     transportHandles=[];modeEnabled=false;
   }
-  window.AlwahaLocalMesh={version:VERSION,getIdentityBundle,getBridgeIdentityBundle,pairPeer,trustPeerFromAuthenticatedDirectory,getTrustedPeers,getPeerByAccountId,sendToAccount,sendFileToAccount,receiveRawPacket,sendHello,flushRelayQueue,pruneExpiredState,setMode,isEnabled,isBridgeActive,canRouteToAccount,isRequested,canRouteToAccounts,getTransportPeer,getTransportType,getTransportPeerForAccount,hasDirectTransportTo,getTransportTypeForPeer,setTransportPeer,restoreFile,getFileUrl:fileId=>fileUrls.get(fileId)||null,destroy};
+  window.AlwahaLocalMesh={version:VERSION,getIdentityBundle,getBridgeIdentityBundle,pairPeer,trustPeerFromAuthenticatedDirectory,getTrustedPeers,getPeerByAccountId,sendToAccount,sendFileToAccount,receiveRawPacket,sendHello,flushRelayQueue,pruneExpiredState,setMode,isEnabled,isBridgeActive,getConnectedPeerCount,canRouteToAccount,isRequested,canRouteToAccounts,getTransportPeer,getTransportType,getTransportPeerForAccount,hasDirectTransportTo,getTransportTypeForPeer,setTransportPeer,restoreFile,getFileUrl:fileId=>fileUrls.get(fileId)||null,destroy};
   window.addEventListener('DOMContentLoaded',()=>{void Promise.all([restoreMode(),installTransportListeners()]).catch(error=>console.warn('[Alwaha Mesh] startup restore failed:',error));});
 })();
