@@ -4071,8 +4071,8 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             const profileMap=new Map(profiles.map(user=>[String(user.id),user]));
             const presenceMap=new Map(presence.map(row=>[String(row.user_id),row]));
             const onlineIds=friendIds.filter(id=>{
-                const row=presenceMap.get(id);if(!row?.last_seen_at)return false;
-                return Date.now()-Date.parse(row.last_seen_at)<=90000;
+                const row=presenceMap.get(id);if(row?.activity_status!=='active'||!row?.last_seen_at)return false;
+                const age=Date.now()-Date.parse(row.last_seen_at);return Number.isFinite(age)&&age>=0&&age<=90000;
             });
             const countText='الأصدقاء '+Number(counts.friend_count||friendIds.length)+' · المتابعون '+Number(counts.follower_count||followerIds.length)+' · تتابع '+Number(counts.following_count||followingIds.length);
             const badge=document.getElementById('chat-social-counts');if(badge)badge.textContent=String(Number(counts.friend_count||friendIds.length)+' / '+Number(counts.follower_count||followerIds.length));
@@ -4190,7 +4190,7 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             const row=rows[0];
             if(!row?.last_seen_at){node.textContent='لم يظهر مؤخراً';return;}
             const age=Math.max(0,Date.now()-Date.parse(row.last_seen_at));
-            if(age<=90000){node.textContent='● نشط الآن';node.style.color='#8dffbd';}
+            if(row.activity_status==='active'&&age<=90000){node.textContent='● نشط الآن';node.style.color='#8dffbd';}
             else if(age<=600000){node.textContent='◷ غير نشط مؤقتاً';node.style.color='#ffd88b';}
             else{node.textContent='آخر ظهور '+new Date(row.last_seen_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});node.style.color='#91a2b5';}
         }
