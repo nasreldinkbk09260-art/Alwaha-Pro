@@ -4095,8 +4095,8 @@ async function loadCommentsForTarget(targetId, targetType=window.currentActiveCo
             user=user||{};
             const name=([user.first_name||'',user.last_name||''].join(' ').trim()||user.username||'عضو في الواحة');
             const age=presence?.last_seen_at?Math.max(0,Date.now()-Date.parse(presence.last_seen_at)):Infinity;
-            const active=kind==='active'||(kind==='friend'&&age<=90000);
-            const away=kind==='friend'&&age>90000&&age<=600000;
+            const active=kind==='active'||(kind==='friend'&&presence?.activity_status==='active'&&age<=90000);
+            const away=kind==='friend'&&!active&&age<=600000;
             const status=kind==='friend'||kind==='active'?(active?'نشط الآن':away?'غير نشط مؤقتاً':presence?.last_seen_at?'غير متصل':'لم يشارك حالة النشاط بعد'):'حالة النشاط تظهر للأصدقاء فقط';
             const color=active?'#8dffbd':away?'#ffd88b':'#8294a8';
             return '<div style="display:flex;align-items:center;gap:9px;padding:9px;margin:6px 0;border:1px solid #ffffff14;border-radius:12px;background:#ffffff06;">'+
