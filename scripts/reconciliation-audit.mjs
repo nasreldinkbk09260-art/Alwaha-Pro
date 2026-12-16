@@ -159,7 +159,7 @@ check('CI watches exactly the three permanent branches',
   watchedBranches.length===3 && ['main','release','work'].every(name=>watchedBranches.includes(name)));
 const verifyWebBuildSection=workflow.slice(workflow.indexOf('  verify-web-build:'));
 check('only the public APK release is gated to main while Cloudflare web build stays private and artifact-free on PRs',
-  (workflow.match(/^\s*if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true'\s*$/gm)||[]).length===1 &&
+  /if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true' && github\.event_name == 'push' && contains\(github\.event\.head_commit\.message, '\[publish-beta\]'\)/.test(workflow) &&
   workflow.includes('publish-release:') &&
   workflow.includes('verify-web-build:') &&
   verifyWebBuildSection.includes('Verify public website links to the distribution release list') &&

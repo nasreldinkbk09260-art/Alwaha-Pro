@@ -75,7 +75,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:16
+        image: public.ecr.aws/docker/library/postgres:16.4
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: alwaha_test
@@ -1113,7 +1113,7 @@ jobs:
 
   publish-release:
     name: Publish verified public Android beta APK release
-    if: github.ref == 'refs/heads/main' && needs.detect-release-changes.outputs.publish == 'true'
+    if: github.ref == 'refs/heads/main' && needs.detect-release-changes.outputs.publish == 'true' && github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-beta]')
     needs:
       - detect-release-changes
       - sql-regression
@@ -1234,6 +1234,7 @@ jobs:
             'glob': '14.0.7',
             'minimatch': '11.0.10',
             'tar': '8.0.5',
+            'semver': '7.8.6',
             '@isaacs/nonrecursive-glob-match': '1.1.0'
           };
           for (const [name, version] of Object.entries(expected)) {
