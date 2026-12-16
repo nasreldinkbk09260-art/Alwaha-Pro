@@ -3,6 +3,7 @@ import { PushNotifications } from '@capacitor/push-notifications';
 
 (() => {
   const OPT_IN_KEY = 'alwaha_push_opt_in';
+  const OPT_OUT_KEY = 'alwaha_push_user_disabled_v1';
   const FIRST_LAUNCH_PROMPT_KEY = 'alwaha_push_permission_prompted_v1';
   const DEVICE_KEY = 'alwaha_push_device_id';
   const MESSAGE_CHANNEL = 'alwaha-messages';
@@ -19,6 +20,9 @@ import { PushNotifications } from '@capacitor/push-notifications';
   const isAndroid = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
   const isOptedIn = () => {
     try { return localStorage.getItem(OPT_IN_KEY) === 'true'; } catch { return false; }
+  };
+  const isOptedOut = () => {
+    try { return localStorage.getItem(OPT_OUT_KEY) === 'true'; } catch { return false; }
   };
   const getClient = () => window.__alwahaSupabaseClient || null;
   const getDeviceId = () => {
@@ -236,6 +240,7 @@ import { PushNotifications } from '@capacitor/push-notifications';
       await PushNotifications.register();
       const token = await tokenPromise;
       await registerTokenForUser(token, user.id);
+      localStorage.removeItem(OPT_OUT_KEY);
       localStorage.setItem(OPT_IN_KEY, 'true');
       setUi({ enabled: true, status: 'إشعارات هذا الجهاز مفعلة.' });
       showMessage('تم تفعيل إشعارات Alwaha-Pro على هذا الجهاز.', 'success');
@@ -253,20 +258,25 @@ import { PushNotifications } from '@capacitor/push-notifications';
     await revokeCurrentDevice();
     try { await PushNotifications.unregister(); } catch {}
     try { await PushNotifications.removeAllDeliveredNotifications(); } catch {}
-    try { localStorage.removeItem(OPT_IN_KEY); } catch {}
+    try {
+      localStorage.setItem(OPT_OUT_KEY, 'true');
+      localStorage.removeItem(OPT_IN_KEY);
+    } catch {}
     setUi({ enabled: false, status: 'تم إيقاف إشعارات هذا الجهاز.' });
     if (!silent) showMessage('تم إيقاف إشعارات هذا الجهاز.', 'success');
     return true;
   }
 
   async function initializeOptIn() {
+    const optedOut = isOptedOut();
     setUi({
       status: !isConfigured()
         ? 'إشعارات الخلفية غير مفعلة بعد؛ نحتاج إعداد Firebase والخادم.'
         : !isAndroid() ? 'إشعارات الجهاز متاحة حالياً على Android فقط.'
+        : optedOut ? 'أوقفت إشعارات هذا الجهاز يدوياً. يمكنك إعادة تفعيلها من الملف الشخصي.'
         : isOptedIn() ? 'الإشعارات مفعلة لهذا الجهاز.' : 'سيطلب Android إذن الإشعارات عند أول تشغيل؛ ويمكن إيقافها لاحقاً.'
     });
-    if (!isConfigured() || !isAndroid()) return;
+    if (!isConfigured() || !isAndroid() || optedOut) return;
     try {
       await ensureListeners();
       let permission = await PushNotifications.checkPermissions();
@@ -291,6 +301,7 @@ import { PushNotifications } from '@capacitor/push-notifications';
         }
         setUi({ enabled: true, status: 'الإشعارات مفعلة على هذا الجهاز. يمكنك إيقافها في أي وقت.' });
       } else {
+        try { localStorage.removeItem(OPT_IN_KEY); } catch {}
         setUi({ enabled: false, status: 'لم يمنح Android إذن الإشعارات. يمكنك تفعيله لاحقاً من إعدادات الهاتف.' });
       }
     } catch (error) {
@@ -344,8 +355,11 @@ import { PushNotifications } from '@capacitor/push-notifications';
       return;
     }
     currentUserId = nextUserId;
+    if (isOptedOut()) return;
     if (isOptedIn() && currentToken && isConfigured() && isAndroid()) {
       void registerTokenForUser(currentToken, nextUserId).catch(error => console.warn('[Alwaha Push] Auth refresh registration failed:', error?.message || 'unavailable'));
+    } else if (!isOptedIn() && isConfigured() && isAndroid()) {
+      void initializeOptIn().catch(error => console.warn('[Alwaha Push] Sign-in push initialization failed:', error?.message || 'unavailable'));
     }
   });
 
