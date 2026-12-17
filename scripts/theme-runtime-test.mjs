@@ -13,7 +13,7 @@ const context={document,window:{AlwahaThemeRegistry:{default:{id:'default',name:
 vm.createContext(context);vm.runInContext(match[0]+'\nthis.changeAppTheme=changeAppTheme;',context);
 const expectedThemes=['oasis','abyss'],fixedChromeColor='#0b0f19';
 if(!html.includes('<meta name="theme-color" content="#0b0f19">'))throw Error('Browser/host chrome colour must stay fixed.');
-for(const id of expectedThemes){const marker='body[data-alwaha-theme="'+id+'"] #alwaha-theme-backdrop{background-image:radial-gradient';if(!themeCss.includes(marker))throw Error('Missing premium CSS atmosphere '+id);const imageName=id==='oasis'?'aurora':'underwater';if(themeCss.includes("url('./assets/backgrounds/bg-"+imageName+'.webp)'))throw Error('Theme still depends on a decorative image '+id);}
+for(const id of expectedThemes){const marker='body[data-alwaha-theme="'+id+'"] #alwaha-theme-backdrop{background-image:radial-gradient';if(!themeCss.includes(marker))throw Error('Missing premium CSS atmosphere '+id);const imageName=id==='oasis'?'bg-aurora.webp':'bg-underwater.webp';if(!fs.existsSync('assets/backgrounds/'+imageName))throw Error('Missing bundled visual theme asset '+imageName);if(!fs.readFileSync('alwaha-theme-packs.js','utf8').includes(imageName))throw Error('Theme pack does not register local art '+imageName);}
 if(!themeCss.includes('linear-gradient(145deg,#061a23')||!themeCss.includes('linear-gradient(145deg,#041323'))throw Error('Premium layered theme backgrounds missing');
 if(!sw.includes("'./assets/backgrounds/bg-nebula.webp'"))throw Error('Original default nebula is not precached');
 for(const old of ['bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp','bg-aurora.webp','bg-underwater.webp','bg-nebula.webp']){
