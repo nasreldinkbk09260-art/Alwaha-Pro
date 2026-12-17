@@ -51,7 +51,7 @@ check('theme design applies real visual language to cards, inputs, controls and 
   css.includes('body[data-alwaha-theme] .app-section') &&
   css.includes('.bottom-nav-bar:not(.alwaha-nav-floating)') &&
   css.includes('body[data-alwaha-theme] input:not([type=checkbox])') &&
-  css.includes('.alwaha-home-feature') && css.includes('.alwaha-home-composer'));
+  css.includes('.alwaha-home-feature') && css.includes('#alwaha-home-composer'));
 check('theme interactions support reduced-motion and data-saver preferences',
   css.includes('prefers-reduced-motion:reduce') &&
   css.includes('body.alwaha-reduced-motion') &&
