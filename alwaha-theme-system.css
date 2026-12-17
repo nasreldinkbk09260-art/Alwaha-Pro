@@ -107,6 +107,7 @@ body[data-alwaha-theme="abyss"] #alwaha-theme-backdrop.alwaha-theme-backdrop-act
 .alwaha-home-brand strong{display:block;font:900 18px/1.1 Cairo,sans-serif;letter-spacing:.15px;color:#fff;text-shadow:0 2px 12px rgba(91,166,255,.55);}
 .alwaha-home-brand span{display:block;margin-top:4px;color:#ffd86f;font:800 10px/1.3 Cairo,sans-serif;}
 .alwaha-home-header-action{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(141,214,255,.55);background:linear-gradient(145deg,rgba(28,77,154,.78),rgba(11,22,62,.88));color:#fff;font-size:16px;box-shadow:0 5px 17px rgba(28,111,255,.25),inset 0 1px rgba(255,255,255,.4);}
+.alwaha-home-header-indicator{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(141,214,255,.55);background:linear-gradient(145deg,rgba(28,77,154,.78),rgba(11,22,62,.88));color:#fff;font-size:16px;box-shadow:0 5px 17px rgba(28,111,255,.25),inset 0 1px rgba(255,255,255,.4);pointer-events:none;}
 .alwaha-home-live-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:#ff4a76;box-shadow:0 0 0 3px rgba(255,74,118,.16);}
 .alwaha-home-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:164px;padding:18px 16px 22px;border:1px solid rgba(159,222,255,.72);border-radius:25px;overflow:hidden;background:linear-gradient(90deg,rgba(4,14,44,.12),rgba(4,13,42,.74)),url('./assets/backgrounds/bg-aurora.webp') center 48%/cover no-repeat,linear-gradient(135deg,#0d3d85,#1a1658);box-shadow:0 12px 28px rgba(0,0,0,.28),0 0 20px rgba(70,160,255,.22),inset 0 1px rgba(255,255,255,.42);}
 .alwaha-home-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,rgba(28,179,255,.18),transparent 45%,rgba(180,89,255,.22));animation:alwahaHomeAurora 10s ease-in-out infinite alternate;}
@@ -187,7 +188,7 @@ body[data-alwaha-theme="abyss"] #alwaha-theme-backdrop.alwaha-theme-backdrop-act
 @media(max-width:380px){
  #home-section{padding-inline:7px!important;}
  .alwaha-home-header{grid-template-columns:38px minmax(0,1fr) 38px;gap:5px;}
- .alwaha-home-header-action{width:36px;height:36px;}
+  .alwaha-home-header-action,.alwaha-home-header-indicator{width:36px;height:36px;}
  .alwaha-home-brand img{width:37px;height:37px;}
  .alwaha-home-brand strong{font-size:16px;}
  .alwaha-home-hero{min-height:150px;padding:14px 11px 21px;}
