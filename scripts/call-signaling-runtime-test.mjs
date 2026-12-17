@@ -118,7 +118,7 @@ const throwingCryptoContext={crypto:{randomUUID(){throw new Error('randomUUID un
 vm.createContext(throwingCryptoContext);
 vm.runInContext(uuidHelperSource+'\nthis.createAlwahaCallSessionId=createAlwahaCallSessionId;',throwingCryptoContext);
 assert.match(throwingCryptoContext.createAlwahaCallSessionId(),uuidPattern,'throwing randomUUID falls back to getRandomValues');
-const legacyUuidContext={Math:{random:()=>0.25}};
+const legacyUuidContext={Math:{random:()=>0.25,floor:Math.floor}};
 vm.createContext(legacyUuidContext);
 vm.runInContext(uuidHelperSource+'\nthis.createAlwahaCallSessionId=createAlwahaCallSessionId;',legacyUuidContext);
 assert.match(legacyUuidContext.createAlwahaCallSessionId(),uuidPattern,'no-WebCrypto fallback still creates UUID v4');
