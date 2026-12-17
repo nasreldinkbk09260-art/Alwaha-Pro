@@ -4,7 +4,7 @@ const read=(file)=>{if(!fs.existsSync(file))throw new Error('Missing UI source: 
 const sourceFiles=[
   'index.html','production-polish.js','compatibility.js','games.js',
   'alwaha-experience.js','alwaha-modal-shell.js','alwaha-kids-room.js',
-  'alwaha-local-vault.js','alwaha-smart-assistant.js','alwaha-profile-editor.js',
+  'alwaha-local-vault.js','alwaha-smart-assistant.js','alwaha-profile-editor.js','alwaha-theme-packs.js',
   'scripts/native-back-handler.mjs'
 ];
 const sources=new Map(sourceFiles.map(file=>[file,read(file)]));
@@ -117,6 +117,19 @@ for(const b of buttons){
     else if(b.id==='alwaha-free-network-toggle')need(html.includes("byId('alwaha-free-network-toggle').addEventListener('click',async()=>")&&html.includes('await toggleAlwahaLocalChatMode()'),'Free network manager start/stop action must route through the existing lifecycle handler.');
     else if(b.id==='alwaha-free-network-refresh')need(html.includes("byId('alwaha-free-network-refresh').addEventListener('click',()=>{void refresh();})"),'Free network manager refresh action must be bound.');
     else if(b.id==='alwaha-free-network-consent')need(html.includes("byId('alwaha-free-network-consent').addEventListener('click',async()=>")&&html.includes('await openAlwahaMeshBridgeConsentSettings()'),'Free network manager consent action must route through the existing consent flow.');
+    else if(text.includes('data-theme-pack-action='))need(
+      sources.get('alwaha-theme-packs.js').includes("closest?.('[data-theme-pack-action]')") &&
+      sources.get('alwaha-theme-packs.js').includes('void activateFromPicker(action.dataset.themePackAction)') &&
+      html.includes('alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218'),
+      'Theme install/apply button must route through the bundled theme-pack manager.');
+    else if(text.includes('data-theme-pack-remove='))need(
+      sources.get('alwaha-theme-packs.js').includes("closest?.('[data-theme-pack-remove]')") &&
+      sources.get('alwaha-theme-packs.js').includes('void removePack(remove.dataset.themePackRemove)'),
+      'Theme removal button must route through the local pack deletion handler.');
+    else if(text.includes('data-season-file='))need(
+      sources.get('alwaha-theme-packs.js').includes("closest?.('[data-season-file]')") &&
+      sources.get('alwaha-theme-packs.js').includes('void previewSeason(season.dataset.seasonFile)'),
+      'Season card must route through the locally stored wallpaper preview handler.');
     else need(false,'Unclassified button without inline handler: #'+b.index+' at line '+b.line+' id='+b.id+'.');
   }
 }
