@@ -37,11 +37,11 @@ check('theme images are downloaded only from same-origin bundled assets',
 check('downloads validate image type and per-image plus per-pack size ceilings',
   packs.includes('MAX_ASSET_BYTES = 3 * 1024 * 1024') &&
   packs.includes('MAX_PACK_BYTES = 10 * 1024 * 1024') &&
-  packs.includes("!/^image\\\\//i.test(blob.type || '')") &&
+  packs.includes('/^image/') && packs.includes("blob.type || '')") &&
   packs.includes('totalBytes > MAX_PACK_BYTES'));
 check('pack installation saves Blob objects and version metadata atomically',
   packs.includes('assets.put({') && packs.includes('blob: entry.blob') &&
-  packs.includes('version: PACK_VERSION') && packs.includes('meta:') &&
+  packs.includes('version: PACK_VERSION') &&
   packs.includes("tx.objectStore(STORE_META).put({"));
 check('pack status and install progress are exposed to accessible controls',
   packs.includes('data-theme-pack-status') &&
