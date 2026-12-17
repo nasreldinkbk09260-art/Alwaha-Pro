@@ -16,9 +16,9 @@ if(!html.includes('<meta name="theme-color" content="#0b0f19">'))throw Error('Br
 for(const id of expectedThemes){const marker='body[data-alwaha-theme="'+id+'"] #alwaha-theme-backdrop{background-image:radial-gradient';if(!themeCss.includes(marker))throw Error('Missing premium CSS atmosphere '+id);const imageName=id==='oasis'?'aurora':'underwater';if(themeCss.includes("url('./assets/backgrounds/bg-"+imageName+'.webp)'))throw Error('Theme still depends on a decorative image '+id);}
 if(!themeCss.includes('linear-gradient(145deg,#061a23')||!themeCss.includes('linear-gradient(145deg,#041323'))throw Error('Premium layered theme backgrounds missing');
 if(!sw.includes("'./assets/backgrounds/bg-nebula.webp'"))throw Error('Original default nebula is not precached');
-for(const old of ['bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp']){
- const referenced=html.includes(old)||themeCss.includes(old);
- if(referenced&&(!fs.existsSync('assets/backgrounds/'+old)||!sw.includes("'./assets/backgrounds/"+old+"'")))throw Error('A referenced seasonal theme asset must exist and be precached: '+old);
+for(const old of ['bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp','bg-aurora.webp','bg-underwater.webp','bg-nebula.webp']){
+ const referenced=html.includes(old)||themeCss.includes(old)||fs.readFileSync('alwaha-theme-packs.js','utf8').includes(old);
+ if(referenced&&(!fs.existsSync('assets/backgrounds/'+old)||!sw.includes("'./assets/backgrounds/"+old+"'")))throw Error('A referenced theme asset must exist, be packaged, and be available offline: '+old);
 }
 if(!themeCss.includes('z-index:0!important')||!themeCss.includes('pointer-events:none!important'))throw Error('Backdrop may intercept app interactions');
 if(!html.includes('body>*:not(#alwaha-touch-atmosphere){position:relative;z-index:1}'))throw Error('UI layer above backdrop is missing');
