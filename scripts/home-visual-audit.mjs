@@ -38,9 +38,9 @@ check('composer keeps the real post editor, image picker and publish flow',
   home.includes('publishNewHomePost()') &&
   names.has('publishNewHomePost') && names.has('previewHomePostImage'));
 check('real notification center and theme settings actions remain reachable',
-  home.includes('toggleInternalNotificationCenter()') &&
+  html.includes('class="nav-item notification-nav-item"') && html.includes('function toggleInternalNotificationCenter()') &&
   home.includes("openSubProfileView('sub-prof-settings')") &&
-  names.has('toggleInternalNotificationCenter') && names.has('openSubProfileView'));
+  names.has('toggleInternalNotificationCenter') && names.has('openSubProfileView') && home.includes('class="alwaha-home-header-indicator"'));
 check('smart assistant remains intact below the new home features',
   home.includes('id="alwaha-smart-assistant"') && home.includes('alwaha-smart-assistant-action'));
 check('home theme design has responsive layouts for narrow and wide Android screens',
