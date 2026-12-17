@@ -665,7 +665,7 @@ img,video,canvas{max-width:100%}
                     <span class="alwaha-home-kicker">مجتمعك • سوقك • أصدقاؤك</span>
                     <h1>مرحباً بك في عالم الواحة</h1>
                     <p>تواصل، شارك، واكتشف تجربة أكثر جمالاً كل يوم.</p>
-                    <button type="button" class="alwaha-home-hero-cta" onclick="showSection('market-section',document.querySelector('.market-center'))">استكشف الواحة <i class="fa-solid fa-arrow-left"></i></button>
+                    <button type="button" class="alwaha-home-hero-cta" onclick="openAlwahaHeroDiscovery()">استكشف الواحة <i class="fa-solid fa-arrow-left"></i></button>
                 </div>
                 <div class="alwaha-home-hero-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="alwaha-home-hero-pagination" aria-hidden="true"><i class="active"></i><i></i><i></i><i></i></div>
@@ -7500,6 +7500,14 @@ function triggerAnimeAiConverterFilter() {
         }
         window.alwahaSectionHistory = window.alwahaSectionHistory || [];
         window.alwahaModalHistory = window.alwahaModalHistory || [];
+
+        function openAlwahaHeroDiscovery() {
+            showSection('market-section', document.querySelector('.market-center'));
+            const search = document.getElementById('market-search-input');
+            if (search) window.setTimeout(() => {
+                try { search.focus({ preventScroll: true }); } catch { search.focus(); }
+            }, 180);
+        }
 
         function showSection(id, element, options = {}) {
             const current = document.querySelector('.app-section.active-section')?.id
