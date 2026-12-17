@@ -2,11 +2,16 @@ BEGIN;
 
 DO $fixture$
 BEGIN
-  INSERT INTO auth.users(id,email) VALUES
-    ('d8f7c8b6-480f-4a8b-91e6-2d4a03d8a001','presence-owner-ci@example.invalid'),
-    ('d8f7c8b6-480f-4a8b-91e6-2d4a03d8a002','presence-friend-ci@example.invalid'),
-    ('d8f7c8b6-480f-4a8b-91e6-2d4a03d8a003','presence-stranger-ci@example.invalid'),
-    ('d8f7c8b6-480f-4a8b-91e6-2d4a03d8a004','presence-outsider-ci@example.invalid')
+  -- Model already-registered test accounts with the current mandatory consent versions.
+  INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
+    ('d8f7c8b6-480f-4a8b-91e6-2d4a03d8a001','presence-owner-ci@example.invalid',
+      '{"username":"presence_owner_ci","alwaha_terms_version":"2026-11-15","alwaha_privacy_version":"2026-11-15"}'::jsonb),
+    ('d8f7c8b6-480f-4a8b-91e6-2d4a03d8a002','presence-friend-ci@example.invalid',
+      '{"username":"presence_friend_ci","alwaha_terms_version":"2026-11-15","alwaha_privacy_version":"2026-11-15"}'::jsonb),
+    ('d8f7c8b6-480f-4a8b-91e6-2d4a03d8a003','presence-stranger-ci@example.invalid',
+      '{"username":"presence_stranger_ci","alwaha_terms_version":"2026-11-15","alwaha_privacy_version":"2026-11-15"}'::jsonb),
+    ('d8f7c8b6-480f-4a8b-91e6-2d4a03d8a004','presence-outsider-ci@example.invalid',
+      '{"username":"presence_outsider_ci","alwaha_terms_version":"2026-11-15","alwaha_privacy_version":"2026-11-15"}'::jsonb)
   ON CONFLICT (id) DO NOTHING;
 
   INSERT INTO public.users(id,first_name,last_name)
