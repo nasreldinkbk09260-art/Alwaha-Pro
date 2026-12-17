@@ -212,3 +212,7 @@ echo 'APPLY TEST MIGRATION: 20261215030000_social_presence_and_message_receipts.
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261215030000_social_presence_and_message_receipts.sql"
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261215030000_social_presence_and_message_receipts.sql"
 echo 'SOCIAL_PRESENCE_AND_MESSAGE_RECEIPTS_SQL_REGRESSION=PASS'
+echo 'APPLY TEST MIGRATION: 20261217010000_user_presence_postgrest_upsert_privileges.sql'
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261217010000_user_presence_postgrest_upsert_privileges.sql"
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261217010000_user_presence_postgrest_upsert_privileges.sql"
+echo 'USER_PRESENCE_POSTGREST_UPSERT_SQL_REGRESSION=PASS'

@@ -96,3 +96,31 @@ assert.ok(Date.now()-cleanupStartedAt<250,'hung native audio and Realtime cleanu
 assert.ok(ui.some(item=>item.state==='idle'),'the call close action remains available after remote termination');
 
 console.log('CALL_TERMINAL_UI_AUDIT=PASS (remote end reveals close state immediately; media/channel teardown is synchronous and asynchronous cleanup is deadline-bounded)');
+
+const uuidHelperStart=html.indexOf('function createAlwahaCallSessionId() {');
+const uuidHelperEnd=html.indexOf('\nclass VoiceCall {',uuidHelperStart);
+assert.ok(uuidHelperStart>=0&&uuidHelperEnd>uuidHelperStart,'call session UUID helper is placed before VoiceCall');
+const uuidHelperSource=html.slice(uuidHelperStart,uuidHelperEnd);
+const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const nativeUuidContext={crypto:{randomUUID:()=> 'a1234567-b123-4cde-8f01-123456789abc'}};
+vm.createContext(nativeUuidContext);
+vm.runInContext(uuidHelperSource+'\nthis.createAlwahaCallSessionId=createAlwahaCallSessionId;',nativeUuidContext);
+assert.equal(nativeUuidContext.createAlwahaCallSessionId(),'a1234567-b123-4cde-8f01-123456789abc');
+const fallbackUuidContext={crypto:{getRandomValues(bytes){for(let i=0;i<bytes.length;i++)bytes[i]=i;return bytes;}}};
+vm.createContext(fallbackUuidContext);
+vm.runInContext(uuidHelperSource+'\nthis.createAlwahaCallSessionId=createAlwahaCallSessionId;',fallbackUuidContext);
+const fallbackUuid=fallbackUuidContext.createAlwahaCallSessionId();
+assert.match(fallbackUuid,uuidPattern,'WebView fallback must satisfy the call-invites UUID contract');
+assert.equal(fallbackUuid[14],'4');
+assert.ok('89ab'.includes(fallbackUuid[19].toLowerCase()));
+
+const throwingCryptoContext={crypto:{randomUUID(){throw new Error('randomUUID unavailable');},getRandomValues(bytes){for(let i=0;i<bytes.length;i++)bytes[i]=i+1;return bytes;}}};
+vm.createContext(throwingCryptoContext);
+vm.runInContext(uuidHelperSource+'\nthis.createAlwahaCallSessionId=createAlwahaCallSessionId;',throwingCryptoContext);
+assert.match(throwingCryptoContext.createAlwahaCallSessionId(),uuidPattern,'throwing randomUUID falls back to getRandomValues');
+const legacyUuidContext={Math:{random:()=>0.25}};
+vm.createContext(legacyUuidContext);
+vm.runInContext(uuidHelperSource+'\nthis.createAlwahaCallSessionId=createAlwahaCallSessionId;',legacyUuidContext);
+assert.match(legacyUuidContext.createAlwahaCallSessionId(),uuidPattern,'no-WebCrypto fallback still creates UUID v4');
+assert.equal((html.match(/const sessionId=createAlwahaCallSessionId\(\);/g)||[]).length,2);
+console.log('CALL_SESSION_UUID_RUNTIME=PASS (native crypto, old-WebView fallback, legacy fallback, and server UUID contract)');

@@ -4928,7 +4928,26 @@ async function renderConversationsList(){
  }).join('');
 }
 
-        class VoiceCall {
+        function createAlwahaCallSessionId() {
+    const cryptoApi = globalThis.crypto;
+    if (typeof cryptoApi?.randomUUID === 'function') {
+        try {
+            const generated = String(cryptoApi.randomUUID());
+            if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(generated)) return generated;
+        } catch (_) {}
+    }
+    const bytes = new Uint8Array(16);
+    let secureRandom = false;
+    if (typeof cryptoApi?.getRandomValues === 'function') {
+        try { cryptoApi.getRandomValues(bytes); secureRandom = true; } catch (_) {}
+    }
+    if (!secureRandom) for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+}
+class VoiceCall {
             constructor({ signaling, localAudioEl, remoteAudioEl, localVideoEl = null, remoteVideoEl = null, mediaType = 'audio', onState }) {
                 this.signaling = signaling;
                 this.localAudio = localAudioEl;
@@ -5539,7 +5558,7 @@ async function renderConversationsList(){
                     if(market&&(!conversationId||String(currentMarketPeerId||'')!==String(peerId)))throw new Error('يجب فتح محادثة السوق الموثقة مع هذا البائع قبل الاتصال المحلي.');
                     this.mode=mode;this.localOnly=true;this.conversationId=market?conversationId:null;this.mediaType=mediaType==='video'?'video':'audio';
                     this.roomPeerReady=true;this.peerId=peerId;this.pendingRoomSignals=[];this.pendingRoomSignalsToSend=[];
-                    const sessionId=crypto.randomUUID();await this.createRoom(peerId,sessionId,this.conversationId);
+                    const sessionId=createAlwahaCallSessionId();await this.createRoom(peerId,sessionId,this.conversationId);
                     const localAudio=document.getElementById('localAudio'),remoteAudio=document.getElementById('remoteAudio'),localVideo=document.getElementById('localVideo'),remoteVideo=document.getElementById('remoteVideo');
                     this.call=new VoiceCall({signaling:{send:payload=>this.sendRoom(payload),localOnly:true},localAudioEl:localAudio,remoteAudioEl:remoteAudio,localVideoEl:localVideo,remoteVideoEl:remoteVideo,mediaType:this.mediaType,onState:state=>this.handleCallState(state)});
                     await this.call.startOutgoing();
@@ -5552,7 +5571,7 @@ async function renderConversationsList(){
                 }else if(!(await hasAcceptedAlwahaFriendship(peerId)))throw new Error('لا يمكن الاتصال قبل قبول طلب الصداقة.');
                 this.mode=mode;this.conversationId=market?conversationId:null;this.mediaType=mediaType==='video'?'video':'audio';this.roomPeerReady=false;this.pendingRoomSignalsToSend=[];this.peerId=peerId;
                 await this.ensureInbox();if(!this.myId)throw new Error('تعذر تحديد حسابك لإجراء المكالمة.');
-                const sessionId=crypto?.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random()}`;
+                const sessionId=createAlwahaCallSessionId();
                 await this.createRoom(peerId,sessionId,this.conversationId);
                 const localAudio=document.getElementById('localAudio'),remoteAudio=document.getElementById('remoteAudio'),localVideo=document.getElementById('localVideo'),remoteVideo=document.getElementById('remoteVideo');
                 this.call=new VoiceCall({signaling:{send:payload=>this.sendRoom(payload)},localAudioEl:localAudio,remoteAudioEl:remoteAudio,localVideoEl:localVideo,remoteVideoEl:remoteVideo,mediaType:this.mediaType,onState:state=>this.handleCallState(state)});
