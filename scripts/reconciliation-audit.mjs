@@ -133,9 +133,9 @@ check('base themes stay available while new themes can register without a fixed 
   html.includes('grid.appendChild(button)') &&
   themeCss.includes('body[data-alwaha-theme="oasis"] #alwaha-theme-backdrop') &&
   themeCss.includes('body[data-alwaha-theme="abyss"] #alwaha-theme-backdrop') &&
-  themeCss.includes(\"url('./assets/backgrounds/bg-aurora.webp')\") &&
-  themeCss.includes(\"url('./assets/backgrounds/bg-underwater.webp')\") &&
-  themePacks.includes(\"DB_NAME = 'alwaha-theme-packs-v1'\") &&
+  themeCss.includes(`url('./assets/backgrounds/bg-aurora.webp')`) &&
+  themeCss.includes(`url('./assets/backgrounds/bg-underwater.webp')`) &&
+  themePacks.includes(`DB_NAME = 'alwaha-theme-packs-v1'`) &&
   themePacks.includes('safeStorageGet') && themePacks.includes('alwaha_theme_season') &&
   html.includes('alwaha:themechange'));
 check('theme/nav motion respects reduced-motion and data-saver while UI sound remains independently configurable',
