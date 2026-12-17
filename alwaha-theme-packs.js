@@ -40,6 +40,13 @@
   const objectUrls = new Map();
   let activeSeasonFile = '';
 
+  function safeStorageGet(key, fallback = '') {
+    try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+  }
+  function safeStorageSet(key, value) {
+    try { localStorage.setItem(key, String(value)); return true; } catch { return false; }
+  }
+
   const dispatch = (name, detail = {}) => {
     try { window.dispatchEvent(new CustomEvent(name, { detail })); } catch {}
   };
@@ -134,7 +141,11 @@
     const status = document.querySelector('[data-theme-pack-status="' + id + '"]');
     const action = document.querySelector('[data-theme-pack-action="' + id + '"]');
     if (status) status.textContent = text;
+    document.querySelectorAll('[data-home-theme-status="' + id + '"]').forEach(node => {
+      node.textContent = text;
+    });
     if (action) {
+      action.setAttribute('aria-busy', progress >= 0 && progress < 100 ? 'true' : 'false');
       action.disabled = progress >= 0 && progress < 100;
       action.textContent = progress >= 0 && progress < 100 ? ('جارٍ التنزيل ' + progress + '٪') :
         (progress === 100 ? 'تطبيق الثيم' : 'تنزيل وحفظ على الجهاز');
@@ -250,7 +261,7 @@
   }
 
   async function previewSeason(file) {
-    const id = String(localStorage.getItem('alwaha_theme') || 'default');
+    const id = safeStorageGet('alwaha_theme', 'default');
     const pack = PACKS[id] || PACKS.default;
     if (!Object.values(SEASONS).some(season => season.file === file)) return false;
     const ok = await applyWallpaper(pack.id, file);
@@ -266,7 +277,7 @@
   async function removePack(id) {
     const meta = await getInstalled(id);
     if (!meta) return false;
-    const active = String(localStorage.getItem('alwaha_theme') || 'default');
+    const active = safeStorageGet('alwaha_theme', 'default');
     if (active === id) {
       if (id !== 'default' && await getInstalled('default')) {
         window.changeAppTheme?.('default', false);
@@ -295,7 +306,7 @@
       const status = document.querySelector('[data-theme-pack-status="' + id + '"]');
       const action = document.querySelector('[data-theme-pack-action="' + id + '"]');
       const remove = document.querySelector('[data-theme-pack-remove="' + id + '"]');
-      const active = String(localStorage.getItem('alwaha_theme') || 'default') === id;
+      const active = safeStorageGet('alwaha_theme', 'default') === id;
       if (status) status.textContent = meta ?
         ('مثبّت محليًا • ' + (Number(meta.bytes || 0) / 1024).toFixed(0) + ' كيلوبايت') : 'غير منزّل على الجهاز';
       if (action) {
@@ -313,7 +324,7 @@
   }
 
   function renderSeasonalCards() {
-    const active = String(localStorage.getItem('alwaha_theme') || 'default');
+    const active = safeStorageGet('alwaha_theme', 'default');
     document.querySelectorAll('[data-season-file]').forEach(button => {
       button.setAttribute('aria-pressed', button.dataset.seasonFile === activeSeasonFile ? 'true' : 'false');
     });
@@ -356,7 +367,7 @@
   async function restore() {
     bindControls();
     updateCards();
-    const id = String(localStorage.getItem('alwaha_theme') || 'default');
+    const id = safeStorageGet('alwaha_theme', 'default');
     if (PACKS[id]) {
       const meta = await getInstalled(id).catch(() => null);
       if (meta) await applyWallpaper(id);
