@@ -138,7 +138,8 @@ for(const view of profileMenuRoutes){
   need(nativeButton,'Profile navigation '+view+' must use a native button.');
   need(!legacyDiv,'Profile navigation '+view+' must not remain a clickable div.');
 }
-need(html.includes('role="button" tabindex="0"')&&html.includes("event.key==='Enter'||event.key===' '")&&html.includes('event.preventDefault();this.click()}'),
+need(html.includes('role="button" tabindex="0"')&&html.includes('onkeydown="activateDirectConversationRow(event)"')&&html.includes('function activateDirectConversationRow(event)')&&html.includes("if(key!=='Enter'&&key!==' ')")&&html.includes('event.currentTarget?.click()'),
+  'Online direct-conversation rows must support Enter and Space keyboard activation through a named handler.');this.click()}'),
   'Online direct-conversation rows must support Enter and Space keyboard activation.');
 
 const adminHtml=read('admin-app/index.html');
