@@ -20,8 +20,10 @@ check('reference-led premium home shell is present', home.includes('id="alwaha-h
 check('brand header uses the actual app logo and RTL layout', home.includes('src="./icon.png"') && home.includes('class="alwaha-home-header"') && html.includes('dir="rtl"'));
 check('hero contains real call-to-action and live navigation handler',
   home.includes('class="alwaha-home-hero"') &&
-  home.includes("onclick=\"showSection('market-section',document.querySelector('.market-center'))\"") &&
-  names.has('showSection'));
+  home.includes('onclick="openAlwahaHeroDiscovery()"') &&
+  names.has('openAlwahaHeroDiscovery') &&
+  html.includes('function openAlwahaHeroDiscovery()') &&
+  html.includes("search.focus({ preventScroll: true })"));
 check('three installable theme cards are rendered on the home screen',
   ['default','oasis','abyss'].every(id => home.includes('data-home-theme-status="' + id + '"') &&
     home.includes("activateFromPicker('" + id + "')")));
