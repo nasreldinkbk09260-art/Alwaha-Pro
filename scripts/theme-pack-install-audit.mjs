@@ -37,7 +37,7 @@ check('theme images are downloaded only from same-origin bundled assets',
 check('downloads validate image type and per-image plus per-pack size ceilings',
   packs.includes('MAX_ASSET_BYTES = 3 * 1024 * 1024') &&
   packs.includes('MAX_PACK_BYTES = 10 * 1024 * 1024') &&
-  packs.includes('/^image/') && packs.includes("blob.type || '')") &&
+  packs.includes('blob.size > MAX_ASSET_BYTES') && packs.includes('blob.type ||') && packs.includes('i.test(blob.type ||') &&
   packs.includes('totalBytes > MAX_PACK_BYTES'));
 check('pack installation saves Blob objects and version metadata atomically',
   packs.includes('assets.put({') && packs.includes('blob: entry.blob') &&
@@ -61,7 +61,7 @@ check('season buttons load the selected local image from the installed pack',
 check('installed themes restore the active wallpaper after app restart',
   packs.includes('async function restore()') &&
   packs.includes("safeStorageGet('alwaha_theme', 'default')") &&
-  packs.includes('if (meta) await applyWallpaper(id)'));
+  packs.includes('if (meta) await applyWallpaper(id, seasonFile)') && packs.includes("safeStorageGet('alwaha_theme_season', '')"));
 check('wallpaper uses a non-interactive backdrop below real app controls',
   css.includes('#alwaha-theme-backdrop{display:none!important') &&
   css.includes('pointer-events:none!important') &&
