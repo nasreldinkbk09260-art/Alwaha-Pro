@@ -65,7 +65,7 @@ check('legacy app navigation remains present and unchanged',
 check('visuals are rendered from real controls and local backgrounds, not a static screenshot',
   !/data:image\/(?:png|jpeg|webp);base64,/.test(home) &&
   !home.includes('background-image:url("./reference-home.png")') &&
-  css.includes("url('./assets/backgrounds/bg-")
+  css.includes("url('./assets/backgrounds/bg-"));
 
 console.log('HOME_VISUAL_AUDIT=' + (failures ? 'FAIL' : 'PASS') + ' (' + (14 - failures) + '/14)');
 if (failures) process.exit(1);
