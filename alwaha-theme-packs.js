@@ -227,6 +227,7 @@
     backdrop.style.setProperty('background-position', 'center center', 'important');
     backdrop.style.setProperty('background-size', 'cover', 'important');
     activeSeasonFile = file || '';
+    safeStorageSet('alwaha_theme_season', file || '');
     document.body.dataset.alwahaThemeWallpaper = chosenFile;
     return true;
   }
@@ -244,6 +245,7 @@
         updateProgress(id, 'تهيئة التنزيل…', 0);
         meta = await installPromise;
       }
+      safeStorageSet('alwaha_theme_season', '');
       if (typeof window.changeAppTheme === 'function') window.changeAppTheme(id, false);
       await applyWallpaper(id);
       updateCards();
@@ -280,9 +282,11 @@
     const active = safeStorageGet('alwaha_theme', 'default');
     if (active === id) {
       if (id !== 'default' && await getInstalled('default')) {
+        safeStorageSet('alwaha_theme_season', '');
         window.changeAppTheme?.('default', false);
         await applyWallpaper('default');
       } else {
+        safeStorageSet('alwaha_theme_season', '');
         document.getElementById('alwaha-theme-backdrop')?.classList.remove('alwaha-theme-backdrop-active');
         document.getElementById('alwaha-theme-backdrop')?.style.removeProperty('background-image');
         window.changeAppTheme?.('default', false);
@@ -357,7 +361,9 @@
     window.addEventListener('alwaha:themechange', event => {
       const id = event.detail?.theme;
       if (!PACKS[id]) return;
-      void getInstalled(id).then(meta => meta ? applyWallpaper(id) : null).catch(() => {});
+      const savedSeason = safeStorageGet('alwaha_theme_season', '');
+      const seasonFile = Object.values(SEASONS).some(season => season.file === savedSeason) ? savedSeason : '';
+      void getInstalled(id).then(meta => meta ? applyWallpaper(id, seasonFile) : null).catch(() => {});
       activeSeasonFile = '';
       renderSeasonalCards();
       updateCards();
@@ -370,7 +376,9 @@
     const id = safeStorageGet('alwaha_theme', 'default');
     if (PACKS[id]) {
       const meta = await getInstalled(id).catch(() => null);
-      if (meta) await applyWallpaper(id);
+      const savedSeason = safeStorageGet('alwaha_theme_season', '');
+      const seasonFile = Object.values(SEASONS).some(season => season.file === savedSeason) ? savedSeason : '';
+      if (meta) await applyWallpaper(id, seasonFile);
     }
     renderSeasonalCards();
   }
