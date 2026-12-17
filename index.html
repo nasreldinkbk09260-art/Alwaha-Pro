@@ -600,9 +600,10 @@ img,video,canvas{max-width:100%}
 .alwaha-notification-badge{position:absolute;top:-5px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:12px;background:#ff315d;color:#fff;font-size:9px;line-height:17px;font-weight:900;text-align:center;box-shadow:0 1px 5px #0009}
 .notification-nav-item{position:relative}
 </style>
-    <link rel="stylesheet" href="./alwaha-theme-system.css?v=3.0.4-dev">
+    <link rel="stylesheet" href="./alwaha-theme-system.css?v=3.0.4-reference-glass-themes-20261218">
     <script src="./alwaha-push-config.js" defer></script>
     <script src="./alwaha-push-notifications.js" defer></script>
+    <script src="./alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218" defer></script>
 </head>
 <body>
 
@@ -649,7 +650,54 @@ img,video,canvas{max-width:100%}
 
     <!-- 1. قسم الرئيسية -->
     <section id="home-section" class="app-section active-section">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <div id="alwaha-home-premium" class="alwaha-home-premium" aria-label="واجهة Alwaha-Pro الرئيسية">
+            <header class="alwaha-home-header">
+                <button type="button" class="alwaha-home-header-action" aria-label="فتح التنبيهات" onclick="toggleInternalNotificationCenter()"><i class="fa-solid fa-bell"></i><span class="alwaha-home-live-dot" aria-hidden="true"></span></button>
+                <div class="alwaha-home-brand">
+                    <img src="./icon.png" alt="شعار Alwaha-Pro" width="48" height="48">
+                    <div><strong>Alwaha-Pro</strong><span>التواصل أسهل وأجمل</span></div>
+                </div>
+                <button type="button" class="alwaha-home-header-action alwaha-home-settings" aria-label="الضبط والمظهر" onclick="openSubProfileView('sub-prof-settings')"><i class="fa-solid fa-sliders"></i></button>
+            </header>
+
+            <section class="alwaha-home-hero" aria-label="مرحباً بك في عالم الواحة">
+                <div class="alwaha-home-hero-copy">
+                    <span class="alwaha-home-kicker">مجتمعك • سوقك • أصدقاؤك</span>
+                    <h1>مرحباً بك في عالم الواحة</h1>
+                    <p>تواصل، شارك، واكتشف تجربة أكثر جمالاً كل يوم.</p>
+                    <button type="button" class="alwaha-home-hero-cta" onclick="showSection('market-section',document.querySelector('.market-center'))">استكشف الواحة <i class="fa-solid fa-arrow-left"></i></button>
+                </div>
+                <div class="alwaha-home-hero-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="alwaha-home-hero-pagination" aria-hidden="true"><i class="active"></i><i></i><i></i><i></i></div>
+            </section>
+
+            <section class="alwaha-home-theme-strip" aria-label="الثيمات القابلة للتنزيل">
+                <div class="alwaha-home-section-heading"><strong>اختر عالمك</strong><span>تنزيل محلي مرة واحدة</span></div>
+                <div class="alwaha-home-theme-cards">
+                    <button type="button" class="alwaha-home-theme-card theme-default" onclick="window.AlwahaThemePacks?.activateFromPicker('default')" aria-label="تنزيل وتفعيل ثيم وهج الواحة">
+                        <span class="alwaha-home-theme-symbol">✨</span><strong>وهج الواحة</strong><small data-home-theme-status="default">اضغط للتنزيل</small>
+                    </button>
+                    <button type="button" class="alwaha-home-theme-card theme-oasis" onclick="window.AlwahaThemePacks?.activateFromPicker('oasis')" aria-label="تنزيل وتفعيل ثيم حدائق الواحة">
+                        <span class="alwaha-home-theme-symbol">🌸</span><strong>حدائق الواحة</strong><small data-home-theme-status="oasis">اضغط للتنزيل</small>
+                    </button>
+                    <button type="button" class="alwaha-home-theme-card theme-abyss" onclick="window.AlwahaThemePacks?.activateFromPicker('abyss')" aria-label="تنزيل وتفعيل ثيم العالم البلوري">
+                        <span class="alwaha-home-theme-symbol">💎</span><strong>العالم البلوري</strong><small data-home-theme-status="abyss">اضغط للتنزيل</small>
+                    </button>
+                </div>
+            </section>
+
+            <section class="alwaha-home-seasons" aria-label="خلفيات ومواسم الواحة">
+                <div class="alwaha-home-section-heading"><strong>مواسم الواحة</strong><span id="alwaha-season-active">الخلفية الأساسية</span></div>
+                <div class="alwaha-home-season-cards">
+                    <button type="button" class="alwaha-home-season-card season-spring" data-season-file="bg-spring.webp" aria-label="عرض خلفية الربيع"><strong>الربيع</strong><span>✿</span></button>
+                    <button type="button" class="alwaha-home-season-card season-summer" data-season-file="bg-summer.webp" aria-label="عرض خلفية الصيف"><strong>الصيف</strong><span>☀</span></button>
+                    <button type="button" class="alwaha-home-season-card season-autumn" data-season-file="bg-autumn.webp" aria-label="عرض خلفية الخريف"><strong>الخريف</strong><span>🍂</span></button>
+                    <button type="button" class="alwaha-home-season-card season-winter" data-season-file="bg-winter.webp" aria-label="عرض خلفية الشتاء"><strong>الشتاء</strong><span>❄</span></button>
+                </div>
+            </section>
+        </div>
+
+        <div id="alwaha-home-legacy-heading" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h2 style="font-size:18px; color:#00ffff; margin:0;"><i class="fa-solid fa-house-chimney"></i> الرئيسية</h2>
 
         </div>
@@ -672,7 +720,7 @@ img,video,canvas{max-width:100%}
 
         <div id="internal-notification-center" style="display:none; background:rgba(20,20,30,0.95); border:1px solid #00ffff; border-radius:10px; margin-bottom:15px; overflow:hidden;"></div>
 
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px; margin-bottom:20px;">
+        <div id="alwaha-home-composer" class="alwaha-home-composer">
             <label for="home-post-textarea" style="display:block;color:#b9ccdd;font-size:11px;margin:0 0 6px;">اكتب منشورك أو سؤالك</label>
             <textarea id="home-post-textarea" maxlength="20000" placeholder="بماذا تفكر، أو ما هو سؤالك التقني اليوم؟" class="keyboard-target" style="width:100%; background:transparent; border:none; color:#fff; resize:vertical; min-height:70px; max-height:220px; font-size:13px; outline:none;"></textarea>
             <div id="home-post-image-preview-wrap" style="display:none;position:relative;margin:8px 0 10px;">
@@ -689,6 +737,14 @@ img,video,canvas{max-width:100%}
             </div>
         </div>
 
+
+        <nav class="alwaha-home-feature-grid" aria-label="اختصارات الواحة">
+            <button type="button" class="alwaha-home-feature feature-games" onclick="showSection('games-section',document.querySelector('.games-nav'))"><i class="fa-solid fa-gamepad"></i><strong>الألعاب</strong><small>متعة وتحديات</small></button>
+            <button type="button" class="alwaha-home-feature feature-profile" onclick="showSection('profile-section',document.querySelector('.profile-me'))"><i class="fa-solid fa-user"></i><strong>الملف الشخصي</strong><small>إدارة حسابك</small></button>
+            <button type="button" class="alwaha-home-feature feature-reels" onclick="showSection('reels-section',document.querySelector('.reels'))"><i class="fa-solid fa-clapperboard"></i><strong>الريلز</strong><small>مقاطع قصيرة</small></button>
+            <button type="button" class="alwaha-home-feature feature-chat" onclick="showSection('chat-section',document.querySelector('.chat'))"><i class="fa-solid fa-comments"></i><strong>الدردشات</strong><small>تواصل بحرية</small></button>
+            <button type="button" class="alwaha-home-feature feature-market" onclick="showSection('market-section',document.querySelector('.market-center'))"><i class="fa-solid fa-store"></i><strong>السوق</strong><small>تسوّق بذكاء</small></button>
+        </nav>
         <section id="alwaha-smart-assistant" aria-label="مساعد الواحة السياقي" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;margin:0 0 15px;border:1px solid rgba(103,232,249,.28);border-radius:14px;background:linear-gradient(125deg,rgba(18,44,64,.42),rgba(16,25,45,.28));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
             <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;color:#8bf4ff;font-size:11px;font-weight:800;margin-bottom:4px;"><i class="fa-solid fa-wand-magic-sparkles"></i> مساعد الواحة</div>
@@ -1016,10 +1072,19 @@ img,video,canvas{max-width:100%}
 
         <h4 style="color:#aaa;font-size:13px;margin:0 0 8px;">مظاهر بصرية قابلة للتوسع للتطبيق بالكامل</h4>
 <p style="color:#a9bfd2;font-size:10px;line-height:1.8;margin:0 0 12px;">اختر المظهر المناسب، ويمكن إضافة مظاهر جديدة وتخصيص ألوانها وخلفياتها دون تقييد قائمة التطوير. الخلفيات التي تُضاف إلى الأصول المحلية يمكن تجهيزها للعمل دون اتصال.</p>
-<div class="alwaha-theme-grid" style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:20px;">
-<button type="button" class="alwaha-theme-choice" data-theme-choice="oasis" aria-label="تفعيل ثيم الواحة الغامرة" aria-pressed="false" style="background:linear-gradient(125deg,rgba(111,230,196,.22),rgba(7,30,39,.94));" onclick="changeAppTheme('oasis')"><span class="theme-choice-icon">🌿</span><span class="theme-choice-copy"><span class="theme-choice-name">الواحة الغامرة</span><span class="theme-choice-description">طيف زمردي عميق وطبقات زجاجية وإضاءة هادئة</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
-<button type="button" class="alwaha-theme-choice" data-theme-choice="abyss" aria-label="تفعيل ثيم العالم الزجاجي" aria-pressed="false" style="background:linear-gradient(125deg,rgba(93,180,255,.24),rgba(6,23,43,.95));" onclick="changeAppTheme('abyss')"><span class="theme-choice-icon">🌊</span><span class="theme-choice-copy"><span class="theme-choice-name">العالم الزجاجي</span><span class="theme-choice-description">طيف أزرق كوني وواجهات زجاجية بتدرجات ضوئية</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
-<button type="button" class="alwaha-theme-choice" data-theme-choice="default" aria-label="تفعيل ثيم الواحة الأصلي المطوّر" aria-pressed="false" style="background:linear-gradient(125deg,rgba(236,120,177,.18),rgba(16,8,19,.96));" onclick="changeAppTheme('default')"><span class="theme-choice-icon">✨</span><span class="theme-choice-copy"><span class="theme-choice-name">الواحة الأصلية المطوّرة</span><span class="theme-choice-description">الطابع الداكن المعروف مع وضوح وتباين وترتيب أفضل</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
+<div class="alwaha-theme-grid alwaha-theme-pack-grid" style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:20px;">
+<article class="alwaha-theme-pack-card" data-theme-pack-card="default">
+<button type="button" class="alwaha-theme-choice" data-theme-choice="default" aria-label="تفعيل ثيم وهج الواحة" aria-pressed="false"><span class="theme-choice-icon">✨</span><span class="theme-choice-copy"><span class="theme-choice-name">وهج الواحة</span><span class="theme-choice-description">واجهة زرقاء بنفسجية بطبقات زجاجية وإضاءة تفاعلية.</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
+<p class="alwaha-theme-pack-status" data-theme-pack-status="default">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-action="default">تنزيل وحفظ على الجهاز</button><button type="button" data-theme-pack-remove="default" disabled>حذف الملفات</button></div>
+</article>
+<article class="alwaha-theme-pack-card" data-theme-pack-card="oasis">
+<button type="button" class="alwaha-theme-choice" data-theme-choice="oasis" aria-label="تفعيل ثيم حدائق الواحة" aria-pressed="false"><span class="theme-choice-icon">🌸</span><span class="theme-choice-copy"><span class="theme-choice-name">حدائق الواحة</span><span class="theme-choice-description">طبيعة نابضة وحدائق ومواسم ملوّنة مع واجهات زجاجية.</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
+<p class="alwaha-theme-pack-status" data-theme-pack-status="oasis">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-action="oasis">تنزيل وحفظ على الجهاز</button><button type="button" data-theme-pack-remove="oasis" disabled>حذف الملفات</button></div>
+</article>
+<article class="alwaha-theme-pack-card" data-theme-pack-card="abyss">
+<button type="button" class="alwaha-theme-choice" data-theme-choice="abyss" aria-label="تفعيل ثيم العالم البلوري" aria-pressed="false"><span class="theme-choice-icon">💎</span><span class="theme-choice-copy"><span class="theme-choice-name">العالم البلوري</span><span class="theme-choice-description">أزرق سماوي عميق وتوهجات بنفسجية وبطاقات مضيئة.</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
+<p class="alwaha-theme-pack-status" data-theme-pack-status="abyss">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-action="abyss">تنزيل وحفظ على الجهاز</button><button type="button" data-theme-pack-remove="abyss" disabled>حذف الملفات</button></div>
+</article>
 </div>
 
 
@@ -1401,7 +1466,7 @@ img,video,canvas{max-width:100%}
         async function registerAlwahaServiceWorker() {
             if (!('serviceWorker' in navigator)) return;
             try {
-                const registration = await navigator.serviceWorker.register('./sw.js?v=3.0.4-user-requests-20261120', { scope: './', updateViaCache: 'none' });
+                const registration = await navigator.serviceWorker.register('./sw.js?v=3.0.4-reference-home-theme-packs-20261218', { scope: './', updateViaCache: 'none' });
                 registration.update().catch(() => {});
                 registration.addEventListener('updatefound', () => {
                     const worker = registration.installing;
