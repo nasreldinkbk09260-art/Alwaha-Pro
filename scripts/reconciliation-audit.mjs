@@ -14,6 +14,7 @@ const kids = read('alwaha-kids-room.js');
 const vault = read('alwaha-local-vault.js');
 const experience = read('alwaha-experience.js');
 const themeCss = read('alwaha-theme-system.css');
+const themePacks = read('alwaha-theme-packs.js');
 const native = read('scripts/android/AlwahaAudioRoutePlugin.java');
 const workflow = read('.github/workflows/build-apk-aab-release.yml');
 const migrationGuard = read('.github/workflows/supabase-migrations.yml');
@@ -132,7 +133,10 @@ check('base themes stay available while new themes can register without a fixed 
   html.includes('grid.appendChild(button)') &&
   themeCss.includes('body[data-alwaha-theme="oasis"] #alwaha-theme-backdrop') &&
   themeCss.includes('body[data-alwaha-theme="abyss"] #alwaha-theme-backdrop') &&
-  !themeCss.includes('bg-aurora.webp') && !themeCss.includes('bg-underwater.webp') &&
+  themeCss.includes(\"url('./assets/backgrounds/bg-aurora.webp')\") &&
+  themeCss.includes(\"url('./assets/backgrounds/bg-underwater.webp')\") &&
+  themePacks.includes(\"DB_NAME = 'alwaha-theme-packs-v1'\") &&
+  themePacks.includes('safeStorageGet') && themePacks.includes('alwaha_theme_season') &&
   html.includes('alwaha:themechange'));
 check('theme/nav motion respects reduced-motion and data-saver while UI sound remains independently configurable',
   experience.includes('function motionAllowed()') &&
