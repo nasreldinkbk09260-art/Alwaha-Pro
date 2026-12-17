@@ -20,7 +20,7 @@ check('reference-led premium home shell is present', home.includes('id="alwaha-h
 check('brand header uses the actual app logo and RTL layout', home.includes('src="./icon.png"') && home.includes('class="alwaha-home-header"') && html.includes('dir="rtl"'));
 check('hero contains real call-to-action and live navigation handler',
   home.includes('class="alwaha-home-hero"') &&
-  home.includes('onclick="showSection(\\'market-section\\',document.querySelector(\\'.market-center\\'))"') &&
+  home.includes("onclick=\"showSection('market-section',document.querySelector('.market-center'))\"") &&
   names.has('showSection'));
 check('three installable theme cards are rendered on the home screen',
   ['default','oasis','abyss'].every(id => home.includes('data-home-theme-status="' + id + '"') &&
@@ -65,7 +65,7 @@ check('legacy app navigation remains present and unchanged',
 check('visuals are rendered from real controls and local backgrounds, not a static screenshot',
   !/data:image\/(?:png|jpeg|webp);base64,/.test(home) &&
   !home.includes('background-image:url("./reference-home.png")') &&
-  css.includes('url(\\'./assets/backgrounds/bg-'));
+  css.includes("url('./assets/backgrounds/bg-")
 
 console.log('HOME_VISUAL_AUDIT=' + (failures ? 'FAIL' : 'PASS') + ' (' + (14 - failures) + '/14)');
 if (failures) process.exit(1);
