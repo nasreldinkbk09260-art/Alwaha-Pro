@@ -1445,7 +1445,9 @@ img,video,canvas{max-width:100%}
                 setTimeout(() => triggerToastNotification("تم تحديث التطبيق للإصدار 3.0.4 بنجاح!", "success"), 1000);
             }
             const savedTheme = localStorage.getItem('alwaha_theme');
-            if(savedTheme) changeAppTheme(savedTheme, false);
+            // Keep the built-in UI untouched until the local theme pack manager verifies
+            // that any previously selected optional theme is actually installed on this device.
+            if(!savedTheme || savedTheme === 'default') changeAppTheme('default', false);
         })();
 
         let deferredPrompt;
@@ -1663,7 +1665,7 @@ img,video,canvas{max-width:100%}
                 state.textContent = 'اضغط للتفعيل';
                 copy.append(title, description, state);
                 button.append(icon, copy);
-                button.addEventListener('click', () => changeAppTheme(id));
+                if (!button.hasAttribute('data-theme-pack-action')) button.addEventListener('click', () => changeAppTheme(id));
                 grid.appendChild(button);
             }
             if (button) {
