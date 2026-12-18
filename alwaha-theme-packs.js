@@ -7,31 +7,44 @@
   const STORE_META = 'meta';
   const MAX_ASSET_BYTES = 3 * 1024 * 1024;
   const MAX_PACK_BYTES = 10 * 1024 * 1024;
-  const PACK_VERSION = '3.0.4-local-pack-1';
+  const PACK_VERSION = '3.0.4-reference-matched-packs-20261218-v1';
+  const SHARED_REFERENCE_ASSETS = [
+    'home-theme-wallpaper-atlas.webp',
+    'home-theme-hero-atlas.webp',
+    'home-theme-gallery-atlas.webp',
+    'home-story-waterfall.webp',
+    'home-story-city.webp',
+    'home-story-summer.webp',
+    'home-story-winter.webp',
+    'home-story-autumn.webp',
+    'home-story-spring.webp'
+  ];
   const SEASONS = {
-    spring: { file: 'bg-spring.webp', label: 'الربيع' },
-    summer: { file: 'bg-summer.webp', label: 'الصيف' },
-    autumn: { file: 'bg-autumn.webp', label: 'الخريف' },
-    winter: { file: 'bg-winter.webp', label: 'الشتاء' }
+    waterfall: { file: 'home-story-waterfall.webp', label: 'الطبيعة' },
+    city: { file: 'home-story-city.webp', label: 'المدينة' },
+    summer: { file: 'home-story-summer.webp', label: 'الصيف' },
+    winter: { file: 'home-story-winter.webp', label: 'الشتاء' },
+    autumn: { file: 'home-story-autumn.webp', label: 'الخريف' },
+    spring: { file: 'home-story-spring.webp', label: 'الربيع' }
   };
   const PACKS = {
     default: {
       id: 'default', name: 'وهج الواحة', emoji: '✨',
-      description: 'هوية زرقاء بنفسجية بطبقات زجاجية وإضاءة تفاعلية.',
-      primary: 'bg-nebula.webp',
-      assets: ['bg-nebula.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+      description: 'تخطيط ليلي سينمائي، حديقة مضيئة، شريط مشاهد وصناديق زجاجية.',
+      primary: 'home-theme-wallpaper-atlas.webp',
+      assets: [...SHARED_REFERENCE_ASSETS, 'bg-nebula.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
     },
     oasis: {
       id: 'oasis', name: 'حدائق الواحة', emoji: '🌸',
-      description: 'طبيعة نابضة وحدائق ومواسم ملوّنة مع واجهات زجاجية.',
-      primary: 'bg-aurora.webp',
-      assets: ['bg-aurora.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+      description: 'تخطيط حدائق الواحة بشبكة بطاقات 3×2 وخلفية جبلية مزهرة.',
+      primary: 'home-theme-wallpaper-atlas.webp',
+      assets: [...SHARED_REFERENCE_ASSETS, 'bg-aurora.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
     },
     abyss: {
       id: 'abyss', name: 'العالم البلوري', emoji: '💎',
-      description: 'أزرق سماوي عميق وتوهجات بنفسجية وبطاقات مضيئة.',
-      primary: 'bg-underwater.webp',
-      assets: ['bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+      description: 'لوحة معلومات زجاجية، شريط بحث، شلالات وبطاقات مضيئة.',
+      primary: 'home-theme-wallpaper-atlas.webp',
+      assets: [...SHARED_REFERENCE_ASSETS, 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
     }
   };
 
@@ -220,12 +233,16 @@
     if (!backdrop) return false;
     backdrop.classList.add('alwaha-theme-backdrop-active');
     backdrop.dataset.theme = id;
-    const overlay = id === 'oasis' ? 'linear-gradient(135deg,rgba(3,30,50,.36),rgba(6,13,39,.55))' :
-      id === 'abyss' ? 'linear-gradient(135deg,rgba(2,24,54,.48),rgba(12,10,48,.58))' :
-      'linear-gradient(135deg,rgba(4,13,43,.52),rgba(25,9,52,.50))';
+    const overlay = id === 'oasis' ? 'linear-gradient(135deg,rgba(4,29,58,.24),rgba(4,20,48,.36))' :
+      id === 'abyss' ? 'linear-gradient(135deg,rgba(2,20,47,.40),rgba(7,13,43,.50))' :
+      'linear-gradient(135deg,rgba(3,8,31,.48),rgba(12,7,38,.48))';
+    const atlas = chosenFile === 'home-theme-wallpaper-atlas.webp';
+    const wallpaperPosition = id === 'default' ? '0%' : id === 'oasis' ? '50%' : '100%';
     backdrop.style.setProperty('background-image', overlay + ',url("' + objectUrl + '")', 'important');
-    backdrop.style.setProperty('background-position', 'center center', 'important');
-    backdrop.style.setProperty('background-size', 'cover', 'important');
+    backdrop.style.setProperty('background-position', atlas ? 'center center,center ' + wallpaperPosition : 'center center,center center', 'important');
+    backdrop.style.setProperty('background-size', atlas ? 'cover,100% 300%' : 'cover,cover', 'important');
+    backdrop.style.setProperty('background-repeat', 'no-repeat,no-repeat', 'important');
+    backdrop.dataset.wallpaperAtlas = atlas ? 'true' : 'false';
     activeSeasonFile = file || '';
     safeStorageSet('alwaha_theme_season', file || '');
     document.body.dataset.alwahaThemeWallpaper = chosenFile;
@@ -393,6 +410,12 @@
     getInstalled,
     applyWallpaper,
     updateCards,
+    cycleTheme: async () => {
+      const order = ['default', 'oasis', 'abyss'];
+      const current = safeStorageGet('alwaha_theme', 'default');
+      const next = order[(Math.max(0, order.indexOf(current)) + 1) % order.length];
+      return await activateFromPicker(next);
+    },
     restore
   });
 
