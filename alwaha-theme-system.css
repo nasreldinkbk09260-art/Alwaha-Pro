@@ -306,3 +306,18 @@ body:not([data-alwaha-theme]) .app-section .muted,
 body:not([data-alwaha-theme]) .app-section .text-muted{color:var(--wa-muted)!important;}
 body:not([data-alwaha-theme]) .alwaha-home-hero h1{color:#fff!important;}
 body:not([data-alwaha-theme]) .alwaha-home-feature-grid .alwaha-home-feature{border-color:var(--wa-border)!important;}
+
+
+/* Image previews are populated from the locally installed IndexedDB pack only. */
+.alwaha-theme-choice .theme-choice-preview{
+ display:block;flex:0 0 74px;width:74px;height:68px;min-width:74px;
+ border:1px solid rgba(255,255,255,.32);border-radius:11px;
+ background-color:rgba(4,16,38,.75);background-size:cover;background-position:center;
+ box-shadow:0 4px 14px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.20);
+}
+.alwaha-theme-choice .theme-choice-preview[hidden]{display:none!important;}
+.alwaha-theme-choice .theme-choice-icon{flex:0 0 30px!important;width:30px!important;}
+@media(max-width:390px){
+ .alwaha-theme-choice .theme-choice-preview{flex-basis:60px;width:60px;min-width:60px;height:62px;}
+ .alwaha-theme-choice .theme-choice-copy{gap:2px;}
+}
