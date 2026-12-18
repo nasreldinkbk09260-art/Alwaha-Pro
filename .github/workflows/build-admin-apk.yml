@@ -58,6 +58,11 @@ jobs:
           set -euo pipefail
           npx cap add android
           npx cap sync android
+      - name: Test Gradle Maven mirror configuration
+        working-directory: admin-app
+        run: |
+          set -euo pipefail
+          python3 ../scripts/gradle-maven-mirror-runtime-test.py
       - name: Configure Google-hosted Maven Central mirror
         working-directory: admin-app
         run: |
@@ -100,19 +105,20 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x ./gradlew
-          success=false
-          for attempt in 1 2 3; do
-            if ./gradlew --no-daemon --max-workers=2 assembleRelease bundleRelease; then
-              success=true
-              break
-            fi
-            if [[ "$attempt" -lt 3 ]]; then
-              delay=$((attempt * 15))
-              echo "Admin Gradle dependency/build request failed; retrying after ${delay}s (attempt $((attempt + 1))/3)."
-              sleep "$delay"
-            fi
-          done
-          [[ "$success" == true ]] || { echo "Admin Android build failed after bounded retries." >&2; exit 1; }
+          run_gradle_with_retries() {
+            for attempt in 1 2 3; do
+              if ./gradlew "$@" --no-daemon --max-workers=2; then
+                return 0
+              fi
+              if [[ "$attempt" -lt 3 ]]; then
+                delay=$((attempt * 15))
+                echo "Admin Gradle dependency/build request failed; retrying after ${delay}s (attempt $((attempt + 1))/3)."
+                sleep "$delay"
+              fi
+            done
+            return 1
+          }
+          run_gradle_with_retries assembleRelease bundleRelease
           APK=app/build/outputs/apk/release/app-release.apk
           AAB=app/build/outputs/bundle/release/app-release.aab
           test -s "$APK"; test -s "$AAB"
