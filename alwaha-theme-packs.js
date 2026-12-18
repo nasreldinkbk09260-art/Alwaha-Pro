@@ -389,6 +389,7 @@
       const action = document.querySelector('[data-theme-pack-action="' + id + '"]');
       const remove = document.querySelector('[data-theme-pack-remove="' + id + '"]');
       const choice = document.querySelector('[data-theme-choice="' + id + '"]');
+      const preview = document.querySelector('[data-theme-preview="' + id + '"]');
       const active = activeId === id;
       if (status) status.textContent = meta ?
         ('محفوظ على هذا الجهاز • ' + (Number(meta.bytes || 0) / 1024).toFixed(0) + ' كيلوبايت') : 'غير منزّل — التنزيل مطلوب مرة واحدة';
@@ -400,6 +401,22 @@
         choice.setAttribute('aria-pressed', active ? 'true' : 'false');
         const state = choice.querySelector('.theme-choice-state');
         if (state) state.textContent = active ? 'المظهر النشط' : (meta ? 'مثبّت — جاهز للتطبيق' : 'يتطلب التنزيل أولاً');
+      }
+      if (preview) {
+        if (meta) {
+          const previewBlob = await getPackBlob(id, PACKS[id].primary).catch(() => null);
+          if (previewBlob) {
+            const previewUrl = getObjectUrlFor(id, PACKS[id].primary, previewBlob);
+            preview.style.backgroundImage = 'linear-gradient(145deg,rgba(2,10,27,.10),rgba(2,10,27,.38)),url("' + previewUrl + '")';
+            preview.hidden = false;
+          } else {
+            preview.style.removeProperty('background-image');
+            preview.hidden = true;
+          }
+        } else {
+          preview.style.removeProperty('background-image');
+          preview.hidden = true;
+        }
       }
       if (remove) {
         remove.disabled = !meta || !!installPromise;
