@@ -7,36 +7,24 @@
   const STORE_META = 'meta';
   const MAX_ASSET_BYTES = 3 * 1024 * 1024;
   const MAX_PACK_BYTES = 10 * 1024 * 1024;
-  const PACK_VERSION = '3.0.4-four-theme-library-20261218-v5';
+  const PACK_VERSION = '3.0.4-jannat-single-theme-20261218-v1';
   const SEASONS = {
-    waterfall: { file: 'bg-underwater.webp', label: 'الشلالات' },
+    waterfall: { file: 'theme-glow.webp', label: 'الحدائق' },
     aurora: { file: 'bg-aurora.webp', label: 'الشفق' },
-    summer: { file: 'bg-summer.webp', label: 'الصيف' },
-    winter: { file: 'bg-winter.webp', label: 'الشتاء' },
-    autumn: { file: 'bg-autumn.webp', label: 'الخريف' },
-    spring: { file: 'bg-spring.webp', label: 'الربيع' }
+    summer: { file: 'theme-glow-hero.webp', label: 'المدينة المضيئة' },
+    winter: { file: 'bg-moonlit.webp', label: 'ليلة القمر' },
+    autumn: { file: 'bg-nebula.webp', label: 'المجرة البنفسجية' },
+    spring: { file: 'bg-underwater.webp', label: 'الأعماق الزرقاء' }
   };
-  // The built-in default is deliberately not a downloadable pack.
-  // Only these three optional visual worlds are installed into local IndexedDB.
-  const SCENERY_ASSETS = ['bg-nebula.webp', 'bg-aurora.webp', 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp'];
+  // The built-in default remains untouched and is never packaged or downloaded.
+  // Jannat stores only the existing detailed artwork; flat seasonal illustrations are excluded.
+  const SCENERY_ASSETS = ['bg-aurora.webp', 'bg-moonlit.webp', 'bg-nebula.webp', 'bg-underwater.webp'];
   const PACKS = {
     glow: {
-      id: 'glow', name: 'وهج الواحة', emoji: '✨',
-      description: 'مدينة مضيئة على بحيرة ليلية، أزهار وردية وانعكاسات زرقاء.',
+      id: 'glow', name: 'جنّات', emoji: '🌺',
+      description: 'حدائق مضيئة وبحيرات ومدينة زهرية، مع مشاهد ليلية غامرة وطبقات زجاجية.',
       primary: 'theme-glow.webp', hero: 'theme-glow-hero.webp',
       assets: ['theme-glow.webp', 'theme-glow-hero.webp', ...SCENERY_ASSETS]
-    },
-    oasis: {
-      id: 'oasis', name: 'حدائق الواحة', emoji: '🌸',
-      description: 'جبال مكسوة بالثلوج وشلالات وبحيرة وحدائق زهرية.',
-      primary: 'theme-oasis.webp', hero: 'theme-oasis-hero.webp',
-      assets: ['theme-oasis.webp', 'theme-oasis-hero.webp', ...SCENERY_ASSETS]
-    },
-    abyss: {
-      id: 'abyss', name: 'العالم البلوري', emoji: '💎',
-      description: 'شلال متدفق وجبال زرقاء ومياه فيروزية وطبقات زجاجية.',
-      primary: 'theme-abyss.webp', hero: 'theme-abyss-hero.webp',
-      assets: ['theme-abyss.webp', 'theme-abyss-hero.webp', ...SCENERY_ASSETS]
     }
   };
 
