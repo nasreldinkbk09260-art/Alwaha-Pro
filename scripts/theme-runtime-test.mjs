@@ -15,7 +15,7 @@ if (!match) throw new Error('Could not locate the actual application theme funct
 const stored = new Map();
 const classes = new Set();
 let classMutations = 0;
-const themeIds = ['default','glow','oasis','abyss'];
+const themeIds = ['default','glow'];
 const themeButtons = themeIds.map(id => ({
   dataset: { themeChoice: id },
   attrs: { 'aria-pressed': 'false' },
@@ -65,12 +65,12 @@ if (!html.includes('<meta name="theme-color" content="#0b0f19">')) throw new Err
 if (!html.includes('data-theme-choice="default"') || !html.includes('data-theme-reset-default')) throw new Error('Built-in default theme and its return button must remain available.');
 if (html.includes('data-theme-pack-action="default"')) throw new Error('The built-in default must never be downloadable.');
 
-for (const id of ['glow','oasis','abyss']) {
+for (const id of ['glow']) {
   if (!referenceCss.includes('body[data-alwaha-theme="' + id + '"]')) throw new Error('Missing complete reference layout for ' + id);
   if (!referenceCss.includes('body[data-alwaha-theme="' + id + '"] .alwaha-home-feature-grid')) throw new Error('Missing theme-specific feature layout for ' + id);
   if (!packs.includes(id + ': {')) throw new Error('Missing local pack ' + id);
 }
-for (const wallpaper of ['theme-glow.webp','theme-oasis.webp','theme-abyss.webp']) {
+for (const wallpaper of ['theme-glow.webp']) {
   const source = fs.readFileSync('assets/themes/' + wallpaper);
   if (source.length < 1000 || source.subarray(0,4).toString('ascii') !== 'RIFF' ||
       source.subarray(8,12).toString('ascii') !== 'WEBP') {
@@ -80,7 +80,7 @@ for (const wallpaper of ['theme-glow.webp','theme-oasis.webp','theme-abyss.webp'
   if (sw.includes(wallpaper)) throw new Error('Optional wallpaper must not be automatically precached: ' + wallpaper);
 }
 
-for (const hero of ['theme-glow-hero.webp','theme-oasis-hero.webp','theme-abyss-hero.webp']) {
+for (const hero of ['theme-glow-hero.webp']) {
   const source = fs.readFileSync('assets/themes/' + hero);
   if (source.length < 1000 || source.subarray(0,4).toString('ascii') !== 'RIFF' ||
       source.subarray(8,12).toString('ascii') !== 'WEBP') {
@@ -89,9 +89,9 @@ for (const hero of ['theme-glow-hero.webp','theme-oasis-hero.webp','theme-abyss-
   if (!packs.includes(hero)) throw new Error('Theme hero missing from downloadable pack: ' + hero);
   if (sw.includes(hero)) throw new Error('Optional hero must not be automatically precached: ' + hero);
 }
-for (const file of ['bg-nebula.webp','bg-aurora.webp','bg-underwater.webp','bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp']) {
+for (const file of ['bg-nebula.webp','bg-aurora.webp','bg-underwater.webp','bg-moonlit.webp']) {
   if (!fs.existsSync('assets/backgrounds/' + file)) throw new Error('Missing bundled scenery asset: ' + file);
-  if (!sw.includes("'./assets/backgrounds/" + file + "'")) throw new Error('Existing scenery asset must remain available offline: ' + file);
+  if (!packs.includes(file)) throw new Error('Jannat must include existing detailed scenery asset: ' + file);
 }
 if (!referenceCss.includes('prefers-reduced-motion:reduce')) throw new Error('Reduced-motion support is missing.');
 if (!referenceCss.includes('body.alwaha-data-saver')) throw new Error('Data saver support is missing.');
@@ -116,12 +116,12 @@ for (const id of ['glow','oasis','abyss']) {
 }
 const eventsBeforeNoop=events.length;
 const mutationsBeforeNoop=classMutations;
-context.changeAppTheme('abyss',false);
+context.changeAppTheme('glow',false);
 if (events.length!==eventsBeforeNoop || classMutations!==mutationsBeforeNoop) throw new Error('Selecting an already active theme should be a no-op.');
 
 for (const [legacy,expected] of [
-  ['nature','oasis'],['spring','oasis'],['summer','oasis'],['autumn','oasis'],
-  ['tech','abyss'],['winter','abyss'],['soft','default'],['nebula','glow'],['cosmic','glow']
+  ['nature','glow'],['spring','glow'],['summer','glow'],['autumn','glow'],
+  ['tech','glow'],['winter','glow'],['oasis','glow'],['abyss','glow'],['soft','default'],['nebula','glow'],['cosmic','glow']
 ]) {
   if (context.changeAppTheme(legacy,false)!==expected || stored.get('alwaha_theme')!==expected) {
     throw new Error('Legacy theme migration failed: ' + legacy);
@@ -137,4 +137,4 @@ if (context.changeAppTheme('default',false)!=='default' || Object.prototype.hasO
 if (context.changeAppTheme('not-installed',false)!=='default' || stored.get('alwaha_theme')!=='default') {
   throw new Error('Invalid theme fallback to built-in default failed.');
 }
-console.log('THEME_RUNTIME_AUDIT=PASS (built-in default, 3 optional themes, registry, local WebP wallpaper and hero isolation, local previews, layout handlers, persistence, legacy migration, fixed host chrome)');
+console.log('THEME_RUNTIME_AUDIT=PASS (built-in default, 1 optional theme (Jannat), registry, local WebP wallpaper and hero isolation, local previews, layout handlers, persistence, legacy migration, fixed host chrome)');
