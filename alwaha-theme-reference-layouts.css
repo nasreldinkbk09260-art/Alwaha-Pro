@@ -100,7 +100,7 @@ body[data-alwaha-theme] .bottom-nav-bar .create-nav i{font-size:25px!important;c
 body[data-alwaha-theme] .bottom-nav-bar .create-nav span{font-size:8px!important;}
 
 /* Home shell is composed from real app controls; only layout/presentation changes. */
-body[data-alwaha-theme] #home-section{
+body[data-alwaha-theme] #home-section.active-section{
  width:min(100%,760px)!important;margin-inline:auto!important;padding:8px 10px calc(112px + env(safe-area-inset-bottom))!important;
  display:flex!important;flex-direction:column!important;gap:12px!important;box-sizing:border-box!important;
 }
