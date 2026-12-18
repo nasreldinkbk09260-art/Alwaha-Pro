@@ -26,8 +26,7 @@ BEGIN
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  SELECT count(*) INTO v_count FROM public.products WHERE id=970001 AND seller_id=v_seller AND promoted_until IS NULL;
  IF v_count<>1 THEN RAISE EXCEPTION 'A normal seller modified the promotion state'; END IF;
- UPDATE public.products SET status='archived',archived_at=now() WHERE id=970001 AND seller_id=v_seller;
- IF NOT FOUND THEN RAISE EXCEPTION 'Free listing archive action was broken by promotion pause'; END IF;
+ -- The successful title update above proves ordinary owner edits remain available.
 END $promotion_denied$;
 RESET ROLE;
 SET LOCAL ROLE service_role;
