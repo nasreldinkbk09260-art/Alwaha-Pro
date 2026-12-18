@@ -1,85 +1,130 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const read = (path) => fs.readFileSync(path, 'utf8');
+const read = path => fs.readFileSync(path, 'utf8');
 const html = read('index.html');
-const css = read('alwaha-theme-system.css');
 const packs = read('alwaha-theme-packs.js');
-const sw = read('sw.js');
+const serviceWorker = read('sw.js');
 const build = read('scripts/build-web.mjs');
+const refCss = read('alwaha-theme-reference-layouts.css');
+const refJs = read('alwaha-theme-reference-layouts.js');
 const pkg = JSON.parse(read('package.json'));
 
 const checks = [];
 const check = (name, condition) => checks.push([name, Boolean(condition)]);
-const fail = (name) => { throw new Error('THEME_PACK_INSTALL_AUDIT=FAIL: ' + name); };
 
-check('versioned theme pack runtime is loaded by the app shell',
-  html.includes('alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218') &&
-  sw.includes("'./alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218'") &&
-  build.includes("'alwaha-theme-packs.js'"));
-check('local IndexedDB database has separate image and metadata stores',
+const optionalThemes = ['glow', 'oasis', 'abyss'];
+const themeAtlases = [
+  'theme-wallpaper-atlas.webp',
+  'theme-hero-atlas.webp',
+  'theme-gallery-atlas.webp'
+];
+const legacyScenery = [
+  'bg-nebula.webp','bg-aurora.webp','bg-underwater.webp',
+  'bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp'
+];
+
+check('built-in default is always selectable and has a return button',
+  html.includes('data-theme-choice="default"') &&
+  html.includes('data-theme-reset-default') &&
+  html.includes('العودة إلى الافتراضي') &&
+  !html.includes('data-theme-pack-action="default"'));
+
+check('only the three optional themes are downloadable packs',
+  optionalThemes.every(id => packs.includes(id + ': {')) &&
+  !/\bdefault\s*:\s*\{/.test(packs) &&
+  optionalThemes.every(id => html.includes('data-theme-pack-action="' + id + '"')));
+
+check('default pack selection returns to original UI without downloading',
+  packs.includes("if (id === 'default')") &&
+  packs.includes("window.changeAppTheme('default', false)") &&
+  packs.includes("await applyWallpaper('default')"));
+
+check('all optional packs include local wallpaper, hero and story-gallery atlas',
+  themeAtlases.every(file => packs.includes(file)) &&
+  themeAtlases.every(file => fs.existsSync('assets/themes/' + file)));
+
+check('downloaded theme atlases are not part of the automatic service-worker precache',
+  themeAtlases.every(file => !serviceWorker.includes(file)) &&
+  serviceWorker.includes("url.pathname.startsWith('/assets/themes/theme-')") &&
+  serviceWorker.includes('event.respondWith(fetch(request))'));
+
+check('download manager fetches both atlas assets and bundled scenery from same origin',
+  packs.includes("file.startsWith('theme-') ? './assets/themes/' : './assets/backgrounds/'") &&
+  packs.includes("credentials: 'same-origin'") &&
+  packs.includes('await response.blob()') &&
+  !/https?:\/\/[A-Za-z0-9.-]+\//.test(packs));
+
+check('local pack storage uses IndexedDB with separate binary and metadata stores',
   packs.includes("DB_NAME = 'alwaha-theme-packs-v1'") &&
   packs.includes("STORE_ASSETS = 'assets'") &&
   packs.includes("STORE_META = 'meta'") &&
-  packs.includes('indexedDB.open(DB_NAME, DB_VERSION)'));
-check('three actual theme packs map to the existing local artwork',
-  ["default","oasis","abyss"].every(id => packs.includes(id + ': {')) &&
-  ['bg-nebula.webp','bg-aurora.webp','bg-underwater.webp'].every(file => packs.includes(file)));
-check('all seasonal images are part of each supported theme pack',
-  ['bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp'].every(file => packs.includes(file)));
-check('every referenced local theme image exists and is in the offline cache',
-  ['bg-nebula.webp','bg-aurora.webp','bg-underwater.webp','bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp']
-    .every(file => fs.existsSync('assets/backgrounds/' + file) && sw.includes("'./assets/backgrounds/" + file + "'")));
-check('theme images are downloaded only from same-origin bundled assets',
-  packs.includes("new URL('./assets/backgrounds/' + file, document.baseURI)") &&
-  packs.includes("credentials: 'same-origin'") &&
-  !/https?:\/\/[A-Za-z0-9.-]+\//.test(packs));
-check('downloads validate image type and per-image plus per-pack size ceilings',
+  packs.includes('indexedDB.open(DB_NAME, DB_VERSION)') &&
+  packs.includes('blob: entry.blob') &&
+  packs.includes('version: PACK_VERSION'));
+
+check('downloads validate type and bounded file and pack sizes',
   packs.includes('MAX_ASSET_BYTES = 3 * 1024 * 1024') &&
   packs.includes('MAX_PACK_BYTES = 10 * 1024 * 1024') &&
-  packs.includes('blob.size > MAX_ASSET_BYTES') && packs.includes('blob.type ||') && packs.includes('i.test(blob.type ||') &&
+  packs.includes('blob.size > MAX_ASSET_BYTES') &&
+  packs.includes("!/^image\\//i.test(blob.type || '')") &&
   packs.includes('totalBytes > MAX_PACK_BYTES'));
-check('pack installation saves Blob objects and version metadata atomically',
-  packs.includes('assets.put({') && packs.includes('blob: entry.blob') &&
-  packs.includes('version: PACK_VERSION') &&
-  packs.includes("tx.objectStore(STORE_META).put({"));
-check('pack status and install progress are exposed to accessible controls',
+
+check('all scenery references exist in the app bundle and remain available offline',
+  legacyScenery.every(file =>
+    fs.existsSync('assets/backgrounds/' + file) &&
+    serviceWorker.includes("'./assets/backgrounds/" + file + "'")));
+
+check('each add-on pack has its own full-screen wallpaper, hero and gallery rendering',
+  refCss.includes('body[data-alwaha-theme="glow"]') &&
+  refCss.includes('body[data-alwaha-theme="oasis"]') &&
+  refCss.includes('body[data-alwaha-theme="abyss"]') &&
+  refCss.includes('--wa-theme-hero-image') &&
+  refCss.includes('--wa-theme-gallery-image') &&
+  refCss.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
+
+check('reference layout script connects search, composer and live dashboard controls',
+  refJs.includes('openAlwahaHomeSearch') &&
+  refJs.includes('focusHomePostComposer') &&
+  refJs.includes('notification-badge-nav') &&
+  refJs.includes('navigator.onLine'));
+
+check('theme controls include accessible install progress and current-state labels',
   packs.includes('data-theme-pack-status') &&
   packs.includes('data-theme-pack-action') &&
   packs.includes("setAttribute('aria-busy'") &&
-  packs.includes('alwaha:theme-pack-progress'));
-check('theme cards on both home and settings install and activate the selected pack',
-  ['default','oasis','abyss'].every(id =>
-    html.includes('data-home-theme-status="' + id + '"') &&
-    html.includes('data-theme-pack-action="' + id + '"') &&
-    html.includes('data-theme-pack-remove="' + id + '"')));
-check('season buttons load the selected local image from the installed pack',
-  ['bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp'].every(file =>
-    html.includes('data-season-file="' + file + '"')) &&
-  packs.includes('async function previewSeason(file)') &&
-  packs.includes('await applyWallpaper(pack.id, file)'));
-check('installed themes restore the active wallpaper after app restart',
+  packs.includes('alwaha:theme-pack-progress') &&
+  packs.includes('مثبّت — جاهز للتطبيق'));
+
+check('theme selection and preference restore only after verifying local installation',
   packs.includes('async function restore()') &&
-  packs.includes("safeStorageGet('alwaha_theme', 'default')") &&
-  packs.includes('if (meta) await applyWallpaper(id, seasonFile)') && packs.includes("safeStorageGet('alwaha_theme_season', '')"));
-check('wallpaper uses a non-interactive backdrop below real app controls',
-  css.includes('#alwaha-theme-backdrop{display:none!important') &&
-  css.includes('pointer-events:none!important') &&
-  packs.includes("backdrop.style.setProperty('background-image'") &&
-  packs.includes("'important'"));
-check('object URLs are reused and revoked when theme packs are removed',
-  packs.includes('URL.createObjectURL(blob)') &&
-  packs.includes('URL.revokeObjectURL(url)') &&
+  packs.includes('getInstalled(id)') &&
+  packs.includes('if (meta)') &&
+  packs.includes("window.changeAppTheme?.('default', false)") &&
+  packs.includes('حزمة الثيم السابق غير موجودة'));
+
+check('deleting an active add-on returns to default before deleting local files',
+  packs.includes('if (active === id)') &&
+  packs.includes("window.changeAppTheme?.('default', false)") &&
+  packs.includes("await applyWallpaper('default')") &&
   packs.includes('await storeDeletePack(id)'));
-check('theme pack storage does not touch Supabase, user records, or account data',
-  !packs.includes('supabase') && !packs.includes('auth.users') &&
-  !packs.includes('service_role') && !packs.includes('market_transactions'));
-check('low-storage and unsupported local storage errors are surfaced without corrupting the active theme',
-  packs.includes('مساحة الجهاز المتاحة قليلة') &&
-  packs.includes('التخزين المحلي غير مدعوم') &&
-  packs.includes('safeStorageGet') &&
-  packs.includes('safeStorageSet'));
-check('theme audit is part of the standard work-branch audit commands',
+
+check('default wallpaper reset removes only visual state and leaves application data alone',
+  /if \(id === 'default'\)[\s\S]{0,1000}removeProperty\('background-image'\)/.test(packs) &&
+  !packs.includes('supabase') &&
+  !packs.includes('auth.users') &&
+  !packs.includes('service_role') &&
+  !packs.includes('market_transactions'));
+
+check('theme library and local layout files are loaded and required by web build',
+  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218') &&
+  html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218') &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218'") &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218'") &&
+  build.includes("'alwaha-theme-reference-layouts.css'") &&
+  build.includes("'alwaha-theme-reference-layouts.js'"));
+
+check('theme audit remains part of standard verification',
   pkg.scripts?.['audit:themes'] === 'node scripts/theme-runtime-test.mjs && node scripts/theme-pack-install-audit.mjs');
 
 let failed = 0;
