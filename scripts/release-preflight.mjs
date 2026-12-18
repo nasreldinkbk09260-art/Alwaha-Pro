@@ -6,6 +6,15 @@ const html=read('index.html'), games=read('games.js'), pkg=JSON.parse(read('pack
 const updateChecker=read('alwaha-update-checker.mjs'), updateEntry=read('scripts/alwaha-update-checker-entry.mjs'), updateAudit=read('scripts/update-checker-audit.mjs');
 if(!html.includes('alwaha-update-checker.js?v=3.0.4-beta-distribution-repo-20261129')||!read('sw.js').includes("'./alwaha-update-checker.js'")||!updateEntry.includes("@capacitor/app")||!updateChecker.includes("releases?per_page=20")||!updateChecker.includes("Alwaha-Pro-Distribution")||!updateChecker.includes("Alwaha-Pro-Android.apk")||!updateChecker.includes("appStateChange")||!updateChecker.includes("window.open(url")||!updateAudit.includes('UPDATE_CHECKER_AUDIT=PASS'))fail('Public beta update checker or regression audit is incomplete.');
 if(!pkg.scripts?.['audit:update'])fail('Update checker audit is not registered.');
+const gradleMirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/';
+if (!gradleMirrorScript.includes(gradleMirrorUrl) ||
+    !gradleMirrorScript.includes('mavenCentral()') ||
+    !pagesWorkflow.includes('scripts/configure-gradle-maven-mirror.py') ||
+    !adminBuildWorkflow.includes('scripts/configure-gradle-maven-mirror.py') ||
+    !pagesWorkflow.includes('--max-workers=2') ||
+    !adminBuildWorkflow.includes('--max-workers=2') ||
+    !pagesWorkflow.includes('for attempt in 1 2 3') ||
+    !adminBuildWorkflow.includes('for attempt in 1 2 3')) fail('Android and admin Gradle builds must use a Maven Central mirror, canonical fallback, bounded workers, and bounded retries.');
 const pagesWorkflow=read('.github/workflows/build-apk-aab-release.yml');
 const cloudflareWebJob=pagesWorkflow.slice(pagesWorkflow.indexOf('  verify-web-build:'));
 if(!pagesWorkflow.includes('DISTRIBUTION_REPO_TOKEN')||!pagesWorkflow.includes('Alwaha-Pro-Distribution')||
@@ -231,6 +240,8 @@ if (!html.includes("supabaseClient.rpc('can_review_marketplace_product'")) fail(
 
 
 const themePacks = read('alwaha-theme-packs.js');
+const gradleMirrorScript = read('scripts/configure-gradle-maven-mirror.py');
+const adminBuildWorkflow = read('.github/workflows/build-admin-apk.yml');
 const themePackInstallAudit = read('scripts/theme-pack-install-audit.mjs');
 const homeVisualAudit = read('scripts/home-visual-audit.mjs');
 const approvedThemes=[...html.matchAll(/data-theme-choice="([^"]+)"/g)].map(m=>m[1]);
