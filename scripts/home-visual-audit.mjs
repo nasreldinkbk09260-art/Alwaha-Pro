@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 const html = fs.readFileSync('index.html','utf8');
 const css = fs.readFileSync('alwaha-theme-system.css','utf8');
 const experience = fs.readFileSync('alwaha-experience.js','utf8');
+const referenceCss = fs.readFileSync('alwaha-theme-reference-layouts.css','utf8');
+const themeLayoutJs = fs.readFileSync('alwaha-theme-reference-layouts.js','utf8');
 
 const start = html.indexOf('<section id="home-section"');
 const end = html.indexOf('<section id="market-section"', start);
@@ -24,12 +26,15 @@ check('hero contains real call-to-action and live navigation handler',
   names.has('openAlwahaHeroDiscovery') &&
   html.includes('function openAlwahaHeroDiscovery()') &&
   html.includes("search.focus({ preventScroll: true })"));
-check('three installable theme cards are rendered on the home screen',
-  ['default','oasis','abyss'].every(id => home.includes('data-home-theme-status="' + id + '"') &&
-    home.includes("activateFromPicker('" + id + "')")));
-check('four seasonal image cards use actual bundled assets',
-  ['spring','summer','autumn','winter'].every(season => home.includes('data-season-file="bg-' + season + '.webp"') &&
-    fs.existsSync('assets/backgrounds/bg-' + season + '.webp')));
+check('three optional theme downloads are shown while default remains a separate always-available choice',
+  ['glow','oasis','abyss'].every(id => home.includes('data-home-theme-status="' + id + '"') &&
+    home.includes("activateFromPicker('" + id + "')")) &&
+  html.includes('data-theme-choice="default"') &&
+  html.includes('data-theme-reset-default') &&
+  !html.includes('data-theme-pack-action="default"'));
+check('six local scene cards use actual bundled artwork',
+  ['underwater','aurora','spring','summer','autumn','winter'].every(scene => home.includes('data-season-file="bg-' + scene + '.webp"') &&
+    fs.existsSync('assets/backgrounds/bg-' + scene + '.webp')));
 check('five feature shortcuts route to existing app sections',
   ['games-section','profile-section','reels-section','chat-section','market-section'].every(id => home.includes("'" + id + "'")) &&
   ['.games-nav','.profile-me','.reels','.chat','.market-center'].every(selector => home.includes("document.querySelector('" + selector + "')")));
@@ -49,16 +54,16 @@ check('home theme design has responsive layouts for narrow and wide Android scre
   css.includes('@media(min-width:620px)') &&
   css.includes('@media(max-width:380px)') &&
   css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'));
-check('theme design applies real visual language to cards, inputs, controls and navigation',
-  css.includes('body[data-alwaha-theme] .app-section') &&
-  css.includes('body:not([data-alwaha-theme]) .app-section') &&
-  css.includes('body:not([data-alwaha-theme]) .bottom-nav-bar') &&
-  css.includes('body:not([data-alwaha-theme]) input:not([type=checkbox])') &&
-  css.includes('body:not([data-alwaha-theme]) .market-center') &&
-  css.includes('body:not([data-alwaha-theme]) #voice-call-modal') &&
-  css.includes('.bottom-nav-bar:not(.alwaha-nav-floating)') &&
-  css.includes('body[data-alwaha-theme] input:not([type=checkbox])') &&
-  css.includes('.alwaha-home-feature') && css.includes('#alwaha-home-composer'));
+check('three add-on themes have separate reference-inspired full-app layout systems',
+  ['glow','oasis','abyss'].every(id => referenceCss.includes('body[data-alwaha-theme="' + id + '"]')) &&
+  referenceCss.includes('.alwaha-home-feature') &&
+  referenceCss.includes('#alwaha-home-composer') &&
+  referenceCss.includes('.bottom-nav-bar') &&
+  referenceCss.includes('.market-center') &&
+  referenceCss.includes('#voice-call-modal') &&
+  referenceCss.includes('grid-template-columns:repeat(3,minmax(0,1fr))') &&
+  themeLayoutJs.includes('openAlwahaHomeSearch') &&
+  themeLayoutJs.includes('focusHomePostComposer'));
 check('theme interactions support reduced-motion and data-saver preferences',
   css.includes('prefers-reduced-motion:reduce') &&
   css.includes('body.alwaha-reduced-motion') &&
