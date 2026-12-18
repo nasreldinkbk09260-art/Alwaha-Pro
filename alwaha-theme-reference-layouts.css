@@ -1,0 +1,258 @@
+/* Full-app visual worlds for the three optional Alwaha-Pro theme packs.
+   The built-in default has no selectors here, so it preserves the installed app's original look. */
+body[data-alwaha-theme="glow"]{
+ --wa-text:#f6f8ff;--wa-muted:#c4d2e8;--wa-accent:#79eaff;--wa-accent-2:#d47cff;--wa-warm:#ffd86f;
+ --wa-surface:rgba(5,13,39,.78);--wa-surface-soft:rgba(9,22,58,.68);--wa-border:rgba(116,196,255,.46);
+ --wa-glow:rgba(79,149,255,.34);--wa-input:rgba(2,10,30,.86);--wa-chrome:#030b25;
+ color:var(--wa-text);background-color:#030b25!important;
+}
+body[data-alwaha-theme="oasis"]{
+ --wa-text:#f4fffc;--wa-muted:#cce9df;--wa-accent:#9bffd9;--wa-accent-2:#ff9bd2;--wa-warm:#ffe29a;
+ --wa-surface:rgba(4,37,43,.76);--wa-surface-soft:rgba(7,56,57,.66);--wa-border:rgba(123,239,207,.46);
+ --wa-glow:rgba(79,221,183,.30);--wa-input:rgba(3,27,34,.86);--wa-chrome:#03272d;
+ color:var(--wa-text);background-color:#03272d!important;
+}
+body[data-alwaha-theme="abyss"]{
+ --wa-text:#f1faff;--wa-muted:#c5dbee;--wa-accent:#8cecff;--wa-accent-2:#a99aff;--wa-warm:#ffd38c;
+ --wa-surface:rgba(3,24,49,.80);--wa-surface-soft:rgba(5,39,70,.68);--wa-border:rgba(111,211,255,.48);
+ --wa-glow:rgba(61,173,255,.32);--wa-input:rgba(2,17,38,.88);--wa-chrome:#02152f;
+ color:var(--wa-text);background-color:#02152f!important;
+}
+body[data-alwaha-theme="glow"],body[data-alwaha-theme="oasis"],body[data-alwaha-theme="abyss"]{
+ background-image:none!important;background-attachment:fixed!important;
+}
+body[data-alwaha-theme="glow"] #alwaha-theme-backdrop.alwaha-theme-backdrop-active{filter:saturate(1.16) brightness(.55) contrast(1.08)!important;}
+body[data-alwaha-theme="oasis"] #alwaha-theme-backdrop.alwaha-theme-backdrop-active{filter:saturate(1.28) brightness(.72)!important;}
+body[data-alwaha-theme="abyss"] #alwaha-theme-backdrop.alwaha-theme-backdrop-active{filter:saturate(1.20) brightness(.56) contrast(1.08)!important;}
+
+/* Shared full-app transformation: surfaces, controls, typography, navigation and overlays. */
+body[data-alwaha-theme] .app-section{color:var(--wa-text)!important;}
+body[data-alwaha-theme] .app-section h1,
+body[data-alwaha-theme] .app-section h2,
+body[data-alwaha-theme] .app-section h3,
+body[data-alwaha-theme] .app-section h4,
+body[data-alwaha-theme] .alwaha-fullscreen-header strong{color:var(--wa-accent)!important;text-shadow:0 1px 14px var(--wa-glow)!important;}
+body[data-alwaha-theme] .app-section :is(.card,.post-card,.market-card,.market-product-card,.reel-card,.game-card,.profile-card-header-view,.profile-options-menu-list,.chat-tab-content,.chat-sub-topbar,.market-center,.alwaha-chat-header,.alwaha-chat-composer,.alwaha-chat-more-menu,.alwaha-notification-panel,.alwaha-notifications-panel,.floating-options-menu,.floating-option-item,.alwaha-theme-pack-card,#alwaha-device-suite){
+ background:linear-gradient(145deg,var(--wa-surface),var(--wa-surface-soft))!important;
+ border:1px solid var(--wa-border)!important;color:var(--wa-text)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.10),0 0 16px var(--wa-glow)!important;
+ backdrop-filter:blur(16px) saturate(1.22);-webkit-backdrop-filter:blur(16px) saturate(1.22);
+}
+body[data-alwaha-theme] .app-section [style*="background:rgba(255,255,255"],
+body[data-alwaha-theme] .app-section [style*="background: rgba(255,255,255"],
+body[data-alwaha-theme] .app-section [style*="background:#0"],
+body[data-alwaha-theme] .app-section [style*="background: #0"]{
+ background-color:var(--wa-surface-soft)!important;border-color:var(--wa-border)!important;color:var(--wa-text)!important;
+}
+body[data-alwaha-theme] .app-section :is(input:not([type=checkbox]):not([type=radio]),textarea,select,.verification-field){
+ background:var(--wa-input)!important;color:var(--wa-text)!important;border:1px solid var(--wa-border)!important;
+}
+body[data-alwaha-theme] .app-section :is(input,textarea,select)::placeholder{color:var(--wa-muted)!important;opacity:.9;}
+body[data-alwaha-theme] .app-section button:not([disabled]):not(.nav-item),
+body[data-alwaha-theme] .app-section [role="button"]:not([aria-disabled="true"]){
+ border-color:var(--wa-border)!important;box-shadow:0 5px 18px var(--wa-glow),inset 0 1px rgba(255,255,255,.18);
+}
+body[data-alwaha-theme] .app-section button:focus-visible,
+body[data-alwaha-theme] .app-section a:focus-visible,
+body[data-alwaha-theme] .app-section input:focus-visible,
+body[data-alwaha-theme] .app-section textarea:focus-visible,
+body[data-alwaha-theme] .app-section select:focus-visible{outline:2px solid var(--wa-accent)!important;outline-offset:3px;}
+body[data-alwaha-theme] .app-section small,
+body[data-alwaha-theme] .app-section .muted,
+body[data-alwaha-theme] .app-section .text-muted{color:var(--wa-muted)!important;}
+body[data-alwaha-theme] .alwaha-fullscreen-layer,
+body[data-alwaha-theme] .modal-overlay,
+body[data-alwaha-theme] .comments-modal-box,
+body[data-alwaha-theme] #active-chat-box,
+body[data-alwaha-theme] #voice-call-modal,
+body[data-alwaha-theme] #home-post-details-modal,
+body[data-alwaha-theme] .pro-camera-modal,
+body[data-alwaha-theme] #market-chat-modal>section,
+body[data-alwaha-theme] #market-conversations-page{
+ background:var(--wa-surface)!important;border-color:var(--wa-border)!important;color:var(--wa-text)!important;
+}
+body[data-alwaha-theme] .alwaha-fullscreen-header{background:var(--wa-chrome)!important;border-color:var(--wa-border)!important;}
+body[data-alwaha-theme] .bottom-nav-bar{
+ position:fixed!important;left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+ top:auto!important;width:auto!important;min-height:72px!important;height:auto!important;padding:7px 6px calc(7px + env(safe-area-inset-bottom)*.04)!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;
+ border:1px solid var(--wa-border)!important;border-radius:26px!important;
+ background:linear-gradient(115deg,rgba(4,13,42,.88),var(--wa-surface-soft),rgba(6,14,45,.88))!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.19),0 0 24px var(--wa-glow)!important;
+ backdrop-filter:blur(22px) saturate(1.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5)!important;
+}
+body[data-alwaha-theme] .bottom-nav-bar .nav-item{
+ color:var(--wa-muted)!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;
+ border-radius:16px!important;padding:6px 2px!important;min-height:50px!important;
+}
+body[data-alwaha-theme] .bottom-nav-bar .nav-item i{font-size:19px!important;color:var(--wa-accent)!important;text-shadow:0 0 12px var(--wa-glow)!important;}
+body[data-alwaha-theme] .bottom-nav-bar .nav-item.active{
+ color:#fff!important;background:linear-gradient(145deg,rgba(79,123,255,.38),rgba(177,73,255,.28))!important;
+ border:1px solid var(--wa-border)!important;box-shadow:0 0 18px var(--wa-glow),inset 0 1px rgba(255,255,255,.2)!important;
+}
+body[data-alwaha-theme] .bottom-nav-bar .create-nav{
+ flex:0 0 58px!important;width:58px!important;height:58px!important;min-height:58px!important;max-width:58px!important;
+ margin-top:-17px!important;border-radius:50%!important;border:2px solid var(--wa-accent)!important;
+ background:linear-gradient(145deg,#146dff,#8a28f7)!important;color:#fff!important;
+ box-shadow:0 0 0 4px rgba(102,162,255,.16),0 0 25px var(--wa-glow)!important;
+}
+body[data-alwaha-theme] .bottom-nav-bar .create-nav i{font-size:25px!important;color:#fff!important;}
+body[data-alwaha-theme] .bottom-nav-bar .create-nav span{font-size:8px!important;}
+
+/* Home shell is composed from real app controls; only layout/presentation changes. */
+body[data-alwaha-theme] #home-section{
+ width:min(100%,760px)!important;margin-inline:auto!important;padding:8px 10px calc(112px + env(safe-area-inset-bottom))!important;
+ display:flex!important;flex-direction:column!important;gap:12px!important;box-sizing:border-box!important;
+}
+body[data-alwaha-theme] #alwaha-home-premium{display:contents!important;}
+body[data-alwaha-theme] .alwaha-home-header{
+ order:1!important;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;
+ padding:5px 2px!important;
+}
+body[data-alwaha-theme] .alwaha-home-header-start,body[data-alwaha-theme] .alwaha-home-header-tools{display:flex!important;align-items:center!important;gap:7px!important;}
+body[data-alwaha-theme] .alwaha-home-brand{justify-content:center!important;gap:8px!important;}
+body[data-alwaha-theme] .alwaha-home-brand img{width:42px!important;height:42px!important;filter:drop-shadow(0 0 13px var(--wa-glow))!important;}
+body[data-alwaha-theme] .alwaha-home-brand strong{font-size:clamp(15px,4.5vw,20px)!important;color:#fff!important;}
+body[data-alwaha-theme] .alwaha-home-brand span{color:var(--wa-warm)!important;}
+body[data-alwaha-theme] .alwaha-home-header-action,
+body[data-alwaha-theme] .alwaha-home-header-indicator{
+ width:40px!important;height:40px!important;border-radius:50%!important;border:1px solid var(--wa-border)!important;
+ background:linear-gradient(145deg,var(--wa-surface-soft),var(--wa-chrome))!important;color:#fff!important;box-shadow:0 0 18px var(--wa-glow)!important;
+}
+body[data-alwaha-theme] .alwaha-home-search{
+ order:2!important;display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:44px!important;
+ padding:9px 13px!important;border:1px solid var(--wa-border)!important;border-radius:25px!important;
+ background:var(--wa-surface)!important;color:var(--wa-muted)!important;text-align:right!important;
+}
+body[data-alwaha-theme] .alwaha-home-hero{
+ order:3!important;min-height:clamp(170px,38vw,245px)!important;padding:16px!important;border-radius:24px!important;
+ border:1px solid var(--wa-border)!important;background-position:center!important;background-size:cover!important;
+ box-shadow:0 14px 32px rgba(0,0,0,.32),0 0 22px var(--wa-glow)!important;
+}
+body[data-alwaha-theme] .alwaha-home-hero-copy{
+ max-width:min(82%,520px)!important;padding:13px 15px!important;border:1px solid rgba(255,255,255,.26)!important;
+ border-radius:18px!important;background:rgba(3,12,38,.56)!important;backdrop-filter:blur(11px)!important;
+}
+body[data-alwaha-theme] .alwaha-home-hero h1{color:#fff!important;text-shadow:0 2px 12px #00152f!important;font-size:clamp(19px,5vw,26px)!important;}
+body[data-alwaha-theme] .alwaha-home-hero p{font-size:clamp(11px,2.8vw,14px)!important;color:#f2f8ff!important;}
+body[data-alwaha-theme] .alwaha-home-hero-cta{border-radius:24px!important;min-height:38px!important;}
+body[data-alwaha-theme] .alwaha-home-theme-strip{order:4!important;}
+body[data-alwaha-theme] .alwaha-home-seasons{order:5!important;}
+body[data-alwaha-theme] .alwaha-home-season-cards{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;}
+body[data-alwaha-theme] .alwaha-home-season-card{
+ height:clamp(65px,18vw,104px)!important;min-width:0!important;border-radius:14px!important;
+ border:1px solid var(--wa-border)!important;box-shadow:0 6px 16px rgba(0,0,0,.26),0 0 12px var(--wa-glow)!important;
+}
+body[data-alwaha-theme] .alwaha-home-season-card>*{font-size:clamp(8px,2.3vw,11px)!important;}
+body[data-alwaha-theme] #alwaha-home-reference-dashboard{order:6!important;}
+body[data-alwaha-theme] #alwaha-home-theme-promo{order:7!important;}
+body[data-alwaha-theme] #main-install-banner{order:8!important;}
+body[data-alwaha-theme] #internal-notification-center{order:9!important;}
+body[data-alwaha-theme] #alwaha-home-composer{
+ order:10!important;margin:0 0 4px!important;padding:13px!important;border:1px solid var(--wa-border)!important;border-radius:22px!important;
+ background:linear-gradient(135deg,var(--wa-surface),var(--wa-surface-soft))!important;
+ box-shadow:0 12px 28px rgba(0,0,0,.27),0 0 18px var(--wa-glow)!important;backdrop-filter:blur(18px)!important;
+}
+body[data-alwaha-theme] #alwaha-home-composer>label{color:var(--wa-muted)!important;}
+body[data-alwaha-theme] #home-post-textarea{color:var(--wa-text)!important;font-size:13px!important;min-height:56px!important;}
+body[data-alwaha-theme] #home-post-publish-btn{background:linear-gradient(105deg,#a92cff,#146dff)!important;color:white!important;border-radius:24px!important;}
+body[data-alwaha-theme] .alwaha-home-feature-grid{
+ order:11!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;
+ margin:0 0 12px!important;
+}
+body[data-alwaha-theme] .alwaha-home-feature{
+ min-height:clamp(96px,24vw,130px)!important;border-radius:21px!important;padding:10px 5px!important;
+ background:linear-gradient(145deg,var(--wa-surface-soft),var(--wa-chrome))!important;border:1px solid var(--wa-border)!important;
+ box-shadow:0 10px 23px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.18),0 0 15px var(--wa-glow)!important;
+}
+body[data-alwaha-theme] .alwaha-home-feature i{width:38px!important;height:38px!important;font-size:20px!important;border-radius:14px!important;color:#fff!important;}
+body[data-alwaha-theme] .alwaha-home-feature strong{font-size:clamp(9px,2.7vw,12px)!important;color:#fff!important;}
+body[data-alwaha-theme] .alwaha-home-feature small{font-size:clamp(7px,2.1vw,10px)!important;color:var(--wa-muted)!important;}
+body[data-alwaha-theme] #alwaha-smart-assistant{order:12!important;border-color:var(--wa-border)!important;background:var(--wa-surface)!important;color:var(--wa-text)!important;}
+body[data-alwaha-theme] #home-posts-feed-container{order:13!important;width:100%!important;}
+body[data-alwaha-theme] #alwaha-home-theme-promo{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ min-height:94px!important;padding:13px!important;border:1px solid var(--wa-border)!important;border-radius:22px!important;
+ background:linear-gradient(110deg,rgba(4,30,65,.75),rgba(45,21,91,.48)),url('./assets/backgrounds/bg-aurora.webp') center/cover!important;
+ color:white!important;box-shadow:0 12px 28px rgba(0,0,0,.27)!important;
+}
+body[data-alwaha-theme] #alwaha-home-theme-promo strong{display:block;color:#fff!important;font-size:15px!important;}
+body[data-alwaha-theme] #alwaha-home-theme-promo span{display:block;color:#e3f5ff!important;font-size:10px!important;}
+body[data-alwaha-theme] #alwaha-home-theme-promo button{border:1px solid var(--wa-border)!important;border-radius:22px!important;background:linear-gradient(110deg,#6d25df,#1185ff)!important;color:#fff!important;padding:9px 13px!important;}
+body[data-alwaha-theme] #alwaha-home-reference-dashboard{display:grid!important;gap:9px!important;padding:10px!important;border:1px solid var(--wa-border)!important;border-radius:20px!important;background:var(--wa-surface)!important;}
+body[data-alwaha-theme] .alwaha-home-dashboard-status{display:flex!important;justify-content:space-between!important;gap:10px!important;color:var(--wa-muted)!important;font-size:10px!important;}
+body[data-alwaha-theme] .alwaha-home-dashboard-quick{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;}
+body[data-alwaha-theme] .alwaha-home-dashboard-quick button{min-height:66px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;border:1px solid var(--wa-border)!important;border-radius:15px!important;background:var(--wa-surface-soft)!important;color:var(--wa-text)!important;font-size:9px!important;}
+body[data-alwaha-theme] .alwaha-home-dashboard-quick i{font-size:18px!important;color:var(--wa-accent)!important;}
+body[data-alwaha-theme] .alwaha-home-notification-badge{position:absolute;top:-4px;inset-inline-end:-4px;min-width:17px;height:17px;border-radius:20px;background:#ef3348;color:#fff;font-size:10px;display:grid;place-items:center;}
+
+/* Theme 1 — WAHJ: night-glass shell, horizontal stories, luminous quick tiles and centered create action. */
+body[data-alwaha-theme="glow"] #alwaha-home-search,
+body[data-alwaha-theme="glow"] .alwaha-home-theme-strip,
+body[data-alwaha-theme="glow"] #alwaha-home-reference-dashboard,
+body[data-alwaha-theme="glow"] #alwaha-home-theme-promo{display:none!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-hero{background-image:linear-gradient(90deg,rgba(3,8,34,.10),rgba(4,11,42,.52)),url('./assets/backgrounds/bg-nebula.webp')!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-season-cards{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-season-card{height:clamp(72px,19vw,112px)!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature{min-height:96px!important;border-radius:18px!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature i{width:32px!important;height:32px!important;font-size:17px!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-games{background:linear-gradient(145deg,#6b38f4,#21145e)!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-profile{background:linear-gradient(145deg,#0879e8,#113c8e)!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-reels{background:linear-gradient(145deg,#e52b94,#74124c)!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-chat{background:linear-gradient(145deg,#0abf78,#064f43)!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-market{background:linear-gradient(145deg,#087be8,#0d347d)!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-assistant{background:linear-gradient(145deg,#8b35e9,#31115e)!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .create-nav{order:3!important;}
+
+/* Theme 2 — OASIS: blooming mountain-garden canvas and a balanced 3×2 feature grid. */
+body[data-alwaha-theme="oasis"] #alwaha-home-search,
+body[data-alwaha-theme="oasis"] .alwaha-home-theme-strip,
+body[data-alwaha-theme="oasis"] .alwaha-home-seasons{display:none!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-hero{min-height:clamp(210px,47vw,300px)!important;background-image:linear-gradient(90deg,rgba(4,30,42,.08),rgba(3,37,45,.42)),url('./assets/backgrounds/bg-aurora.webp')!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-hero-copy{max-width:88%!important;background:rgba(3,35,35,.48)!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature{min-height:clamp(108px,28vw,145px)!important;border-radius:24px!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature.feature-games{background:linear-gradient(145deg,rgba(38,103,219,.88),rgba(16,43,109,.94))!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature.feature-profile{background:linear-gradient(145deg,#0cb94c,#075c39)!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature.feature-reels{background:linear-gradient(145deg,#c735d7,#5b176c)!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature.feature-chat{background:linear-gradient(145deg,#0bb99b,#075d6c)!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature.feature-market{background:linear-gradient(145deg,#f4a521,#9b4a09)!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature.feature-assistant{background:linear-gradient(145deg,#c18b17,#714008)!important;}
+body[data-alwaha-theme="oasis"] #alwaha-home-composer{order:5!important;}
+
+/* Theme 3 — ABYSS: searchable dashboard with information panels, six quick destinations and blue-glass chrome. */
+body[data-alwaha-theme="abyss"] .alwaha-home-hero{min-height:clamp(185px,40vw,255px)!important;background-image:linear-gradient(90deg,rgba(2,15,42,.08),rgba(1,17,48,.48)),url('./assets/backgrounds/bg-underwater.webp')!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-theme-strip{display:none!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-season-cards{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature{min-height:clamp(100px,25vw,132px)!important;border-radius:25px!important;background:linear-gradient(145deg,rgba(16,94,178,.82),rgba(32,20,108,.88))!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature.feature-chat{background:linear-gradient(145deg,#0caaa8,#07516b)!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature.feature-market{background:linear-gradient(145deg,#df8c19,#75390f)!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature.feature-assistant{background:linear-gradient(145deg,#7a3fe1,#28116e)!important;}
+body[data-alwaha-theme="abyss"] #alwaha-home-reference-dashboard{order:6!important;}
+body[data-alwaha-theme="abyss"] #alwaha-home-theme-promo{order:7!important;}
+
+/* Real home buttons and utility actions. */
+body[data-alwaha-theme] .alwaha-home-header-indicator{position:relative!important;}
+body[data-alwaha-theme] .alwaha-home-header-indicator .alwaha-home-notification-badge{display:grid!important;}
+body[data-alwaha-theme] .alwaha-home-theme-card{border-color:var(--wa-border)!important;box-shadow:0 8px 18px rgba(0,0,0,.22),0 0 14px var(--wa-glow)!important;}
+body[data-alwaha-theme] .alwaha-home-theme-card.theme-glow{background:linear-gradient(145deg,rgba(75,46,200,.88),rgba(9,25,86,.92)),url('./assets/backgrounds/bg-nebula.webp') center/cover!important;}
+body[data-alwaha-theme] .alwaha-home-theme-card.theme-oasis{background:linear-gradient(145deg,rgba(10,132,104,.82),rgba(7,57,70,.92)),url('./assets/backgrounds/bg-aurora.webp') center/cover!important;}
+body[data-alwaha-theme] .alwaha-home-theme-card.theme-abyss{background:linear-gradient(145deg,rgba(7,105,184,.84),rgba(31,22,104,.92)),url('./assets/backgrounds/bg-underwater.webp') center/cover!important;}
+@media(max-width:390px){
+ body[data-alwaha-theme] #home-section{padding-inline:6px!important;}
+ body[data-alwaha-theme] .alwaha-home-feature-grid{gap:6px!important;}
+ body[data-alwaha-theme] .alwaha-home-feature{padding-inline:2px!important;}
+ body[data-alwaha-theme] .bottom-nav-bar .nav-item span{font-size:8px!important;}
+ body[data-alwaha-theme] .alwaha-home-season-cards{gap:4px!important;}
+ body[data-alwaha-theme] .alwaha-home-season-card{padding:4px!important;}
+}
+@media(min-width:620px){
+ body[data-alwaha-theme] #home-section{padding-inline:18px!important;}
+ body[data-alwaha-theme="glow"] .alwaha-home-feature-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-alwaha-theme] *,body[data-alwaha-theme] *:before,body[data-alwaha-theme] *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important;}
+}
+body.alwaha-data-saver[data-alwaha-theme] #alwaha-theme-backdrop{filter:brightness(.76)!important;}
