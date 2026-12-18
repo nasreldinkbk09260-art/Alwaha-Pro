@@ -10,6 +10,7 @@ BEGIN
  IF current_user<>'authenticated' THEN RAISE EXCEPTION 'Promotion test must run as authenticated role, got %',current_user; END IF;
  IF auth.uid() IS DISTINCT FROM v_seller THEN RAISE EXCEPTION 'Promotion test JWT identity is missing or incorrect'; END IF;
  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.products'::regclass AND tgname='products_guard_client_lifecycle' AND NOT tgisinternal) THEN RAISE EXCEPTION 'Product lifecycle guard trigger is missing'; END IF;
+ IF (SELECT prosecdef FROM pg_proc WHERE oid='public.guard_marketplace_product_client_writes()'::regprocedure) THEN RAISE EXCEPTION 'Product write guard must remain SECURITY INVOKER'; END IF;
  SELECT count(*) INTO v_count FROM public.products WHERE id=970001 AND seller_id=v_seller;
  IF v_count<>1 THEN RAISE EXCEPTION 'Promotion test fixture is not visible to its owner'; END IF;
  BEGIN
