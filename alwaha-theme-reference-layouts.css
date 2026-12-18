@@ -191,7 +191,7 @@ body[data-alwaha-theme="glow"] #alwaha-home-search,
 body[data-alwaha-theme="glow"] .alwaha-home-theme-strip,
 body[data-alwaha-theme="glow"] #alwaha-home-reference-dashboard,
 body[data-alwaha-theme="glow"] #alwaha-home-theme-promo{display:none!important;}
-body[data-alwaha-theme="glow"] .alwaha-home-hero{background-image:linear-gradient(90deg,rgba(3,8,34,.10),rgba(4,11,42,.52)),url('./assets/backgrounds/bg-nebula.webp')!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-hero{background-image:linear-gradient(90deg,rgba(3,8,34,.10),rgba(4,11,42,.52)),var(--wa-theme-hero-image,url('./assets/backgrounds/bg-nebula.webp'))!important;background-size:cover,100% 300%!important;background-position:center center,var(--wa-theme-hero-position,center top)!important;}
 body[data-alwaha-theme="glow"] .alwaha-home-season-cards{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
 body[data-alwaha-theme="glow"] .alwaha-home-season-card{height:clamp(72px,19vw,112px)!important;}
 body[data-alwaha-theme="glow"] .alwaha-home-feature-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;}
@@ -209,7 +209,7 @@ body[data-alwaha-theme="glow"] .bottom-nav-bar .create-nav{order:3!important;}
 body[data-alwaha-theme="oasis"] #alwaha-home-search,
 body[data-alwaha-theme="oasis"] .alwaha-home-theme-strip,
 body[data-alwaha-theme="oasis"] .alwaha-home-seasons{display:none!important;}
-body[data-alwaha-theme="oasis"] .alwaha-home-hero{min-height:clamp(210px,47vw,300px)!important;background-image:linear-gradient(90deg,rgba(4,30,42,.08),rgba(3,37,45,.42)),url('./assets/backgrounds/bg-aurora.webp')!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-hero{min-height:clamp(210px,47vw,300px)!important;background-image:linear-gradient(90deg,rgba(4,30,42,.08),rgba(3,37,45,.42)),var(--wa-theme-hero-image,url('./assets/backgrounds/bg-aurora.webp'))!important;background-size:cover,100% 300%!important;background-position:center center,var(--wa-theme-hero-position,center center)!important;}
 body[data-alwaha-theme="oasis"] .alwaha-home-hero-copy{max-width:88%!important;background:rgba(3,35,35,.48)!important;}
 body[data-alwaha-theme="oasis"] .alwaha-home-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;}
 body[data-alwaha-theme="oasis"] .alwaha-home-feature{min-height:clamp(108px,28vw,145px)!important;border-radius:24px!important;}
@@ -222,7 +222,7 @@ body[data-alwaha-theme="oasis"] .alwaha-home-feature.feature-assistant{backgroun
 body[data-alwaha-theme="oasis"] #alwaha-home-composer{order:5!important;}
 
 /* Theme 3 — ABYSS: searchable dashboard with information panels, six quick destinations and blue-glass chrome. */
-body[data-alwaha-theme="abyss"] .alwaha-home-hero{min-height:clamp(185px,40vw,255px)!important;background-image:linear-gradient(90deg,rgba(2,15,42,.08),rgba(1,17,48,.48)),url('./assets/backgrounds/bg-underwater.webp')!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-hero{min-height:clamp(185px,40vw,255px)!important;background-image:linear-gradient(90deg,rgba(2,15,42,.08),rgba(1,17,48,.48)),var(--wa-theme-hero-image,url('./assets/backgrounds/bg-underwater.webp'))!important;background-size:cover,100% 300%!important;background-position:center center,var(--wa-theme-hero-position,center bottom)!important;}
 body[data-alwaha-theme="abyss"] .alwaha-home-theme-strip{display:none!important;}
 body[data-alwaha-theme="abyss"] .alwaha-home-season-cards{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
 body[data-alwaha-theme="abyss"] .alwaha-home-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
@@ -256,3 +256,19 @@ body[data-alwaha-theme] .alwaha-home-theme-card.theme-abyss{background:linear-gr
  body[data-alwaha-theme] *,body[data-alwaha-theme] *:before,body[data-alwaha-theme] *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important;}
 }
 body.alwaha-data-saver[data-alwaha-theme] #alwaha-theme-backdrop{filter:brightness(.76)!important;}
+
+
+/* Downloaded local gallery atlas: six independent story cards match the reference mood. */
+body[data-alwaha-theme] .alwaha-home-season-card{
+ background-image:var(--wa-theme-gallery-image)!important;
+ background-size:300% 200%!important;
+ background-repeat:no-repeat!important;
+}
+body[data-alwaha-theme] .alwaha-home-season-card.season-waterfall{background-position:0 0!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-city{background-position:50% 0!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-summer{background-position:100% 0!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-winter{background-position:0 100%!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-autumn{background-position:50% 100%!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-spring{background-position:100% 100%!important;}
+
+/* The built-in default is intentionally untouched by this reference-layout sheet. */
