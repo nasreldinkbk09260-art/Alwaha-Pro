@@ -1,41 +1,69 @@
 #!/usr/bin/env python3
-"""Place Sonatype's alternate canonical Central HTTPS endpoint before the default Central fallback.
+"""Add Sonatype's alternate canonical Central endpoint before every mavenCentral() fallback.
 
-This runs against a freshly generated Capacitor Android settings.gradle in CI.
-It does not change dependency coordinates or versions.
+Capacitor Android templates place repositories in different generated Gradle files.
+This script scans the generated Android project rather than assuming that settings.gradle
+owns every repository declaration. It does not change dependency coordinates or versions.
 """
 from pathlib import Path
 import re
 import sys
 
-MIRROR_URL = "https://repo1.maven.org/maven2/"
-MARKER = "maven { url \"" + MIRROR_URL + "\" }"
+CENTRAL_URL = "https://repo1.maven.org/maven2/"
+MARKER = 'maven { url "' + CENTRAL_URL + '" }'
+IGNORED_PARTS = {".gradle", ".git", "build", "node_modules"}
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: configure-gradle-maven-mirror.py <settings.gradle>")
 
-path = Path(sys.argv[1])
-if not path.is_file():
-    raise SystemExit(f"Expected generated Gradle settings file: {path}")
+settings_file = Path(sys.argv[1]).resolve()
+if not settings_file.is_file():
+    raise SystemExit(f"Expected generated Gradle settings file: {settings_file}")
 
-source = path.read_text(encoding="utf-8")
-if MARKER in source:
-    print(f"Alternate Maven Central HTTPS endpoint already configured in {path}.")
-    raise SystemExit(0)
+root = settings_file.parent
+gradle_files = sorted(
+    file for pattern in ("*.gradle", "*.gradle.kts")
+    for file in root.rglob(pattern)
+    if file.is_file() and not any(part in IGNORED_PARTS for part in file.relative_to(root).parts)
+)
+if settings_file not in gradle_files:
+    gradle_files.append(settings_file)
 
-matches = list(re.finditer(r"(?m)^(\s*)mavenCentral\(\)\s*$", source))
-if not matches:
-    raise SystemExit(f"No mavenCentral() repository found in {path}; refusing to guess a Gradle structure.")
+changed_files = []
+total_repositories = 0
 
-# Add the mirror immediately before every canonical Maven Central repository.
-# The official Maven Central endpoint remains as a fallback.
-for match in reversed(matches):
-    indent = match.group(1)
-    replacement = indent + MARKER + "\n" + match.group(0)
-    source = source[:match.start()] + replacement + source[match.end():]
+for gradle_file in sorted(set(gradle_files)):
+    source = gradle_file.read_text(encoding="utf-8")
+    lines = source.splitlines(keepends=True)
+    output = []
+    found = 0
+    inserted = 0
 
-if source.count(MARKER) < 1:
-    raise SystemExit("Maven Central mirror insertion did not take effect.")
+    for line in lines:
+        match = re.match(r"^(\\s*)mavenCentral\\(\\)\\s*(?://.*)?(?:\\r?\\n)?$", line)
+        if match:
+            found += 1
+            previous = output[-1].strip() if output else ""
+            if previous != MARKER:
+                indent = match.group(1)
+                newline = "\\n" if line.endswith("\\n") else ""
+                output.append(indent + MARKER + newline)
+                inserted += 1
+        output.append(line)
 
-path.write_text(source, encoding="utf-8")
-print(f"Configured repo1 Maven Central HTTPS endpoint before the mavenCentral() fallback in {path} ({len(matches)} repository blocks).")
+    if found:
+        total_repositories += found
+        if inserted:
+            gradle_file.write_text("".join(output), encoding="utf-8")
+            changed_files.append(str(gradle_file.relative_to(root)))
+
+if total_repositories == 0:
+    raise SystemExit(
+        f"No mavenCentral() repository found anywhere below {root}; refusing to guess a Gradle structure."
+    )
+
+print(
+    "Configured repo1.maven.org before "
+    f"{total_repositories} mavenCentral() fallback(s); updated "
+    f"{len(changed_files)} file(s)."
+)
