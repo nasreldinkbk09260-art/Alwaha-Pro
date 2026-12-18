@@ -7,7 +7,7 @@
   const STORE_META = 'meta';
   const MAX_ASSET_BYTES = 3 * 1024 * 1024;
   const MAX_PACK_BYTES = 10 * 1024 * 1024;
-  const PACK_VERSION = '3.0.4-four-theme-library-20261218-v2';
+  const PACK_VERSION = '3.0.4-four-theme-library-20261218-v3';
   const SEASONS = {
     waterfall: { file: 'bg-underwater.webp', label: 'الشلالات' },
     aurora: { file: 'bg-aurora.webp', label: 'الشفق' },
@@ -18,24 +18,26 @@
   };
   // The built-in default is deliberately not a downloadable pack.
   // Only these three optional visual worlds are installed into local IndexedDB.
+  const SHARED_THEME_ASSETS = ['theme-wallpaper-atlas.webp', 'theme-hero-atlas.webp'];
+  const SCENERY_ASSETS = ['bg-nebula.webp', 'bg-aurora.webp', 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp'];
   const PACKS = {
     glow: {
       id: 'glow', name: 'وهج الواحة', emoji: '✨',
       description: 'مشهد ليلي فاخر، طبقات زجاجية، شريط قصص وبطاقات نيون.',
-      primary: 'bg-nebula.webp',
-      assets: ['bg-nebula.webp', 'bg-aurora.webp', 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+      primary: 'theme-wallpaper-atlas.webp',
+      assets: [...SHARED_THEME_ASSETS, ...SCENERY_ASSETS]
     },
     oasis: {
       id: 'oasis', name: 'حدائق الواحة', emoji: '🌸',
       description: 'تخطيط حدائق الواحة بشبكة بطاقات 3×2 ومشاهد الطبيعة.',
-      primary: 'bg-aurora.webp',
-      assets: ['bg-aurora.webp', 'bg-nebula.webp', 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+      primary: 'theme-wallpaper-atlas.webp',
+      assets: [...SHARED_THEME_ASSETS, ...SCENERY_ASSETS]
     },
     abyss: {
       id: 'abyss', name: 'العالم البلوري', emoji: '💎',
       description: 'لوحة معلومات زجاجية زرقاء، شلالات وبطاقات مضيئة.',
-      primary: 'bg-underwater.webp',
-      assets: ['bg-underwater.webp', 'bg-nebula.webp', 'bg-aurora.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+      primary: 'theme-wallpaper-atlas.webp',
+      assets: [...SHARED_THEME_ASSETS, ...SCENERY_ASSETS]
     }
   };
 
@@ -179,7 +181,8 @@
 
     for (let index = 0; index < total; index += 1) {
       const file = pack.assets[index];
-      const url = new URL('./assets/backgrounds/' + file, document.baseURI).href;
+      const assetRoot = file.startsWith('theme-') ? './assets/themes/' : './assets/backgrounds/';
+      const url = new URL(assetRoot + file, document.baseURI).href;
       updateProgress(id, 'تنزيل ' + (index + 1) + ' من ' + total, Math.round((index / total) * 92));
       const response = await fetch(url, { method: 'GET', cache: 'force-cache', credentials: 'same-origin' });
       if (!response.ok) throw new Error('تعذر تنزيل ملف ' + file + ' (' + response.status + ').');
@@ -208,40 +211,57 @@
     return entry?.version === PACK_VERSION ? entry.blob : null;
   }
 
+  function getObjectUrlFor(id, file, blob) {
+    const key = id + ':' + file;
+    let url = objectUrls.get(key);
+    if (!url) {
+      url = URL.createObjectURL(blob);
+      objectUrls.set(key, url);
+    }
+    return url;
+  }
+
   async function applyWallpaper(id, file = '') {
     const backdrop = document.getElementById('alwaha-theme-backdrop');
     if (!backdrop) return false;
+    const root = document.documentElement;
     if (id === 'default') {
       backdrop.classList.remove('alwaha-theme-backdrop-active');
       backdrop.style.removeProperty('background-image');
       backdrop.style.removeProperty('background-size');
       backdrop.style.removeProperty('background-position');
       backdrop.style.removeProperty('background-repeat');
+      root.style.removeProperty('--wa-theme-hero-image');
+      root.style.removeProperty('--wa-theme-hero-position');
       delete document.body.dataset.alwahaThemeWallpaper;
       activeSeasonFile = '';
       safeStorageSet('alwaha_theme_season', '');
       return true;
     }
+
     const pack = PACKS[id];
     if (!pack) return false;
     const chosenFile = file || pack.primary;
     const blob = await getPackBlob(id, chosenFile);
     if (!blob) return false;
-    const key = id + ':' + chosenFile;
-    let objectUrl = objectUrls.get(key);
-    if (!objectUrl) {
-      objectUrl = URL.createObjectURL(blob);
-      objectUrls.set(key, objectUrl);
-    }
+    const wallpaperUrl = getObjectUrlFor(id, chosenFile, blob);
+    const heroBlob = await getPackBlob(id, 'theme-hero-atlas.webp');
+    const heroUrl = heroBlob ? getObjectUrlFor(id, 'theme-hero-atlas.webp', heroBlob) : '';
+    const yPosition = id === 'glow' ? 'top' : id === 'oasis' ? 'center' : 'bottom';
     backdrop.classList.add('alwaha-theme-backdrop-active');
     backdrop.dataset.theme = id;
-    const overlay = id === 'oasis' ? 'linear-gradient(135deg,rgba(4,29,58,.16),rgba(4,20,48,.28))' :
-      id === 'abyss' ? 'linear-gradient(135deg,rgba(2,20,47,.34),rgba(7,13,43,.42))' :
-      'linear-gradient(135deg,rgba(3,8,31,.38),rgba(12,7,38,.40))';
-    backdrop.style.setProperty('background-image', overlay + ',url("' + objectUrl + '")', 'important');
-    backdrop.style.setProperty('background-position', 'center center', 'important');
-    backdrop.style.setProperty('background-size', 'cover,cover', 'important');
+    const overlay = id === 'oasis' ? 'linear-gradient(135deg,rgba(4,29,58,.14),rgba(4,20,48,.24))' :
+      id === 'abyss' ? 'linear-gradient(135deg,rgba(2,20,47,.30),rgba(7,13,43,.40))' :
+      'linear-gradient(135deg,rgba(3,8,31,.34),rgba(12,7,38,.36))';
+    const isFullAtlas = !file;
+    backdrop.style.setProperty('background-image', overlay + ',url("' + wallpaperUrl + '")', 'important');
+    backdrop.style.setProperty('background-position', isFullAtlas ? 'center center,center ' + yPosition : 'center center,center center', 'important');
+    backdrop.style.setProperty('background-size', isFullAtlas ? 'cover,100% 300%' : 'cover,cover', 'important');
     backdrop.style.setProperty('background-repeat', 'no-repeat,no-repeat', 'important');
+    if (heroUrl) {
+      root.style.setProperty('--wa-theme-hero-image', 'url("' + heroUrl + '")');
+      root.style.setProperty('--wa-theme-hero-position', 'center ' + yPosition);
+    }
     activeSeasonFile = file || '';
     safeStorageSet('alwaha_theme_season', file || '');
     document.body.dataset.alwahaThemeWallpaper = chosenFile;
