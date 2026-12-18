@@ -70,9 +70,12 @@ for (const id of ['glow','oasis','abyss']) {
   if (!referenceCss.includes('body[data-alwaha-theme="' + id + '"] .alwaha-home-feature-grid')) throw new Error('Missing theme-specific feature layout for ' + id);
   if (!packs.includes(id + ': {')) throw new Error('Missing local pack ' + id);
 }
-for (const wallpaper of ['theme-glow.svg','theme-oasis.svg','theme-abyss.svg']) {
-  const source = fs.readFileSync('assets/themes/' + wallpaper,'utf8');
-  if (!source.startsWith('<svg')) throw new Error('Invalid local theme SVG: ' + wallpaper);
+for (const wallpaper of ['theme-glow.webp','theme-oasis.webp','theme-abyss.webp']) {
+  const source = fs.readFileSync('assets/themes/' + wallpaper);
+  if (source.length < 1000 || source.subarray(0,4).toString('ascii') !== 'RIFF' ||
+      source.subarray(8,12).toString('ascii') !== 'WEBP') {
+    throw new Error('Invalid local WebP theme wallpaper: ' + wallpaper);
+  }
   if (!packs.includes(wallpaper)) throw new Error('Theme wallpaper missing from downloadable pack: ' + wallpaper);
   if (sw.includes(wallpaper)) throw new Error('Optional wallpaper must not be automatically precached: ' + wallpaper);
 }
@@ -124,4 +127,4 @@ if (context.changeAppTheme('default',false)!=='default' || Object.prototype.hasO
 if (context.changeAppTheme('not-installed',false)!=='default' || stored.get('alwaha_theme')!=='default') {
   throw new Error('Invalid theme fallback to built-in default failed.');
 }
-console.log('THEME_RUNTIME_AUDIT=PASS (built-in default, 3 optional themes, registry, local atlas isolation, layout handlers, persistence, legacy migration, fixed host chrome)');
+console.log('THEME_RUNTIME_AUDIT=PASS (built-in default, 3 optional themes, registry, local WebP wallpaper isolation, layout handlers, persistence, legacy migration, fixed host chrome)');
