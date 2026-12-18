@@ -1,5 +1,5 @@
 // Profile editor and registration layout update 2026-11-17.
-const CACHE_NAME = 'alwaha-pro-v3.0.4-beta-push-foundation-20261212-v3';
+const CACHE_NAME = 'alwaha-pro-v3.0.4-beta-security-lockdown-20261218-v1';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,6 @@ const PRECACHE_ASSETS = [
   './alwaha-modal-shell.js',
   './alwaha-runtime-guard.js',
   './alwaha-kids-room.js',
-  './alwaha-smart-assistant.js',
   './alwaha-update-checker.js',
   './alwaha-update-checker.js?v=3.0.4-beta-distribution-repo-20261129',
   './alwaha-theme-system.css',
@@ -31,7 +30,6 @@ const PRECACHE_ASSETS = [
   './alwaha-modal-shell.js?v=3.0.4-dev',
   './alwaha-runtime-guard.js?v=3.0.4-dev',
   './alwaha-kids-room.js?v=3.0.4-dev',
-  './alwaha-smart-assistant.js?v=3.0.4-dev',
   './games.js?v=3.0.4-dev',
   './alwaha-native-back-handler.js?v=3.0.4-dev',
   './alwaha-theme-system.css?v=3.0.4-dev',

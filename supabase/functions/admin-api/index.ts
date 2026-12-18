@@ -112,7 +112,10 @@ function normalizeManagementConfig(input: unknown) {
       label: String(row.label || defaults[index]?.label || 'وسيلة دفع').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60),
       account_reference: String(row.account_reference || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120),
       instructions: String(row.instructions || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 400),
-      enabled: row.enabled === true,
+      // Payment remains server-disabled until a verified provider is implemented.
+      account_reference: '',
+      instructions: '',
+      enabled: false,
     };
   });
   const rawPlans = Array.isArray(source.plans) ? source.plans.slice(0, 2) : DEFAULT_MANAGEMENT_CONFIG.plans;
@@ -124,7 +127,8 @@ function normalizeManagementConfig(input: unknown) {
     return {
       id,
       name: String(row.name || id).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40),
-      enabled: row.enabled === true,
+      // Paid subscriptions remain disabled until billing and payment verification are live.
+      enabled: false,
       monthly_price_egp: boundedConfigInteger(row.monthly_price_egp, 0, 0, 100_000),
       daily_direct_messages: boundedConfigInteger(row.daily_direct_messages, 1000, 0, 100_000),
       weekly_direct_messages: boundedConfigInteger(row.weekly_direct_messages, 5000, 0, 500_000),

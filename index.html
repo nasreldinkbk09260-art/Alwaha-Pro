@@ -62,7 +62,6 @@ body.modal-active>.bottom-nav-bar:not(.alwaha-nav-over-modal){visibility:hidden!
     <script src="./alwaha-modal-shell.js?v=3.0.4-dev" defer></script>
     <script src="./alwaha-runtime-guard.js?v=3.0.4-dev" defer></script>
     <script src="./alwaha-kids-room.js?v=3.0.4-dev" defer></script>
-    <script src="./alwaha-smart-assistant.js?v=3.0.4-dev" defer></script>
     <script src="./alwaha-update-checker.js?v=3.0.4-beta-distribution-repo-20261129" defer></script>
     <style>
         /* إضافات الإصدار المطوّر */
@@ -689,15 +688,6 @@ img,video,canvas{max-width:100%}
             </div>
         </div>
 
-        <section id="alwaha-smart-assistant" aria-label="مساعد الواحة السياقي" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;margin:0 0 15px;border:1px solid rgba(103,232,249,.28);border-radius:14px;background:linear-gradient(125deg,rgba(18,44,64,.42),rgba(16,25,45,.28));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
-            <div style="min-width:0;">
-                <div style="display:flex;align-items:center;gap:6px;color:#8bf4ff;font-size:11px;font-weight:800;margin-bottom:4px;"><i class="fa-solid fa-wand-magic-sparkles"></i> مساعد الواحة</div>
-                <strong data-smart-title style="display:block;color:#fff;font-size:12px;margin-bottom:3px;">يجهّز اقتراحاً مناسباً لك…</strong>
-                <p id="alwaha-smart-assistant-message" role="status" aria-live="polite" style="margin:0;color:#b7c7d8;font-size:10px;line-height:1.7;">اقتراحات محلية حسب حالة الاتصال والمسودة والتنبيهات على جهازك.</p>
-            </div>
-            <button type="button" id="alwaha-smart-assistant-action" class="btn-action" data-action="market" style="max-width:125px;min-width:106px;min-height:42px;padding:8px 10px;border:1px solid rgba(103,232,249,.3);border-radius:11px;background:rgba(103,232,249,.12);color:#a9f6ff;font-size:10px;font-weight:800;">استكشاف السوق</button>
-        </section>
-
         <div id="home-posts-feed-container" aria-live="polite" aria-busy="true">
             <div class="alwaha-feed-loading" role="status" style="text-align:center;color:#38bdf8;font-size:12px;padding:20px;">جاري تحديث المنشورات...</div>
         </div>
@@ -1118,7 +1108,7 @@ img,video,canvas{max-width:100%}
             </div>
             <div data-feature-id="admin-support" style="padding:10px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff12;">
               <strong style="display:block;color:#f2fbff;font-size:11px;">الإدارة وطلبات الدعم وتوثيق الحساب</strong>
-              <span style="display:block;color:#ffe7a3;font-size:10px;margin-top:4px;">واجهة الإدارة وطلبات الدعم والتوثيق موجودة؛ APK مستقل واختبار بحساب مدير مطلوبان. إعداد الخطط والحصص ووسائل الدفع يحفظ تعليمات يدوية فقط؛ لا توجد بوابة دفع أو تأكيد اشتراك آلي منشور.</span>
+              <span style="display:block;color:#ffe7a3;font-size:10px;margin-top:4px;">واجهة الإدارة وطلبات الدعم والتوثيق موجودة؛ APK مستقل واختبار بحساب مدير مطلوبان. إعداد الخطط داخلي فقط؛ جميع وسائل الدفع والترويج متوقفة مؤقتًا حتى اكتمال التحقق المالي.</span>
             </div>
             <div data-feature-id="ui-full-audit" style="padding:10px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff12;">
               <strong style="display:block;color:#f2fbff;font-size:11px;">مراجعة كل صفحة وزر والأداء مع الاتصال الضعيف</strong>
@@ -6948,7 +6938,7 @@ async function submitNewProductToMarket() {
         
                 async function archiveMyProduct(productId) { await updateMarketProductLifecycle(productId,{status:'archived',archived_at:new Date().toISOString()},'تمت أرشفة الإعلان؛ لن يظهر للمشترين.'); }
         async function reactivateMyProduct(productId) { await updateMarketProductLifecycle(productId,{status:'active',archived_at:null},'تمت إعادة نشر الإعلان.'); }
-        async function promoteMyProduct(productId) { await updateMarketProductLifecycle(productId,{promoted_until:new Date(Date.now()+3*24*60*60*1000).toISOString()},'تم تمييز إعلانك لمدة 3 أيام.'); }
+        async function promoteMyProduct() { return triggerToastNotification('الترويج متوقف مؤقتًا حتى اكتمال نظام الدفع والتحقق من السداد.','info'); }
         async function reportMarketplaceItem(productId,sellerId) {
             const me=await requireAuthenticatedUser('سجّل الدخول للإبلاغ عن إعلان.');if(!me)return;
             if(sellerId===me.id)return triggerToastNotification('لا يمكنك الإبلاغ عن إعلانك الشخصي.','info');
@@ -7009,7 +6999,7 @@ async function renderMyPersonalMarketItems() {
               <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;">
                 ${product.status==='archived'?`<button type="button" class="btn-action" style="background:#17354a;color:#8bf4ff;padding:8px;border-radius:7px;font-size:10px;" onclick="reactivateMyProduct('${escapeJs(product.id)}')">إعادة نشر</button>`:``}
                 ${product.status==='sold'?`<span style="background:#173a2b;color:#8cffc1;padding:8px;border-radius:7px;font-size:10px;text-align:center;">${marketTransactionsReady?'بيع مسجل — محفوظ بالضمان':'تم البيع — تعذر التحقق من الضمان'}</span>`:`<button type="button" class="btn-action" style="background:#173a2b;color:#8cffc1;padding:8px;border-radius:7px;font-size:10px;" aria-label="تسجيل بيع الإعلان" data-transaction-schema="${marketTransactionsReady?'ready':'needs-check'}" onclick="markMyProductSold('${escapeJs(product.id)}')">${marketTransactionsReady?'تم البيع':'تسجيل البيع'}</button>`}
-                ${product.status==='active'?`<button type="button" class="btn-action" style="background:#3b2e16;color:#ffd86b;padding:8px;border-radius:7px;font-size:10px;" onclick="promoteMyProduct('${escapeJs(product.id)}')">ترويج 3 أيام</button>`:''}
+                ${product.status==='active'?`<span aria-label="الترويج متوقف مؤقتًا" style="background:#2b2d32;color:#b8c2ce;padding:8px;border-radius:7px;font-size:10px;text-align:center;">الترويج متوقف مؤقتًا</span>`:''}
                 <button type="button" class="btn-action" style="background:#253449;color:#fff;padding:8px;border-radius:7px;font-size:10px;" onclick="openMarketProductDetails('${escapeJs(product.id)}')">عرض التفاصيل</button>
               </div>
             </div>`).join('');

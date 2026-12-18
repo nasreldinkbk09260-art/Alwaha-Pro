@@ -212,3 +212,8 @@ echo 'APPLY TEST MIGRATION: 20261215030000_social_presence_and_message_receipts.
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261215030000_social_presence_and_message_receipts.sql"
 psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261215030000_social_presence_and_message_receipts.sql"
 echo 'SOCIAL_PRESENCE_AND_MESSAGE_RECEIPTS_SQL_REGRESSION=PASS'
+
+echo 'APPLY TEST MIGRATION: 20261218010000_marketplace_promotion_pause.sql'
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/migrations/20261218010000_marketplace_promotion_pause.sql"
+psql -v ON_ERROR_STOP=1 -f "$ROOT/supabase/tests/20261218010000_marketplace_promotion_pause.sql"
+echo 'MARKETPLACE_PROMOTION_PAUSE=PASS'
