@@ -290,6 +290,9 @@ const watchedBranches=branchList.split('\n').map(line=>line.trim()).filter(line=
 const explicitPublicPublishGate=/if:\s*github\.ref == 'refs\/heads\/main' && needs\.detect-release-changes\.outputs\.publish == 'true' && github\.event_name == 'push' && contains\(github\.event\.head_commit\.message, '\[publish-beta\]'\)/.test(workflow);
 if(!['call-controls-runtime-test','smart-assistant-runtime-test','critical-action-route-runtime-test'].every(name=>workflow.includes(name))||!workflow.includes('Exercise call-control button routing')||!workflow.includes('Exercise critical notification, friend, chat and home routes'))fail('UI click-route regression tests must run in CI without forcing a public republish.');
 if(!fs.existsSync('scripts/button-route-inventory-audit.mjs')||!workflow.includes('Audit complete static button-to-handler routing')||!workflow.includes('button-route-inventory-audit'))fail('Complete static button route and accessible-name audit must run in CI without forcing a public republish.');
+const browserVisualAudit=read('scripts/browser-visual-acceptance.mjs');
+if(!browserVisualAudit.includes('activePromotion:false')||!browserVisualAudit.includes('promotionPaused:true'))fail('Browser visual acceptance must assert promotion is paused while free seller listing actions remain available.');
+
 const promotionPauseMigration=read('supabase/migrations/20261218010000_marketplace_promotion_pause.sql');
 const promotionPauseTest=read('supabase/tests/20261218010000_marketplace_promotion_pause.sql');
 if(!promotionPauseMigration.includes('Marketplace promotion is temporarily disabled')||!promotionPauseMigration.includes('NEW.promoted_until IS DISTINCT FROM OLD.promoted_until')||!promotionPauseTest.includes('MARKETPLACE_PROMOTION_PAUSE=PASS')||!sqlCi.includes('20261218010000_marketplace_promotion_pause.sql')||!sqlCi.includes('supabase/tests/20261218010000_marketplace_promotion_pause.sql'))fail('Promotion pause database gate/test missing.');
