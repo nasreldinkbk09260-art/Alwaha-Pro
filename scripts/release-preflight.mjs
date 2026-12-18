@@ -231,6 +231,21 @@ if (!html.includes("supabaseClient.rpc('can_review_marketplace_product'")) fail(
 
 
 const themePacks = read('alwaha-theme-packs.js');
+const gradleMirrorScript = read('scripts/configure-gradle-maven-mirror.py');
+const gradleMirrorRuntimeTest = read('scripts/gradle-maven-mirror-runtime-test.py');
+const adminBuildWorkflow = read('.github/workflows/build-admin-apk.yml');
+const gradleMirrorUrl = 'https://repo1.maven.org/maven2/';
+if (!gradleMirrorRuntimeTest.includes('GRADLE_MAVEN_CENTRAL_ENDPOINT_TEST=PASS') ||
+    !gradleMirrorScript.includes(gradleMirrorUrl) ||
+    !gradleMirrorScript.includes('mavenCentral()') ||
+    !pagesWorkflow.includes('scripts/configure-gradle-maven-mirror.py') ||
+    !pagesWorkflow.includes('scripts/gradle-maven-mirror-runtime-test.py') ||
+    !adminBuildWorkflow.includes('scripts/configure-gradle-maven-mirror.py') ||
+    !adminBuildWorkflow.includes('scripts/gradle-maven-mirror-runtime-test.py') ||
+    !pagesWorkflow.includes('--max-workers=2') ||
+    !adminBuildWorkflow.includes('--max-workers=2') ||
+    !pagesWorkflow.includes('for attempt in 1 2 3') ||
+    !adminBuildWorkflow.includes('for attempt in 1 2 3')) fail('Android and admin Gradle builds must use an alternate official Maven Central endpoint, canonical fallback, bounded workers, and bounded retries.');
 const themePackInstallAudit = read('scripts/theme-pack-install-audit.mjs');
 const homeVisualAudit = read('scripts/home-visual-audit.mjs');
 const approvedThemes=[...html.matchAll(/data-theme-choice="([^"]+)"/g)].map(m=>m[1]);
