@@ -1057,6 +1057,14 @@ jobs:
           fi
           echo 'Signed APK, AAB and release verification files checked; no source archive is included.'
 
+      - name: Upload private Android QA artifact for work branch
+        if: github.ref == 'refs/heads/work'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Alwaha-Pro-3.0.4-QA-work-${{ github.run_number }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
       - name: Create private owner-only QA draft for release branch
         if: github.ref == 'refs/heads/release'
         env:
