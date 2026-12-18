@@ -7,44 +7,35 @@
   const STORE_META = 'meta';
   const MAX_ASSET_BYTES = 3 * 1024 * 1024;
   const MAX_PACK_BYTES = 10 * 1024 * 1024;
-  const PACK_VERSION = '3.0.4-reference-matched-packs-20261218-v1';
-  const SHARED_REFERENCE_ASSETS = [
-    'home-theme-wallpaper-atlas.webp',
-    'home-theme-hero-atlas.webp',
-    'home-theme-gallery-atlas.webp',
-    'home-story-waterfall.webp',
-    'home-story-city.webp',
-    'home-story-summer.webp',
-    'home-story-winter.webp',
-    'home-story-autumn.webp',
-    'home-story-spring.webp'
-  ];
+  const PACK_VERSION = '3.0.4-four-theme-library-20261218-v2';
   const SEASONS = {
-    waterfall: { file: 'home-story-waterfall.webp', label: 'الطبيعة' },
-    city: { file: 'home-story-city.webp', label: 'المدينة' },
-    summer: { file: 'home-story-summer.webp', label: 'الصيف' },
-    winter: { file: 'home-story-winter.webp', label: 'الشتاء' },
-    autumn: { file: 'home-story-autumn.webp', label: 'الخريف' },
-    spring: { file: 'home-story-spring.webp', label: 'الربيع' }
+    waterfall: { file: 'bg-underwater.webp', label: 'الشلالات' },
+    aurora: { file: 'bg-aurora.webp', label: 'الشفق' },
+    summer: { file: 'bg-summer.webp', label: 'الصيف' },
+    winter: { file: 'bg-winter.webp', label: 'الشتاء' },
+    autumn: { file: 'bg-autumn.webp', label: 'الخريف' },
+    spring: { file: 'bg-spring.webp', label: 'الربيع' }
   };
+  // The built-in default is deliberately not a downloadable pack.
+  // Only these three optional visual worlds are installed into local IndexedDB.
   const PACKS = {
-    default: {
-      id: 'default', name: 'وهج الواحة', emoji: '✨',
-      description: 'تخطيط ليلي سينمائي، حديقة مضيئة، شريط مشاهد وصناديق زجاجية.',
-      primary: 'home-theme-wallpaper-atlas.webp',
-      assets: [...SHARED_REFERENCE_ASSETS, 'bg-nebula.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+    glow: {
+      id: 'glow', name: 'وهج الواحة', emoji: '✨',
+      description: 'مشهد ليلي فاخر، طبقات زجاجية، شريط قصص وبطاقات نيون.',
+      primary: 'bg-nebula.webp',
+      assets: ['bg-nebula.webp', 'bg-aurora.webp', 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
     },
     oasis: {
       id: 'oasis', name: 'حدائق الواحة', emoji: '🌸',
-      description: 'تخطيط حدائق الواحة بشبكة بطاقات 3×2 وخلفية جبلية مزهرة.',
-      primary: 'home-theme-wallpaper-atlas.webp',
-      assets: [...SHARED_REFERENCE_ASSETS, 'bg-aurora.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+      description: 'تخطيط حدائق الواحة بشبكة بطاقات 3×2 ومشاهد الطبيعة.',
+      primary: 'bg-aurora.webp',
+      assets: ['bg-aurora.webp', 'bg-nebula.webp', 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
     },
     abyss: {
       id: 'abyss', name: 'العالم البلوري', emoji: '💎',
-      description: 'لوحة معلومات زجاجية، شريط بحث، شلالات وبطاقات مضيئة.',
-      primary: 'home-theme-wallpaper-atlas.webp',
-      assets: [...SHARED_REFERENCE_ASSETS, 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
+      description: 'لوحة معلومات زجاجية زرقاء، شلالات وبطاقات مضيئة.',
+      primary: 'bg-underwater.webp',
+      assets: ['bg-underwater.webp', 'bg-nebula.webp', 'bg-aurora.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp']
     }
   };
 
@@ -218,6 +209,19 @@
   }
 
   async function applyWallpaper(id, file = '') {
+    const backdrop = document.getElementById('alwaha-theme-backdrop');
+    if (!backdrop) return false;
+    if (id === 'default') {
+      backdrop.classList.remove('alwaha-theme-backdrop-active');
+      backdrop.style.removeProperty('background-image');
+      backdrop.style.removeProperty('background-size');
+      backdrop.style.removeProperty('background-position');
+      backdrop.style.removeProperty('background-repeat');
+      delete document.body.dataset.alwahaThemeWallpaper;
+      activeSeasonFile = '';
+      safeStorageSet('alwaha_theme_season', '');
+      return true;
+    }
     const pack = PACKS[id];
     if (!pack) return false;
     const chosenFile = file || pack.primary;
@@ -229,20 +233,15 @@
       objectUrl = URL.createObjectURL(blob);
       objectUrls.set(key, objectUrl);
     }
-    const backdrop = document.getElementById('alwaha-theme-backdrop');
-    if (!backdrop) return false;
     backdrop.classList.add('alwaha-theme-backdrop-active');
     backdrop.dataset.theme = id;
-    const overlay = id === 'oasis' ? 'linear-gradient(135deg,rgba(4,29,58,.24),rgba(4,20,48,.36))' :
-      id === 'abyss' ? 'linear-gradient(135deg,rgba(2,20,47,.40),rgba(7,13,43,.50))' :
-      'linear-gradient(135deg,rgba(3,8,31,.48),rgba(12,7,38,.48))';
-    const atlas = chosenFile === 'home-theme-wallpaper-atlas.webp';
-    const wallpaperPosition = id === 'default' ? '0%' : id === 'oasis' ? '50%' : '100%';
+    const overlay = id === 'oasis' ? 'linear-gradient(135deg,rgba(4,29,58,.16),rgba(4,20,48,.28))' :
+      id === 'abyss' ? 'linear-gradient(135deg,rgba(2,20,47,.34),rgba(7,13,43,.42))' :
+      'linear-gradient(135deg,rgba(3,8,31,.38),rgba(12,7,38,.40))';
     backdrop.style.setProperty('background-image', overlay + ',url("' + objectUrl + '")', 'important');
-    backdrop.style.setProperty('background-position', atlas ? 'center center,center ' + wallpaperPosition : 'center center,center center', 'important');
-    backdrop.style.setProperty('background-size', atlas ? 'cover,100% 300%' : 'cover,cover', 'important');
+    backdrop.style.setProperty('background-position', 'center center', 'important');
+    backdrop.style.setProperty('background-size', 'cover,cover', 'important');
     backdrop.style.setProperty('background-repeat', 'no-repeat,no-repeat', 'important');
-    backdrop.dataset.wallpaperAtlas = atlas ? 'true' : 'false';
     activeSeasonFile = file || '';
     safeStorageSet('alwaha_theme_season', file || '');
     document.body.dataset.alwahaThemeWallpaper = chosenFile;
@@ -250,6 +249,15 @@
   }
 
   async function activateFromPicker(id) {
+    if (id === 'default') {
+      safeStorageSet('alwaha_theme_season', '');
+      if (typeof window.changeAppTheme === 'function') window.changeAppTheme('default', false);
+      await applyWallpaper('default');
+      updateCards();
+      renderSeasonalCards();
+      toast('تمت العودة إلى واجهة Alwaha-Pro الافتراضية. لم يتم تنزيل أو حذف أي ملف.', 'success');
+      return true;
+    }
     if (!PACKS[id]) return false;
     if (installPromise) {
       toast('هناك تنزيل ثيم جارٍ بالفعل.', 'info');
@@ -264,10 +272,10 @@
       }
       safeStorageSet('alwaha_theme_season', '');
       if (typeof window.changeAppTheme === 'function') window.changeAppTheme(id, false);
-      await applyWallpaper(id);
+      if (!await applyWallpaper(id)) throw new Error('تم تنزيل الحزمة لكن تعذر تطبيق خلفيتها المحلية.');
       updateCards();
       renderSeasonalCards();
-      toast('تم تثبيت وتفعيل ' + PACKS[id].name + ' على هذا الجهاز.', 'success');
+      toast('تم تنزيل ' + PACKS[id].name + ' وتفعيله محلياً على هذا الجهاز.', 'success');
       return true;
     } catch (error) {
       updateProgress(id, 'لم يكتمل التنزيل — ' + String(error?.message || error), -1);
@@ -281,15 +289,23 @@
 
   async function previewSeason(file) {
     const id = safeStorageGet('alwaha_theme', 'default');
-    const pack = PACKS[id] || PACKS.default;
     if (!Object.values(SEASONS).some(season => season.file === file)) return false;
-    const ok = await applyWallpaper(pack.id, file);
+    if (id === 'default') {
+      toast('المظهر الافتراضي يبقى كما هو. نزّل أحد الثيمات الثلاثة أولاً لتفعيل مشاهد الخلفية.', 'info');
+      return false;
+    }
+    const meta = await getInstalled(id).catch(() => null);
+    if (!meta) {
+      toast('نزّل الثيم النشط أولاً لاستخدام المشاهد محلياً.', 'info');
+      return false;
+    }
+    const ok = await applyWallpaper(id, file);
     if (!ok) {
-      toast('نزّل الثيم الحالي أولًا حتى تحفظ الصور الموسمية وتستخدمها دون إنترنت.', 'info');
+      toast('هذا المشهد غير موجود في الحزمة المحلية الحالية.', 'error');
       return false;
     }
     const season = Object.values(SEASONS).find(item => item.file === file);
-    toast('تم عرض خلفية ' + (season?.label || 'الموسم') + ' محليًا.', 'success');
+    toast('تم عرض ' + (season?.label || 'المشهد') + ' محلياً.', 'success');
     return true;
   }
 
@@ -298,16 +314,9 @@
     if (!meta) return false;
     const active = safeStorageGet('alwaha_theme', 'default');
     if (active === id) {
-      if (id !== 'default' && await getInstalled('default')) {
-        safeStorageSet('alwaha_theme_season', '');
-        window.changeAppTheme?.('default', false);
-        await applyWallpaper('default');
-      } else {
-        safeStorageSet('alwaha_theme_season', '');
-        document.getElementById('alwaha-theme-backdrop')?.classList.remove('alwaha-theme-backdrop-active');
-        document.getElementById('alwaha-theme-backdrop')?.style.removeProperty('background-image');
-        window.changeAppTheme?.('default', false);
-      }
+      safeStorageSet('alwaha_theme_season', '');
+      window.changeAppTheme?.('default', false);
+      await applyWallpaper('default');
     }
     await storeDeletePack(id);
     for (const [key, url] of objectUrls.entries()) {
@@ -322,24 +331,38 @@
   }
 
   async function updateCards() {
+    const activeId = safeStorageGet('alwaha_theme', 'default');
+    const defaultCard = document.querySelector('[data-theme-pack-card="default"]');
+    if (defaultCard) {
+      const defaultButton = defaultCard.querySelector('[data-theme-choice="default"]');
+      const defaultState = defaultCard.querySelector('.theme-choice-state');
+      if (defaultButton) defaultButton.setAttribute('aria-pressed', activeId === 'default' ? 'true' : 'false');
+      if (defaultState) defaultState.textContent = activeId === 'default' ? 'المظهر النشط' : 'متاح دائماً';
+    }
     for (const id of Object.keys(PACKS)) {
       const meta = await getInstalled(id).catch(() => null);
       const status = document.querySelector('[data-theme-pack-status="' + id + '"]');
       const action = document.querySelector('[data-theme-pack-action="' + id + '"]');
       const remove = document.querySelector('[data-theme-pack-remove="' + id + '"]');
-      const active = safeStorageGet('alwaha_theme', 'default') === id;
+      const choice = document.querySelector('[data-theme-choice="' + id + '"]');
+      const active = activeId === id;
       if (status) status.textContent = meta ?
-        ('مثبّت محليًا • ' + (Number(meta.bytes || 0) / 1024).toFixed(0) + ' كيلوبايت') : 'غير منزّل على الجهاز';
+        ('محفوظ على هذا الجهاز • ' + (Number(meta.bytes || 0) / 1024).toFixed(0) + ' كيلوبايت') : 'غير منزّل — التنزيل مطلوب مرة واحدة';
       if (action) {
         action.disabled = !!installPromise;
-        action.textContent = meta ? (active ? 'الثيم النشط' : 'تطبيق الثيم') : 'تنزيل وحفظ على الجهاز';
+        action.textContent = meta ? (active ? 'الثيم النشط' : 'تطبيق الثيم') : 'تنزيل الثيم وحفظه محلياً';
+      }
+      if (choice) {
+        choice.setAttribute('aria-pressed', active ? 'true' : 'false');
+        const state = choice.querySelector('.theme-choice-state');
+        if (state) state.textContent = active ? 'المظهر النشط' : (meta ? 'مثبّت — جاهز للتطبيق' : 'يتطلب التنزيل أولاً');
       }
       if (remove) {
-        remove.disabled = !meta;
-        remove.textContent = 'حذف الملفات';
+        remove.disabled = !meta || !!installPromise;
+        remove.textContent = active ? 'حذف والعودة للافتراضي' : 'حذف الملفات';
       }
       document.querySelectorAll('[data-home-theme-status="' + id + '"]').forEach(node => {
-        node.textContent = meta ? 'مثبّت على الجهاز' : 'اضغط للتنزيل';
+        node.textContent = meta ? (active ? 'المظهر النشط' : 'مثبّت على الجهاز') : 'اضغط للتنزيل';
       });
     }
   }
@@ -376,12 +399,20 @@
       }
     });
     window.addEventListener('alwaha:themechange', event => {
-      const id = event.detail?.theme;
-      if (!PACKS[id]) return;
-      const savedSeason = safeStorageGet('alwaha_theme_season', '');
-      const seasonFile = Object.values(SEASONS).some(season => season.file === savedSeason) ? savedSeason : '';
-      void getInstalled(id).then(meta => meta ? applyWallpaper(id, seasonFile) : null).catch(() => {});
-      activeSeasonFile = '';
+      const id = event.detail?.theme || 'default';
+      if (id === 'default') {
+        void applyWallpaper('default');
+        activeSeasonFile = '';
+      } else if (PACKS[id]) {
+        const savedSeason = safeStorageGet('alwaha_theme_season', '');
+        const seasonFile = Object.values(SEASONS).some(season => season.file === savedSeason) ? savedSeason : '';
+        void getInstalled(id).then(meta => {
+          if (meta) return applyWallpaper(id, seasonFile);
+          window.changeAppTheme?.('default', false);
+          toast('الحزمة المحلية لهذا الثيم غير موجودة. عدنا إلى المظهر الافتراضي؛ نزّل الثيم مجدداً لاستخدامه.', 'info');
+          return false;
+        }).catch(() => {});
+      }
       renderSeasonalCards();
       updateCards();
     });
@@ -391,13 +422,27 @@
     bindControls();
     updateCards();
     const id = safeStorageGet('alwaha_theme', 'default');
-    if (PACKS[id]) {
+    if (id === 'default') {
+      await applyWallpaper('default');
+      window.changeAppTheme?.('default', false);
+    } else if (PACKS[id]) {
       const meta = await getInstalled(id).catch(() => null);
       const savedSeason = safeStorageGet('alwaha_theme_season', '');
       const seasonFile = Object.values(SEASONS).some(season => season.file === savedSeason) ? savedSeason : '';
-      if (meta) await applyWallpaper(id, seasonFile);
+      if (meta) {
+        window.changeAppTheme?.(id, false);
+        await applyWallpaper(id, seasonFile);
+      } else {
+        window.changeAppTheme?.('default', false);
+        await applyWallpaper('default');
+        toast('تمت العودة إلى الواجهة الافتراضية لأن ملفات الثيم السابق غير موجودة على هذا الجهاز. يمكنك تنزيله مجدداً.', 'info');
+      }
+    } else {
+      window.changeAppTheme?.('default', false);
+      await applyWallpaper('default');
     }
     renderSeasonalCards();
+    updateCards();
   }
 
   window.AlwahaThemePacks = Object.freeze({
@@ -411,10 +456,18 @@
     applyWallpaper,
     updateCards,
     cycleTheme: async () => {
-      const order = ['default', 'oasis', 'abyss'];
       const current = safeStorageGet('alwaha_theme', 'default');
-      const next = order[(Math.max(0, order.indexOf(current)) + 1) % order.length];
-      return await activateFromPicker(next);
+      const order = ['default', 'glow', 'oasis', 'abyss'];
+      const start = Math.max(0, order.indexOf(current));
+      for (let offset = 1; offset <= order.length; offset += 1) {
+        const next = order[(start + offset) % order.length];
+        if (next === 'default') return await activateFromPicker('default');
+        const meta = await getInstalled(next).catch(() => null);
+        if (meta) return await activateFromPicker(next);
+      }
+      toast('نزّل أحد الثيمات الثلاثة من مكتبة المظاهر أولاً.', 'info');
+      window.openSubProfileView?.('sub-prof-settings');
+      return false;
     },
     restore
   });
