@@ -15,6 +15,7 @@ const check = (name, condition) => checks.push([name, Boolean(condition)]);
 
 const optionalThemes = ['glow', 'oasis', 'abyss'];
 const wallpaperFiles = ['theme-glow.webp','theme-oasis.webp','theme-abyss.webp'];
+const heroFiles = ['theme-glow-hero.webp','theme-oasis-hero.webp','theme-abyss-hero.webp'];
 const sceneryFiles = [
   'bg-nebula.webp','bg-aurora.webp','bg-underwater.webp',
   'bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp'
@@ -44,8 +45,17 @@ check('each optional theme has a valid local WebP wallpaper and all three are re
   }) &&
   optionalThemes.every(id => packs.includes("primary: 'theme-" + id + ".webp'")));
 
-check('optional SVG wallpapers are excluded from automatic install precache',
-  wallpaperFiles.every(file => !serviceWorker.includes(file)) &&
+check('each optional theme includes its matching local hero banner and visual preview slot',
+  heroFiles.every(file => {
+    const bytes = fs.readFileSync('assets/themes/' + file);
+    return bytes.length > 1000 && bytes.subarray(0,4).toString('ascii') === 'RIFF' &&
+      bytes.subarray(8,12).toString('ascii') === 'WEBP' && packs.includes(file);
+  }) &&
+  optionalThemes.every(id => packs.includes("hero: 'theme-" + id + "-hero.webp'") &&
+    html.includes('data-theme-preview="' + id + '"')));
+
+check('optional WebP wallpapers and hero banners are excluded from automatic install precache',
+  wallpaperFiles.concat(heroFiles).every(file => !serviceWorker.includes(file)) &&
   serviceWorker.includes("url.pathname.startsWith('/assets/themes/theme-')") &&
   serviceWorker.includes('event.respondWith(fetch(request))'));
 
@@ -75,7 +85,7 @@ check('all seasonal and scenery images exist and remain offline-capable',
   sceneryFiles.every(file => fs.existsSync('assets/backgrounds/' + file) &&
     serviceWorker.includes("'./assets/backgrounds/" + file + "'")));
 
-check('each theme has a distinct full-app layout with matching hero and story styling',
+check('each theme has a distinct full-app layout with matching locally downloaded hero and story styling',
   optionalThemes.every(id => refCss.includes('body[data-alwaha-theme="' + id + '"]')) &&
   refCss.includes('--wa-theme-hero-image') &&
   refCss.includes('season-waterfall') &&
