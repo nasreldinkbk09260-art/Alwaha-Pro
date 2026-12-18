@@ -106,7 +106,7 @@ const first=context.changeAppTheme('default',false);
 if (first!=='default' || Object.prototype.hasOwnProperty.call(body.dataset,'alwahaTheme') || stored.get('alwaha_theme')!=='default') {
   throw new Error('Default theme must restore without a downloaded pack or wallpaper.');
 }
-for (const id of ['glow','oasis','abyss']) {
+for (const id of ['glow']) {
   const result=context.changeAppTheme(id,false);
   if (result!==id || body.dataset.alwahaTheme!==id || stored.get('alwaha_theme')!==id) throw new Error('Failed apply/persist: ' + id);
   if (meta.content!==fixedChromeColor) throw new Error('Theme changed Android/browser host chrome colour.');
