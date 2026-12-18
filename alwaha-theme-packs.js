@@ -18,7 +18,7 @@
   };
   // The built-in default is deliberately not a downloadable pack.
   // Only these three optional visual worlds are installed into local IndexedDB.
-  const SHARED_THEME_ASSETS = ['theme-wallpaper-atlas.webp', 'theme-hero-atlas.webp'];
+  const SHARED_THEME_ASSETS = ['theme-wallpaper-atlas.webp', 'theme-hero-atlas.webp', 'theme-gallery-atlas.webp'];
   const SCENERY_ASSETS = ['bg-nebula.webp', 'bg-aurora.webp', 'bg-underwater.webp', 'bg-spring.webp', 'bg-summer.webp', 'bg-autumn.webp', 'bg-winter.webp'];
   const PACKS = {
     glow: {
@@ -233,6 +233,7 @@
       backdrop.style.removeProperty('background-repeat');
       root.style.removeProperty('--wa-theme-hero-image');
       root.style.removeProperty('--wa-theme-hero-position');
+      root.style.removeProperty('--wa-theme-gallery-image');
       delete document.body.dataset.alwahaThemeWallpaper;
       activeSeasonFile = '';
       safeStorageSet('alwaha_theme_season', '');
@@ -247,6 +248,8 @@
     const wallpaperUrl = getObjectUrlFor(id, chosenFile, blob);
     const heroBlob = await getPackBlob(id, 'theme-hero-atlas.webp');
     const heroUrl = heroBlob ? getObjectUrlFor(id, 'theme-hero-atlas.webp', heroBlob) : '';
+    const galleryBlob = await getPackBlob(id, 'theme-gallery-atlas.webp');
+    const galleryUrl = galleryBlob ? getObjectUrlFor(id, 'theme-gallery-atlas.webp', galleryBlob) : '';
     const yPosition = id === 'glow' ? 'top' : id === 'oasis' ? 'center' : 'bottom';
     backdrop.classList.add('alwaha-theme-backdrop-active');
     backdrop.dataset.theme = id;
@@ -262,6 +265,7 @@
       root.style.setProperty('--wa-theme-hero-image', 'url("' + heroUrl + '")');
       root.style.setProperty('--wa-theme-hero-position', 'center ' + yPosition);
     }
+    if (galleryUrl) root.style.setProperty('--wa-theme-gallery-image', 'url("' + galleryUrl + '")');
     activeSeasonFile = file || '';
     safeStorageSet('alwaha_theme_season', file || '');
     document.body.dataset.alwahaThemeWallpaper = chosenFile;
