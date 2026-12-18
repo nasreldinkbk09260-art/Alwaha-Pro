@@ -138,7 +138,7 @@ check('the built-in default retains its original five home shortcuts and its ori
   refCss.includes('body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) #alwaha-home-theme-promo'));
 
 check('reference layouts and pack manager are required by app and web build',
-  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v5') &&
+  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-jannat-immersive-20261218-v1') &&
   html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2') &&
   serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v5'") &&
   serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2'") &&
