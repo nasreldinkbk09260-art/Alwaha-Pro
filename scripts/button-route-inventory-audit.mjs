@@ -59,7 +59,7 @@ const buttons=[...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button\s*>/gi)].map((
   return {index:index+1,full,open,id:attr('id'),type,explicitType,onclick,label,line};
 });
 const failures=[];
-let inlineCount=0,formCount=0,boundCount=0;
+let inlineCount=0,formCount=0,boundCount=0,disabledCount=0;
 const need=(condition,message)=>{if(!condition)failures.push(message);};
 
 for(const b of buttons){
@@ -67,7 +67,7 @@ for(const b of buttons){
   need(!!b.label,'Button #'+b.index+' at line '+b.line+' has no accessible name (id='+b.id+').');
   // Disabled controls are intentionally presentation-only (for example, theme previews).
   // They still require an explicit type and accessible name, but have no action to route.
-  if(/\sdisabled(?:\s|>)/i.test(b.open)) continue;
+  if(/\sdisabled(?:\s|>)/i.test(b.open)){disabledCount++;continue;}
   if(b.onclick){
     inlineCount++;
     const calls=[...b.onclick.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(name=>!ignored.has(name));
@@ -180,7 +180,7 @@ for(const [host,selector] of [['supportList','data-ticket-action'],['development
 }
 
 need(buttons.length>=200,'Static button inventory unexpectedly shrank below 200; review parser or source changes.');
-need(inlineCount+formCount+boundCount===buttons.length,'Button route categories do not sum to the complete inventory.');
+need(inlineCount+formCount+boundCount+disabledCount===buttons.length,'Button route categories do not sum to the complete inventory.');
 if(failures.length){
   for(const failure of failures)console.error('FAIL:',failure);
   console.error('BUTTON_ROUTE_INVENTORY=FAIL ('+failures.length+' failures; '+buttons.length+' buttons)');
@@ -192,4 +192,4 @@ console.log('PASS: admin buttons have explicit types and direct/delegated routes
 console.log('PASS: every inline button handler resolves to a declared function.');
 console.log('PASS: every form submit button maps to its owning form submit handler.');
 console.log('PASS: all non-inline call, assistant, consent, radio, video and marketplace controls have explicit event bindings.');
-console.log('BUTTON_ROUTE_INVENTORY=PASS ('+buttons.length+' buttons; '+inlineCount+' inline; '+formCount+' form-submit; '+boundCount+' bound)');
+console.log('BUTTON_ROUTE_INVENTORY=PASS ('+buttons.length+' buttons; '+inlineCount+' inline; '+formCount+' form-submit; '+boundCount+' bound; '+disabledCount+' disabled previews/controls)');
