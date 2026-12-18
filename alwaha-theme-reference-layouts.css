@@ -326,3 +326,67 @@ body[data-alwaha-theme] .alwaha-home-season-card.season-summer{background-image:
 body[data-alwaha-theme] .alwaha-home-season-card.season-winter{background-image:url('./assets/backgrounds/bg-winter.webp')!important;}
 body[data-alwaha-theme] .alwaha-home-season-card.season-autumn{background-image:url('./assets/backgrounds/bg-autumn.webp')!important;}
 body[data-alwaha-theme] .alwaha-home-season-card.season-spring{background-image:url('./assets/backgrounds/bg-spring.webp')!important;}
+
+
+/* Final reference-screen composition: five live navigation actions per visual world. */
+body:not([data-alwaha-theme]) .alwaha-home-feature.feature-home{display:none!important;}
+
+/* WAHJ: five feature tiles and the night-glass five-item dock. */
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-market,
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-assistant{display:none!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-home{display:flex!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .main-home,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .reels,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .games-nav,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .assistant-nav{display:none!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .profile-me{order:1!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .notification-nav-item{order:2!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .create-nav{order:3!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .market-center{order:4!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .chat{order:5!important;}
+
+/* OASIS: three-by-two feature grid before the composer, and a five-item curved dock. */
+body[data-alwaha-theme="oasis"] #alwaha-home-reference-dashboard,
+body[data-alwaha-theme="oasis"] #alwaha-home-theme-promo,
+body[data-alwaha-theme="oasis"] .alwaha-home-seasons{display:none!important;}
+body[data-alwaha-theme="oasis"] .alwaha-home-feature-grid{order:4!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+body[data-alwaha-theme="oasis"] #alwaha-home-composer{order:5!important;}
+body[data-alwaha-theme="oasis"] #alwaha-smart-assistant{order:6!important;}
+body[data-alwaha-theme="oasis"] #home-posts-feed-container{order:7!important;}
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .notification-nav-item,
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .chat,
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .reels,
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .create-nav{display:none!important;}
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .profile-me{order:1!important;}
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .assistant-nav{order:2!important;}
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .main-home{order:3!important;flex:0 0 56px!important;max-width:56px!important;height:56px!important;margin-top:-15px!important;border-radius:50%!important;border:2px solid var(--wa-accent)!important;background:linear-gradient(145deg,#0877e8,#7b35e9)!important;box-shadow:0 0 22px var(--wa-glow)!important;}
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .games-nav{order:4!important;}
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .market-center{order:5!important;}
+
+/* ABYSS: search, six shortcuts, information panels, featured theme, then composer. */
+body[data-alwaha-theme="abyss"] .alwaha-home-seasons{display:none!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature-assistant{display:none!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature.feature-assistant{display:none!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature.feature-home{display:flex!important;}
+body[data-alwaha-theme="abyss"] .alwaha-home-feature-grid{order:4!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+body[data-alwaha-theme="abyss"] #alwaha-home-reference-dashboard{order:5!important;}
+body[data-alwaha-theme="abyss"] #alwaha-home-theme-promo{order:6!important;}
+body[data-alwaha-theme="abyss"] #alwaha-home-composer{order:7!important;}
+body[data-alwaha-theme="abyss"] #alwaha-smart-assistant{order:8!important;}
+body[data-alwaha-theme="abyss"] #home-posts-feed-container{order:9!important;}
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .market-center,
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .reels,
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .games-nav,
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .notification-nav-item{display:none!important;}
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .profile-me{order:1!important;}
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .assistant-nav{order:2!important;}
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .create-nav{order:3!important;}
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .chat{order:4!important;}
+body[data-alwaha-theme="abyss"] .bottom-nav-bar .main-home{order:5!important;}
+
+/* All three add-on layouts retain accessible touch targets on narrow devices. */
+@media(max-width:390px){
+ body[data-alwaha-theme] .bottom-nav-bar .nav-item{min-height:48px!important;padding-inline:1px!important;}
+ body[data-alwaha-theme] .bottom-nav-bar .nav-item i{font-size:17px!important;}
+ body[data-alwaha-theme] .bottom-nav-bar .nav-item span{font-size:8px!important;}
+}
