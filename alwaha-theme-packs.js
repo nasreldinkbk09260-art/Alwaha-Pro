@@ -216,7 +216,8 @@
       if (file) {
         const season = Object.values(SEASONS).find(item => item.file === file);
         if (!season) return false;
-        const response = await fetch(new URL('./assets/backgrounds/' + file, document.baseURI).href, {
+        const assetRoot = file.startsWith('theme-') ? './assets/themes/' : './assets/backgrounds/';
+        const response = await fetch(new URL(assetRoot + file, document.baseURI).href, {
           method: 'GET', cache: 'force-cache', credentials: 'same-origin'
         });
         if (!response.ok) return false;
