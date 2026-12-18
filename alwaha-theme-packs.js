@@ -512,7 +512,7 @@
         if (meta) return await activateFromPicker(next);
       }
       toast('نزّل أحد الثيمات الثلاثة من مكتبة المظاهر أولاً.', 'info');
-      window.openSubProfileView?.('sub-prof-settings');
+      window.openAlwahaThemeLibrary?.();
       return false;
     },
     restore
