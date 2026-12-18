@@ -362,3 +362,14 @@ body[data-alwaha-theme="oasis"] .bottom-nav-bar .chat{display:flex!important;}
 /* Abyss keeps the market feature tile; remove its duplicate from the dashboard quick row. */
 body[data-alwaha-theme="abyss"] #alwaha-home-reference-dashboard .alwaha-home-dashboard-quick button[onclick*="market-section"]{display:none!important;}
 body[data-alwaha-theme="abyss"] #alwaha-home-reference-dashboard .alwaha-home-dashboard-quick{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+
+
+/* Disabled theme cards are presentation-only previews; dedicated action buttons perform changes. */
+.alwaha-theme-choice:disabled{
+ opacity:1!important;filter:none!important;cursor:default!important;
+ color:inherit!important;-webkit-text-fill-color:inherit!important;
+}
+.alwaha-theme-choice:disabled .theme-choice-icon,
+.alwaha-theme-choice:disabled .theme-choice-name,
+.alwaha-theme-choice:disabled .theme-choice-description,
+.alwaha-theme-choice:disabled .theme-choice-state{opacity:1!important;}

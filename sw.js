@@ -1,5 +1,5 @@
 // Profile editor and registration layout update 2026-11-17.
-const CACHE_NAME = 'alwaha-pro-v3.0.4-four-optional-themes-20261218-v4';
+const CACHE_NAME = 'alwaha-pro-v3.0.4-four-optional-themes-20261218-v5';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,7 @@ const PRECACHE_ASSETS = [
   './alwaha-theme-reference-layouts.js',
   './alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2',
   './alwaha-theme-reference-layouts.css',
-  './alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v4',
+  './alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v5',
   './production-polish.js?v=3.0.4-ringtone-default-saffron-20261120',
   './alwaha-profile-editor.js?v=3.0.4-dev',
   './alwaha-call-feedback.js?v=3.0.4-audio-reels-20261120',
