@@ -3,6 +3,7 @@ INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES ('97000000-0000-4000-
 INSERT INTO public.products(id,seller_id,title,price,category,description,location_label,status,promoted_until) VALUES (970001,'97000000-0000-4000-8000-000000000001','Promotion pause CI listing','100','CI','Disposable test listing','CI','active',NULL) ON CONFLICT(id) DO NOTHING;
 GRANT SELECT ON public.products TO authenticated;
 GRANT UPDATE (title,promoted_until,status,archived_at) ON public.products TO authenticated;
+GRANT SELECT ON public.products TO service_role;
 GRANT UPDATE (promoted_until) ON public.products TO service_role;
 CREATE POLICY promotion_pause_ci_owner_update ON public.products FOR UPDATE TO authenticated USING ((SELECT auth.uid())=seller_id) WITH CHECK ((SELECT auth.uid())=seller_id);
 SET LOCAL ROLE authenticated;
