@@ -132,10 +132,10 @@ check('theme manager never touches Supabase or user records',
   !packs.includes('market_transactions'));
 
 check('reference layouts and pack manager are required by app and web build',
-  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v2') &&
-  html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2') &&
-  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v2'") &&
-  serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2'") &&
+  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v3') &&
+  html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v3') &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v3'") &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v3'") &&
   build.includes("'alwaha-theme-reference-layouts.css'") &&
   build.includes("'alwaha-theme-reference-layouts.js'"));
 
