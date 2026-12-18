@@ -232,12 +232,16 @@ if (!html.includes("supabaseClient.rpc('can_review_marketplace_product'")) fail(
 
 const themePacks = read('alwaha-theme-packs.js');
 const gradleMirrorScript = read('scripts/configure-gradle-maven-mirror.py');
+const gradleMirrorRuntimeTest = read('scripts/gradle-maven-mirror-runtime-test.py');
 const adminBuildWorkflow = read('.github/workflows/build-admin-apk.yml');
 const gradleMirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/';
-if (!gradleMirrorScript.includes(gradleMirrorUrl) ||
+if (!gradleMirrorRuntimeTest.includes('GRADLE_MAVEN_MIRROR_RUNTIME_TEST=PASS') ||
+    !gradleMirrorScript.includes(gradleMirrorUrl) ||
     !gradleMirrorScript.includes('mavenCentral()') ||
     !pagesWorkflow.includes('scripts/configure-gradle-maven-mirror.py') ||
+    !pagesWorkflow.includes('scripts/gradle-maven-mirror-runtime-test.py') ||
     !adminBuildWorkflow.includes('scripts/configure-gradle-maven-mirror.py') ||
+    !adminBuildWorkflow.includes('scripts/gradle-maven-mirror-runtime-test.py') ||
     !pagesWorkflow.includes('--max-workers=2') ||
     !adminBuildWorkflow.includes('--max-workers=2') ||
     !pagesWorkflow.includes('for attempt in 1 2 3') ||
