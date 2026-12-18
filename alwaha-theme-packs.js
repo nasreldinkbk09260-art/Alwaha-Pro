@@ -7,7 +7,7 @@
   const STORE_META = 'meta';
   const MAX_ASSET_BYTES = 3 * 1024 * 1024;
   const MAX_PACK_BYTES = 10 * 1024 * 1024;
-  const PACK_VERSION = '3.0.4-four-theme-library-20261218-v4';
+  const PACK_VERSION = '3.0.4-four-theme-library-20261218-v5';
   const SEASONS = {
     waterfall: { file: 'bg-underwater.webp', label: 'الشلالات' },
     aurora: { file: 'bg-aurora.webp', label: 'الشفق' },
@@ -22,21 +22,21 @@
   const PACKS = {
     glow: {
       id: 'glow', name: 'وهج الواحة', emoji: '✨',
-      description: 'حديقة ليلية مضيئة، مدينة على البحيرة، وجسر ذهبي وبطاقات نيون.',
-      primary: 'theme-glow.svg',
-      assets: ['theme-glow.svg', ...SCENERY_ASSETS]
+      description: 'مدينة مضيئة على بحيرة ليلية، أزهار وردية وانعكاسات زرقاء.',
+      primary: 'theme-glow.webp',
+      assets: ['theme-glow.webp', ...SCENERY_ASSETS]
     },
     oasis: {
       id: 'oasis', name: 'حدائق الواحة', emoji: '🌸',
-      description: 'جبال وحدائق مزهرة وبحيرة زرقاء وتخطيط بطاقات 3×2.',
-      primary: 'theme-oasis.svg',
-      assets: ['theme-oasis.svg', ...SCENERY_ASSETS]
+      description: 'جبال مكسوة بالثلوج وشلالات وبحيرة وحدائق زهرية.',
+      primary: 'theme-oasis.webp',
+      assets: ['theme-oasis.webp', ...SCENERY_ASSETS]
     },
     abyss: {
       id: 'abyss', name: 'العالم البلوري', emoji: '💎',
-      description: 'شلالات زرقاء وجبال مضيئة وبحيرة عميقة ولوحات معلومات زجاجية.',
-      primary: 'theme-abyss.svg',
-      assets: ['theme-abyss.svg', ...SCENERY_ASSETS]
+      description: 'شلال متدفق وجبال زرقاء ومياه فيروزية وطبقات زجاجية.',
+      primary: 'theme-abyss.webp',
+      assets: ['theme-abyss.webp', ...SCENERY_ASSETS]
     }
   };
 
