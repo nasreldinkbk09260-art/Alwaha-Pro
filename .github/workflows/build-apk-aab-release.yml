@@ -546,6 +546,12 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Test Gradle Maven mirror configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/gradle-maven-mirror-runtime-test.py
+
       - name: Configure Google-hosted Maven Central mirror
         shell: bash
         run: |
@@ -959,20 +965,21 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew clean --no-daemon --max-workers=2
-          success=false
-          for attempt in 1 2 3; do
-            if ./gradlew bundleRelease assembleRelease --no-daemon --max-workers=2 --stacktrace; then
-              success=true
-              break
-            fi
-            if [[ "$attempt" -lt 3 ]]; then
-              delay=$((attempt * 15))
-              echo "Gradle dependency/build request failed; retrying after ${delay}s (attempt $((attempt + 1))/3)."
-              sleep "$delay"
-            fi
-          done
-          [[ "$success" == true ]] || { echo "Android release build failed after bounded retries." >&2; exit 1; }
+          run_gradle_with_retries() {
+            for attempt in 1 2 3; do
+              if ./gradlew "$@" --no-daemon --max-workers=2; then
+                return 0
+              fi
+              if [[ "$attempt" -lt 3 ]]; then
+                delay=$((attempt * 15))
+                echo "Gradle dependency/build request failed; retrying after ${delay}s (attempt $((attempt + 1))/3)."
+                sleep "$delay"
+              fi
+            done
+            return 1
+          }
+          run_gradle_with_retries clean
+          run_gradle_with_retries bundleRelease assembleRelease --stacktrace
 
       - name: Audit final APK for high-risk Play Protect permissions
         shell: bash
