@@ -131,11 +131,17 @@ check('theme manager never touches Supabase or user records',
   !packs.includes('service_role') &&
   !packs.includes('market_transactions'));
 
+check('the built-in default does not receive the optional theme layout overrides',
+  !referenceCss.includes('body:not([data-alwaha-theme]) .bottom-nav-bar') &&
+  !referenceCss.includes('body:not([data-alwaha-theme]) .alwaha-home-header') &&
+  !referenceCss.includes('body:not([data-alwaha-theme]) #home-section') &&
+  referenceCss.includes('body:not([data-alwaha-theme]) .alwaha-home-feature.feature-home{display:none!important;}'));
+
 check('reference layouts and pack manager are required by app and web build',
   html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v3') &&
-  html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v3') &&
+  html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2') &&
   serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v3'") &&
-  serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v3'") &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2'") &&
   build.includes("'alwaha-theme-reference-layouts.css'") &&
   build.includes("'alwaha-theme-reference-layouts.js'"));
 
