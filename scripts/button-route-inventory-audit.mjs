@@ -4,7 +4,7 @@ const read=(file)=>{if(!fs.existsSync(file))throw new Error('Missing UI source: 
 const sourceFiles=[
   'index.html','production-polish.js','compatibility.js','games.js',
   'alwaha-experience.js','alwaha-modal-shell.js','alwaha-kids-room.js',
-  'alwaha-local-vault.js','alwaha-smart-assistant.js','alwaha-profile-editor.js','alwaha-theme-packs.js',
+  'alwaha-local-vault.js','alwaha-smart-assistant.js','alwaha-profile-editor.js','alwaha-theme-packs.js','alwaha-theme-reference-layouts.js',
   'scripts/native-back-handler.mjs'
 ];
 const sources=new Map(sourceFiles.map(file=>[file,read(file)]));
@@ -13,6 +13,8 @@ const html=sources.get('index.html');
 const definitions=new Set();
 for(const m of all.matchAll(/\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g))definitions.add(m[1]);
 for(const m of all.matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=/g))definitions.add(m[1]);
+for(const m of all.matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_$][\w$]*)\s*;/g)){definitions.add(m[1]);definitions.add(m[2]);}
+if(sources.get('alwaha-theme-packs.js').includes('cycleTheme: async () =>'))definitions.add('cycleTheme');
 for(const m of all.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^\n]*?\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/g))definitions.add(m[1]);
 
 const ignored=new Set([
@@ -66,7 +68,7 @@ for(const b of buttons){
   if(b.onclick){
     inlineCount++;
     const calls=[...b.onclick.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(name=>!ignored.has(name));
-    const forwardsToFileInput=b.onclick.includes('document.getElementById(')&&b.onclick.includes(').click()');
+    const forwardsToFileInput=b.onclick.includes('document.getElementById(')&&b.onclick.includes('.click()');
     const forwardsToNativePushModule=b.id==='profile-push-toggle'
       && b.onclick.includes('AlwahaPushNotifications')
       && b.onclick.includes('toggleFromProfile')
@@ -117,11 +119,11 @@ for(const b of buttons){
     else if(b.id==='alwaha-free-network-toggle')need(html.includes("byId('alwaha-free-network-toggle').addEventListener('click',async()=>")&&html.includes('await toggleAlwahaLocalChatMode()'),'Free network manager start/stop action must route through the existing lifecycle handler.');
     else if(b.id==='alwaha-free-network-refresh')need(html.includes("byId('alwaha-free-network-refresh').addEventListener('click',()=>{void refresh();})"),'Free network manager refresh action must be bound.');
     else if(b.id==='alwaha-free-network-consent')need(html.includes("byId('alwaha-free-network-consent').addEventListener('click',async()=>")&&html.includes('await openAlwahaMeshBridgeConsentSettings()'),'Free network manager consent action must route through the existing consent flow.');
-    else if(text.includes('data-theme-pack-action='))need(
-      sources.get('alwaha-theme-packs.js').includes("closest?.('[data-theme-pack-action]')") &&
-      sources.get('alwaha-theme-packs.js').includes('void activateFromPicker(action.dataset.themePackAction)') &&
-      html.includes('alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218'),
-      'Theme install/apply button must route through the bundled theme-pack manager.');
+    else if(text.includes('data-theme-pack-action=')||text.includes('data-theme-pack-download='))need(
+      sources.get('alwaha-theme-packs.js').includes("closest?.('[data-theme-pack-action], [data-theme-pack-download]')") &&
+      sources.get('alwaha-theme-packs.js').includes('void activateFromPicker(action.dataset.themePackAction || action.dataset.themePackDownload)') &&
+      html.includes('alwaha-theme-packs.js?v=3.0.4-four-theme-library-20261218-v5'),
+      'Theme preview/download button must route through the bundled local theme-pack manager.');
     else if(text.includes('data-theme-pack-remove='))need(
       sources.get('alwaha-theme-packs.js').includes("closest?.('[data-theme-pack-remove]')") &&
       sources.get('alwaha-theme-packs.js').includes('void removePack(remove.dataset.themePackRemove)'),
