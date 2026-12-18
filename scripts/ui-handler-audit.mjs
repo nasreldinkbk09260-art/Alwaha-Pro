@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 
-const sourceFiles=['index.html','production-polish.js','compatibility.js','games.js','alwaha-experience.js','alwaha-modal-shell.js','alwaha-kids-room.js','alwaha-local-vault.js','alwaha-theme-packs.js','scripts/native-back-handler.mjs'];
+const sourceFiles=['index.html','production-polish.js','compatibility.js','games.js','alwaha-experience.js','alwaha-modal-shell.js','alwaha-kids-room.js','alwaha-local-vault.js','alwaha-theme-packs.js','alwaha-theme-reference-layouts.js','scripts/native-back-handler.mjs'];
 const contents=new Map();
 for(const file of sourceFiles){if(!fs.existsSync(file))throw new Error(`Missing UI source ${file}`);contents.set(file,fs.readFileSync(file,'utf8'));}
 const all=[...contents.values()].join('\n');
 const definitions=new Set();
 for(const m of all.matchAll(/\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g))definitions.add(m[1]);
 for(const m of all.matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=/g))definitions.add(m[1]);
+if(contents.get('alwaha-theme-packs.js').includes('cycleTheme: async () =>'))definitions.add('cycleTheme');
 for(const m of all.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^\n]*?\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/g))definitions.add(m[1]);
 const ignored=new Set(['event','this','if','for','while','switch','catch','function','return','setTimeout','setInterval','clearTimeout','clearInterval','confirm','alert','prompt','parseInt','parseFloat','Number','String','Boolean','Math','JSON','Date','Array','Object','Promise','console','encodeURIComponent','decodeURIComponent','stopPropagation','preventDefault','closest','remove','slice','trim','map','filter','forEach','find','includes','join','push','setItem','getItem','removeItem','focus','click','getElementById','querySelector','querySelectorAll','addEventListener','dispatchEvent','classList','getAttribute','setAttribute','scrollIntoView','toLocaleString','toLocaleTimeString','toLocaleDateString','toISOString','replace','split','match','test','format','toString']);
 const html=contents.get('index.html'),references=[];
