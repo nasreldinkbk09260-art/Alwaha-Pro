@@ -22,4 +22,11 @@ BEGIN
  RETURN NEW;
 END;
 $function$;
+
+DROP TRIGGER IF EXISTS products_guard_client_lifecycle ON public.products;
+CREATE TRIGGER products_guard_client_lifecycle
+BEFORE INSERT OR UPDATE ON public.products
+FOR EACH ROW EXECUTE FUNCTION public.guard_marketplace_product_client_writes();
+REVOKE ALL ON FUNCTION public.guard_marketplace_product_client_writes() FROM PUBLIC, anon, authenticated;
+
 COMMIT;

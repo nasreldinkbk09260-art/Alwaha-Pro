@@ -7,6 +7,9 @@ SELECT set_config('request.jwt.claims','{"sub":"97000000-0000-4000-8000-00000000
 DO $promotion_denied$
 DECLARE v_seller uuid:='97000000-0000-4000-8000-000000000001'; v_count integer;
 BEGIN
+ IF current_user<>'authenticated' THEN RAISE EXCEPTION 'Promotion test must run as authenticated role, got %',current_user; END IF;
+ IF auth.uid() IS DISTINCT FROM v_seller THEN RAISE EXCEPTION 'Promotion test JWT identity is missing or incorrect'; END IF;
+ IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.products'::regclass AND tgname='products_guard_client_lifecycle' AND NOT tgisinternal) THEN RAISE EXCEPTION 'Product lifecycle guard trigger is missing'; END IF;
  SELECT count(*) INTO v_count FROM public.products WHERE id=970001 AND seller_id=v_seller;
  IF v_count<>1 THEN RAISE EXCEPTION 'Promotion test fixture is not visible to its owner'; END IF;
  BEGIN
