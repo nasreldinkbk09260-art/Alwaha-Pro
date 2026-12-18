@@ -545,7 +545,21 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-          if [[ -n "${GOOGLE_SERVICES_JSON:-}" && "${ALWAHA_PUSH_BACKEND_READY:-}" == "true" ]]; then
+
+      - name: Configure Google-hosted Maven Central mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/configure-gradle-maven-mirror.py android/settings.gradle
+
+      - name: Validate and install Firebase Android configuration
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ALWAHA_PUSH_BACKEND_READY: ${{ secrets.ALWAHA_PUSH_BACKEND_READY }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${GOOGLE_SERVICES_JSON:-}" && "${ALWAHA_PUSH_BACKEND_READY:-}" == "true" ]]; then && "${ALWAHA_PUSH_BACKEND_READY:-}" == "true" ]]; then
             GOOGLE_SERVICES_JSON="$GOOGLE_SERVICES_JSON" python3 <<'PY'
           import json, os
           from pathlib import Path
@@ -945,7 +959,20 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew clean bundleRelease assembleRelease --no-daemon --stacktrace
+          ./gradlew clean --no-daemon --max-workers=2
+          success=false
+          for attempt in 1 2 3; do
+            if ./gradlew bundleRelease assembleRelease --no-daemon --max-workers=2 --stacktrace; then
+              success=true
+              break
+            fi
+            if [[ "$attempt" -lt 3 ]]; then
+              delay=$((attempt * 15))
+              echo "Gradle dependency/build request failed; retrying after ${delay}s (attempt $((attempt + 1))/3)."
+              sleep "$delay"
+            fi
+          done
+          [[ "$success" == true ]] || { echo "Android release build failed after bounded retries." >&2; exit 1; }
 
       - name: Audit final APK for high-risk Play Protect permissions
         shell: bash
