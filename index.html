@@ -667,7 +667,7 @@ img,video,canvas{max-width:100%}
                     <button type="button" class="alwaha-home-header-action alwaha-home-settings" aria-label="الضبط والمظهر" title="الضبط والمظهر" onclick="openSubProfileView('sub-prof-settings')"><i class="fa-solid fa-gear"></i></button>
                 </div>
             </header>
-            <button type="button" id="alwaha-home-search" class="alwaha-home-search" aria-label="البحث عن أصدقاء أو محتوى" onclick="openAlwahaHomeSearch()"><i class="fa-solid fa-magnifying-glass"></i><span>ابحث عن أصدقائك أو محتوى...</span><i class="fa-solid fa-arrow-left"></i></button>
+            <button type="button" id="alwaha-home-search" class="alwaha-home-search" aria-label="البحث عن أصدقاء أو محتوى" onclick="openAlwahaHomeSearch()"><i class="fa-solid fa-magnifying-glass"></i><span>ابحث عن أصدقائك أو المستخدمين...</span><i class="fa-solid fa-arrow-left"></i></button>
 
             <section class="alwaha-home-hero" aria-label="مرحباً بك في عالم الواحة">
                 <div class="alwaha-home-hero-copy">
@@ -714,7 +714,7 @@ img,video,canvas{max-width:100%}
                 <div class="alwaha-home-dashboard-alerts"><i class="fa-solid fa-bell"></i><strong id="alwaha-home-dashboard-count">0</strong><span>تنبيهات</span></div>
             </div>
             <div class="alwaha-home-dashboard-quick">
-                <button type="button" onclick="toggleInternalNotificationCenter()"><i class="fa-solid fa-star"></i><span>المفضلة والتنبيهات</span></button>
+                <button type="button" onclick="toggleInternalNotificationCenter()"><i class="fa-solid fa-bell"></i><span>الإشعارات</span></button>
                 <button type="button" onclick="openSubProfileView('sub-prof-device-suite')"><i class="fa-solid fa-folder-open"></i><span>الملفات والأدوات</span></button>
                 <button type="button" onclick="openSubProfileView('sub-prof-settings')"><i class="fa-solid fa-sliders"></i><span>الإعدادات</span></button>
                 <button type="button" onclick="showSection('market-section',document.querySelector('.market-center'))"><i class="fa-solid fa-store"></i><span>السوق</span></button>
@@ -722,7 +722,7 @@ img,video,canvas{max-width:100%}
         </section>
         <section id="alwaha-home-theme-promo" aria-label="استكشاف الثيمات">
             <div><strong>ثيمات مميزة</strong><span>اختر العالم البصري الذي يناسبك</span></div>
-            <button type="button" onclick="openSubProfileView('sub-prof-settings')">استكشف الآن <i class="fa-solid fa-arrow-left"></i></button>
+            <button type="button" onclick="openAlwahaThemeLibrary()">استكشف الآن <i class="fa-solid fa-arrow-left"></i></button>
         </section>
 
         <div id="alwaha-home-legacy-heading" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
