@@ -131,16 +131,18 @@ check('theme manager never touches Supabase or user records',
   !packs.includes('service_role') &&
   !packs.includes('market_transactions'));
 
-check('the built-in default does not receive the optional theme layout overrides',
+check('the built-in default retains its original five home shortcuts and hides only optional dashboard extras',
   !refCss.includes('body:not([data-alwaha-theme]) .bottom-nav-bar') &&
   !refCss.includes('body:not([data-alwaha-theme]) .alwaha-home-header') &&
-  !refCss.includes('body:not([data-alwaha-theme]) #home-section') &&
-  refCss.includes('body:not([data-alwaha-theme]) .alwaha-home-feature.feature-home{display:none!important;}'));
+  !refCss.includes('body:not([data-alwaha-theme]) #home-section .alwaha-home-feature-grid') &&
+  refCss.includes('body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) .alwaha-home-feature.feature-assistant') &&
+  refCss.includes('body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) #alwaha-home-reference-dashboard') &&
+  refCss.includes('body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) #alwaha-home-theme-promo'));
 
 check('reference layouts and pack manager are required by app and web build',
-  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v3') &&
+  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v4') &&
   html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2') &&
-  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v3'") &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v4'") &&
   serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2'") &&
   build.includes("'alwaha-theme-reference-layouts.css'") &&
   build.includes("'alwaha-theme-reference-layouts.js'"));
