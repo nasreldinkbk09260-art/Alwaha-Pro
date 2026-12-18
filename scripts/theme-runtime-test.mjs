@@ -70,10 +70,11 @@ for (const id of ['glow','oasis','abyss']) {
   if (!referenceCss.includes('body[data-alwaha-theme="' + id + '"] .alwaha-home-feature-grid')) throw new Error('Missing theme-specific feature layout for ' + id);
   if (!packs.includes(id + ': {')) throw new Error('Missing local pack ' + id);
 }
-for (const atlas of ['theme-wallpaper-atlas.webp','theme-hero-atlas.webp','theme-gallery-atlas.webp']) {
-  if (!fs.existsSync('assets/themes/' + atlas)) throw new Error('Missing downloadable atlas: ' + atlas);
-  if (!packs.includes(atlas)) throw new Error('Atlas not registered in local packs: ' + atlas);
-  if (sw.includes(atlas)) throw new Error('Optional atlas must not be automatically precached: ' + atlas);
+for (const wallpaper of ['theme-glow.svg','theme-oasis.svg','theme-abyss.svg']) {
+  const source = fs.readFileSync('assets/themes/' + wallpaper,'utf8');
+  if (!source.startsWith('<svg')) throw new Error('Invalid local theme SVG: ' + wallpaper);
+  if (!packs.includes(wallpaper)) throw new Error('Theme wallpaper missing from downloadable pack: ' + wallpaper);
+  if (sw.includes(wallpaper)) throw new Error('Optional wallpaper must not be automatically precached: ' + wallpaper);
 }
 for (const file of ['bg-nebula.webp','bg-aurora.webp','bg-underwater.webp','bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp']) {
   if (!fs.existsSync('assets/backgrounds/' + file)) throw new Error('Missing bundled scenery asset: ' + file);
