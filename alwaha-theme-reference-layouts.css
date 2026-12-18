@@ -305,3 +305,15 @@ body:not([data-alwaha-theme]) .bottom-nav-bar{min-height:60px!important;padding:
 
 /* Only installed add-on themes expose the new dashboard and reference navigation. */
 body[data-alwaha-theme="glow"] .alwaha-home-search{display:none!important;}
+
+/* The home theme strip is a lightweight entry to the three optional downloads;
+   the built-in default itself still requires no package installation. */
+body:not([data-alwaha-theme]) .alwaha-home-theme-card.theme-glow{
+ background:linear-gradient(145deg,rgba(59,50,179,.83),rgba(10,31,91,.90)),url('./assets/backgrounds/bg-nebula.webp') center/cover!important;
+}
+body:not([data-alwaha-theme]) .alwaha-home-theme-card.theme-oasis{
+ background:linear-gradient(145deg,rgba(13,129,117,.80),rgba(15,47,91,.82)),url('./assets/backgrounds/bg-aurora.webp') center/cover!important;
+}
+body:not([data-alwaha-theme]) .alwaha-home-theme-card.theme-abyss{
+ background:linear-gradient(145deg,rgba(12,83,168,.83),rgba(34,27,112,.91)),url('./assets/backgrounds/bg-underwater.webp') center/cover!important;
+}
