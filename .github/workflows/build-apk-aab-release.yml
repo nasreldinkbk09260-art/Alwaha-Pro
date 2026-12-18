@@ -1085,7 +1085,6 @@ jobs:
             release/APK-SIGNING-CERTIFICATE.txt \
             release/BUILD-INFO.txt \
             --draft \
-            --verify-tag \
             --repo "$DISTRIBUTION_REPOSITORY" \
             --title "$TITLE" \
             --notes "$NOTES"
