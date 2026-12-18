@@ -258,19 +258,6 @@ body[data-alwaha-theme] .alwaha-home-theme-card.theme-abyss{background:linear-gr
 body.alwaha-data-saver[data-alwaha-theme] #alwaha-theme-backdrop{filter:brightness(.76)!important;}
 
 
-/* Downloaded local gallery atlas: six independent story cards match the reference mood. */
-body[data-alwaha-theme] .alwaha-home-season-card{
- background-image:var(--wa-theme-gallery-image)!important;
- background-size:300% 200%!important;
- background-repeat:no-repeat!important;
-}
-body[data-alwaha-theme] .alwaha-home-season-card.season-waterfall{background-position:0 0!important;}
-body[data-alwaha-theme] .alwaha-home-season-card.season-city{background-position:50% 0!important;}
-body[data-alwaha-theme] .alwaha-home-season-card.season-summer{background-position:100% 0!important;}
-body[data-alwaha-theme] .alwaha-home-season-card.season-winter{background-position:0 100%!important;}
-body[data-alwaha-theme] .alwaha-home-season-card.season-autumn{background-position:50% 100%!important;}
-body[data-alwaha-theme] .alwaha-home-season-card.season-spring{background-position:100% 100%!important;}
-
 /* The built-in default is intentionally untouched by this reference-layout sheet. */
 
 
