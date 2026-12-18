@@ -386,7 +386,7 @@
     for (const id of Object.keys(PACKS)) {
       const meta = await getInstalled(id).catch(() => null);
       const status = document.querySelector('[data-theme-pack-status="' + id + '"]');
-      const action = document.querySelector('[data-theme-pack-action="' + id + '"]');
+      const action = document.querySelector('[data-theme-pack-download="' + id + '"]');
       const remove = document.querySelector('[data-theme-pack-remove="' + id + '"]');
       const choice = document.querySelector('[data-theme-choice="' + id + '"]');
       const preview = document.querySelector('[data-theme-preview="' + id + '"]');
