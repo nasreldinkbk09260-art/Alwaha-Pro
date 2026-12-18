@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Place a read-only Maven Central mirror before the canonical Central fallback.
+"""Place Sonatype's alternate canonical Central HTTPS endpoint before the default Central fallback.
 
 This runs against a freshly generated Capacitor Android settings.gradle in CI.
 It does not change dependency coordinates or versions.
@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-MIRROR_URL = "https://maven-central.storage-download.googleapis.com/maven2/"
+MIRROR_URL = "https://repo1.maven.org/maven2/"
 MARKER = "maven { url \"" + MIRROR_URL + "\" }"
 
 if len(sys.argv) != 2:
@@ -20,7 +20,7 @@ if not path.is_file():
 
 source = path.read_text(encoding="utf-8")
 if MARKER in source:
-    print(f"Maven Central mirror already configured in {path}.")
+    print(f"Alternate Maven Central HTTPS endpoint already configured in {path}.")
     raise SystemExit(0)
 
 matches = list(re.finditer(r"(?m)^(\s*)mavenCentral\(\)\s*$", source))
@@ -38,4 +38,4 @@ if source.count(MARKER) < 1:
     raise SystemExit("Maven Central mirror insertion did not take effect.")
 
 path.write_text(source, encoding="utf-8")
-print(f"Configured Google Cloud Storage Maven Central mirror before the canonical fallback in {path} ({len(matches)} repository blocks).")
+print(f"Configured repo1 Maven Central HTTPS endpoint before the mavenCentral() fallback in {path} ({len(matches)} repository blocks).")
