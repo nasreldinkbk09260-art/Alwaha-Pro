@@ -206,3 +206,103 @@ body[data-alwaha-theme="abyss"] .alwaha-home-feature{border-radius:24px;backgrou
 body.alwaha-reduced-motion .alwaha-home-hero:before,body.alwaha-reduced-motion .alwaha-home-hero-orbit,body.alwaha-data-saver .alwaha-home-hero:before,body.alwaha-data-saver .alwaha-home-hero-orbit{animation:none!important;}
 body.alwaha-data-saver .alwaha-home-hero,body.alwaha-data-saver .alwaha-home-theme-card{background-image:linear-gradient(145deg,rgba(16,36,78,.9),rgba(12,15,53,.94))!important;filter:none!important;}
 @media(prefers-reduced-motion:reduce){#alwaha-theme-backdrop.alwaha-theme-backdrop-active:after{animation:none!important;}}
+
+
+/* The original theme is a full visual system too, not an unstyled fallback. */
+body:not([data-alwaha-theme]) .app-section{color:var(--wa-text)!important;}
+body:not([data-alwaha-theme]) .app-section h1,
+body:not([data-alwaha-theme]) .app-section h2,
+body:not([data-alwaha-theme]) .app-section h3,
+body:not([data-alwaha-theme]) .app-section h4,
+body:not([data-alwaha-theme]) .alwaha-fullscreen-header strong{color:var(--wa-accent)!important;text-shadow:0 1px 12px var(--wa-glow)!important;}
+body:not([data-alwaha-theme]) .bottom-nav-bar:not(.alwaha-nav-floating),
+body:not([data-alwaha-theme]) .bottom-nav-bar.alwaha-nav-floating{background:var(--wa-surface)!important;border:1px solid var(--wa-border)!important;box-shadow:0 10px 30px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.12)!important;backdrop-filter:blur(18px) saturate(1.22);-webkit-backdrop-filter:blur(18px) saturate(1.22);}
+body:not([data-alwaha-theme]) .bottom-nav-bar .nav-item i{background:radial-gradient(circle at 28% 18%,#ffffffee 0 4%,#ffffff54 14%,transparent 32%),linear-gradient(145deg,var(--wa-orb-a),var(--wa-orb-b) 54%,var(--wa-orb-c))!important;box-shadow:0 5px 18px var(--wa-glow),inset 0 1px 3px #ffffff88!important;}
+body:not([data-alwaha-theme]) .bottom-nav-bar .nav-item.active i{box-shadow:0 0 0 3px var(--wa-border),0 8px 24px var(--wa-glow),inset 0 1px 3px #ffffffce!important;}
+body:not([data-alwaha-theme]) .btn-action,
+body:not([data-alwaha-theme]) .profile-menu-btn,
+body:not([data-alwaha-theme]) .reels-floating-btn,
+body:not([data-alwaha-theme]) .alwaha-chat-icon-btn,
+body:not([data-alwaha-theme]) .alwaha-chat-composer button,
+body:not([data-alwaha-theme]) .subview-back-btn{border-color:var(--wa-border)!important;box-shadow:0 3px 12px var(--wa-glow);}
+body:not([data-alwaha-theme]) .game-card,
+body:not([data-alwaha-theme]) .profile-menu-btn,
+body:not([data-alwaha-theme]) .floating-options-menu,
+body:not([data-alwaha-theme]) .floating-option-item,
+body:not([data-alwaha-theme]) .alwaha-chat-header,
+body:not([data-alwaha-theme]) .alwaha-chat-composer,
+body:not([data-alwaha-theme]) .alwaha-chat-more-menu,
+body:not([data-alwaha-theme]) .alwaha-notification-panel,
+body:not([data-alwaha-theme]) .exit-modal-card,
+body:not([data-alwaha-theme]) .game-modal-card,
+body:not([data-alwaha-theme]) .sub-profile-view-box,
+body:not([data-alwaha-theme]) .alwaha-theme-choice{background-color:var(--wa-surface)!important;border-color:var(--wa-border)!important;}
+body:not([data-alwaha-theme]) .verification-field,
+body:not([data-alwaha-theme]) input:not([type=checkbox]):not([type=radio]),
+body:not([data-alwaha-theme]) textarea,
+body:not([data-alwaha-theme]) select{background-color:var(--wa-input)!important;border-color:var(--wa-border)!important;color:var(--wa-text)!important;}
+body:not([data-alwaha-theme]) input::placeholder,
+body:not([data-alwaha-theme]) textarea::placeholder{color:var(--wa-muted)!important;opacity:.82;}
+body:not([data-alwaha-theme]) .alwaha-fullscreen-layer,
+body:not([data-alwaha-theme]) #market-chat-modal>section,
+body:not([data-alwaha-theme]) #market-conversations-page,
+body:not([data-alwaha-theme]) #internal-notification-center.alwaha-notifications-open,
+body:not([data-alwaha-theme]) .modal-overlay,
+body:not([data-alwaha-theme]) .comments-modal-box,
+body:not([data-alwaha-theme]) #active-chat-box,
+body:not([data-alwaha-theme]) #voice-call-modal,
+body:not([data-alwaha-theme]) #home-post-details-modal,
+body:not([data-alwaha-theme]) .pro-camera-modal{background:var(--wa-surface)!important;border-color:var(--wa-border)!important;color:var(--wa-text)!important;}
+body:not([data-alwaha-theme]) .alwaha-fullscreen-header{background:var(--wa-chrome)!important;border-color:var(--wa-border)!important;}
+body:not([data-alwaha-theme]) .alwaha-fullscreen-header strong,
+body:not([data-alwaha-theme]) .alwaha-fullscreen-header button{color:var(--wa-accent)!important;}
+body:not([data-alwaha-theme]) #alwaha-device-suite{background:var(--wa-surface-soft)!important;border-color:var(--wa-border)!important;box-shadow:0 12px 28px rgba(0,0,0,.18);}
+body:not([data-alwaha-theme]) #alwaha-device-suite h3{color:var(--wa-accent)!important;}
+body:not([data-alwaha-theme]) .profile-card-header-view #profile-avatar-display{border-color:var(--wa-accent)!important;box-shadow:0 0 0 4px var(--wa-glow),0 0 24px var(--wa-glow)!important;}
+body:not([data-alwaha-theme]) .app-section [style*="background:rgba(255,255,255"],
+body:not([data-alwaha-theme]) .app-section [style*="background: rgba(255,255,255"],
+body:not([data-alwaha-theme]) .app-section [style*="background:rgba(0,0,0"],
+body:not([data-alwaha-theme]) .app-section [style*="background: rgba(0,0,0"],
+body:not([data-alwaha-theme]) .app-section [style*="background:#0"],
+body:not([data-alwaha-theme]) .app-section [style*="background: #0"],
+body:not([data-alwaha-theme]) .app-section [style*="background:linear-gradient(145deg,#0"],
+body:not([data-alwaha-theme]) .app-section [style*="background: linear-gradient(145deg,#0"]{background-color:var(--wa-surface-soft)!important;border-color:var(--wa-border)!important;}
+body:not([data-alwaha-theme]) .app-section [style*="color:#aaa"],
+body:not([data-alwaha-theme]) .app-section [style*="color: #aaa"],
+body:not([data-alwaha-theme]) .app-section [style*="color:#888"],
+body:not([data-alwaha-theme]) .app-section [style*="color: #888"],
+body:not([data-alwaha-theme]) .app-section [style*="color:#9fb1c8"],
+body:not([data-alwaha-theme]) .app-section [style*="color: #9fb1c8"],
+body:not([data-alwaha-theme]) .app-section [style*="color:#a9bfd2"],
+body:not([data-alwaha-theme]) .app-section [style*="color: #a9bfd2"],
+body:not([data-alwaha-theme]) .app-section [style*="color:#9fb6c9"],
+body:not([data-alwaha-theme]) .app-section [style*="color: #9fb6c9"]{color:var(--wa-muted)!important;}
+body:not([data-alwaha-theme]) .reel-card,
+body:not([data-alwaha-theme]) .game-card,
+body:not([data-alwaha-theme]) .profile-card-header-view,
+body:not([data-alwaha-theme]) .profile-options-menu-list,
+body:not([data-alwaha-theme]) .chat-sub-topbar,
+body:not([data-alwaha-theme]) .chat-tab-content,
+body:not([data-alwaha-theme]) .notification-nav-item,
+body:not([data-alwaha-theme]) .market-center{border-color:var(--wa-border)!important;}
+body:not([data-alwaha-theme]) .app-section [style*="border-radius"][style*="background"]:not(button):not(input):not(img),
+body:not([data-alwaha-theme]) .app-section .card,
+body:not([data-alwaha-theme]) .app-section .post-card,
+body:not([data-alwaha-theme]) .app-section .reel-card,
+body:not([data-alwaha-theme]) .app-section .market-card,
+body:not([data-alwaha-theme]) .app-section .game-card,
+body:not([data-alwaha-theme]) .app-section .profile-card-header-view,
+body:not([data-alwaha-theme]) .app-section .profile-options-menu-list,
+body:not([data-alwaha-theme]) .app-section .chat-tab-content,
+body:not([data-alwaha-theme]) .app-section .market-center{border-color:var(--wa-border)!important;box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.075)!important;}
+body:not([data-alwaha-theme]) .app-section button:not([disabled]),
+body:not([data-alwaha-theme]) .app-section [role="button"]:not([aria-disabled="true"]),
+body:not([data-alwaha-theme]) .bottom-nav-bar .nav-item{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease;}
+body:not([data-alwaha-theme]) .app-section button:not([disabled]):active,
+body:not([data-alwaha-theme]) .app-section [role="button"]:not([aria-disabled="true"]):active{transform:scale(.985);filter:brightness(1.12);}
+body:not([data-alwaha-theme]) .app-section hr{border-color:var(--wa-border)!important;opacity:.8;}
+body:not([data-alwaha-theme]) .app-section small,
+body:not([data-alwaha-theme]) .app-section .muted,
+body:not([data-alwaha-theme]) .app-section .text-muted{color:var(--wa-muted)!important;}
+body:not([data-alwaha-theme]) .alwaha-home-hero h1{color:#fff!important;}
+body:not([data-alwaha-theme]) .alwaha-home-feature-grid .alwaha-home-feature{border-color:var(--wa-border)!important;}
