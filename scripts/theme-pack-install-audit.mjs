@@ -14,12 +14,8 @@ const checks = [];
 const check = (name, condition) => checks.push([name, Boolean(condition)]);
 
 const optionalThemes = ['glow', 'oasis', 'abyss'];
-const themeAtlases = [
-  'theme-wallpaper-atlas.webp',
-  'theme-hero-atlas.webp',
-  'theme-gallery-atlas.webp'
-];
-const legacyScenery = [
+const wallpaperFiles = ['theme-glow.svg','theme-oasis.svg','theme-abyss.svg'];
+const sceneryFiles = [
   'bg-nebula.webp','bg-aurora.webp','bg-underwater.webp',
   'bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp'
 ];
@@ -35,73 +31,73 @@ check('only the three optional themes are downloadable packs',
   !/\bdefault\s*:\s*\{/.test(packs) &&
   optionalThemes.every(id => html.includes('data-theme-pack-action="' + id + '"')));
 
-check('default pack selection returns to original UI without downloading',
+check('default selection returns to original UI without downloading',
   packs.includes("if (id === 'default')") &&
   packs.includes("window.changeAppTheme('default', false)") &&
   packs.includes("await applyWallpaper('default')"));
 
-check('all optional packs include local wallpaper, hero and story-gallery atlas',
-  themeAtlases.every(file => packs.includes(file)) &&
-  themeAtlases.every(file => fs.existsSync('assets/themes/' + file)));
+check('each optional theme has a valid local SVG wallpaper and all three are registered',
+  wallpaperFiles.every(file => fs.existsSync('assets/themes/' + file) &&
+    read('assets/themes/' + file).startsWith('<svg')) &&
+  optionalThemes.every(id => packs.includes("primary: 'theme-" + id + ".svg'")));
 
-check('downloaded theme atlases are not part of the automatic service-worker precache',
-  themeAtlases.every(file => !serviceWorker.includes(file)) &&
+check('optional SVG wallpapers are excluded from automatic install precache',
+  wallpaperFiles.every(file => !serviceWorker.includes(file)) &&
   serviceWorker.includes("url.pathname.startsWith('/assets/themes/theme-')") &&
   serviceWorker.includes('event.respondWith(fetch(request))'));
 
-check('download manager fetches both atlas assets and bundled scenery from same origin',
+check('download manager fetches wallpaper and scenery from same-origin bundled paths',
   packs.includes("file.startsWith('theme-') ? './assets/themes/' : './assets/backgrounds/'") &&
+  packs.includes("new URL(assetRoot + file, document.baseURI)") &&
   packs.includes("credentials: 'same-origin'") &&
-  packs.includes('await response.blob()') &&
   !/https?:\/\/[A-Za-z0-9.-]+\//.test(packs));
 
-check('local pack storage uses IndexedDB with separate binary and metadata stores',
+check('theme packs are stored locally in IndexedDB with atomic metadata',
   packs.includes("DB_NAME = 'alwaha-theme-packs-v1'") &&
   packs.includes("STORE_ASSETS = 'assets'") &&
   packs.includes("STORE_META = 'meta'") &&
   packs.includes('indexedDB.open(DB_NAME, DB_VERSION)') &&
   packs.includes('blob: entry.blob') &&
-  packs.includes('version: PACK_VERSION'));
+  packs.includes('version: PACK_VERSION') &&
+  packs.includes('tx.oncomplete = () => resolve(true)'));
 
-check('downloads validate type and bounded file and pack sizes',
+check('downloads validate MIME type and bounded file and pack size',
   packs.includes('MAX_ASSET_BYTES = 3 * 1024 * 1024') &&
   packs.includes('MAX_PACK_BYTES = 10 * 1024 * 1024') &&
   packs.includes('blob.size > MAX_ASSET_BYTES') &&
   packs.includes("!/^image\\//i.test(blob.type || '')") &&
   packs.includes('totalBytes > MAX_PACK_BYTES'));
 
-check('all scenery references exist in the app bundle and remain available offline',
-  legacyScenery.every(file =>
-    fs.existsSync('assets/backgrounds/' + file) &&
+check('all seasonal and scenery images exist and remain offline-capable',
+  sceneryFiles.every(file => fs.existsSync('assets/backgrounds/' + file) &&
     serviceWorker.includes("'./assets/backgrounds/" + file + "'")));
 
-check('each add-on pack has its own full-screen wallpaper, hero and gallery rendering',
-  refCss.includes('body[data-alwaha-theme="glow"]') &&
-  refCss.includes('body[data-alwaha-theme="oasis"]') &&
-  refCss.includes('body[data-alwaha-theme="abyss"]') &&
+check('each theme has a distinct full-app layout with matching hero and story styling',
+  optionalThemes.every(id => refCss.includes('body[data-alwaha-theme="' + id + '"]')) &&
   refCss.includes('--wa-theme-hero-image') &&
-  refCss.includes('--wa-theme-gallery-image') &&
+  refCss.includes('season-waterfall') &&
+  refCss.includes('season-spring') &&
   refCss.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
 
-check('reference layout script connects search, composer and live dashboard controls',
+check('reference script connects search, composer and live dashboard controls',
   refJs.includes('openAlwahaHomeSearch') &&
   refJs.includes('focusHomePostComposer') &&
   refJs.includes('notification-badge-nav') &&
   refJs.includes('navigator.onLine'));
 
-check('theme controls include accessible install progress and current-state labels',
+check('theme controls expose install progress and current state accessibly',
   packs.includes('data-theme-pack-status') &&
   packs.includes('data-theme-pack-action') &&
   packs.includes("setAttribute('aria-busy'") &&
   packs.includes('alwaha:theme-pack-progress') &&
   packs.includes('مثبّت — جاهز للتطبيق'));
 
-check('theme selection and preference restore only after verifying local installation',
+check('restore verifies local pack before activating a previously selected optional theme',
   packs.includes('async function restore()') &&
   packs.includes('getInstalled(id)') &&
   packs.includes('if (meta)') &&
   packs.includes("window.changeAppTheme?.('default', false)") &&
-  packs.includes('حزمة الثيم السابق غير موجودة'));
+  packs.includes('ملفات الثيم السابق غير موجودة'));
 
 check('deleting an active add-on returns to default before deleting local files',
   packs.includes('if (active === id)') &&
@@ -109,14 +105,13 @@ check('deleting an active add-on returns to default before deleting local files'
   packs.includes("await applyWallpaper('default')") &&
   packs.includes('await storeDeletePack(id)'));
 
-check('default wallpaper reset removes only visual state and leaves application data alone',
-  /if \(id === 'default'\)[\s\S]{0,1000}removeProperty\('background-image'\)/.test(packs) &&
+check('theme manager never touches Supabase or user records',
   !packs.includes('supabase') &&
   !packs.includes('auth.users') &&
   !packs.includes('service_role') &&
   !packs.includes('market_transactions'));
 
-check('theme library and local layout files are loaded and required by web build',
+check('reference layouts and pack manager are required by app and web build',
   html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218') &&
   html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218') &&
   serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218'") &&
