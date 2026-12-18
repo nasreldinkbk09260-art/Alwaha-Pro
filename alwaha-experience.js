@@ -2,9 +2,8 @@
  'use strict';
  const ORDER_KEY='alwaha_nav_order_v1',STACK_KEY='alwaha_nav_stack_v1',HIDDEN_KEY='alwaha_nav_hidden_v1',POSITION_KEY='alwaha_nav_position_v1',FREE_POSITION_KEY='alwaha_nav_free_position_v1',LAYOUT_KEY='alwaha_nav_layout_v2';
  const THEMES=[
-  {id:'default',name:'الواحة الأصلية المطوّرة',emoji:'✨'},
-  {id:'oasis',name:'الواحة الغامرة',emoji:'🌿'},
-  {id:'abyss',name:'العالم الزجاجي',emoji:'🌊'}
+  {id:'default',name:'Alwaha-Pro الافتراضي',emoji:'🏠'},
+  {id:'glow',name:'جنّات',emoji:'🌺'}
  ];
  const getAvailableThemes=()=>{
   const registry=window.AlwahaThemeRegistry;
@@ -14,7 +13,7 @@
   }
   return THEMES;
  };
- const OLD_SEASONS={nature:'oasis',spring:'oasis',summer:'oasis',autumn:'oasis',tech:'abyss',winter:'abyss',soft:'default'};
+ const OLD_SEASONS={nature:'glow',spring:'glow',summer:'glow',autumn:'glow',tech:'glow',winter:'glow',oasis:'glow',abyss:'glow',nebula:'glow',cosmic:'glow',soft:'default'};
  let audioContext=null,lastSoundAt=0,dragState=null,initialized=false,soundListenerBound=false;
  const css=`
  /* R7.5: full-screen image themes are provided by the local background assets in index.html. */
