@@ -23,20 +23,20 @@
     glow: {
       id: 'glow', name: 'وهج الواحة', emoji: '✨',
       description: 'مدينة مضيئة على بحيرة ليلية، أزهار وردية وانعكاسات زرقاء.',
-      primary: 'theme-glow.webp',
-      assets: ['theme-glow.webp', ...SCENERY_ASSETS]
+      primary: 'theme-glow.webp', hero: 'theme-glow-hero.webp',
+      assets: ['theme-glow.webp', 'theme-glow-hero.webp', ...SCENERY_ASSETS]
     },
     oasis: {
       id: 'oasis', name: 'حدائق الواحة', emoji: '🌸',
       description: 'جبال مكسوة بالثلوج وشلالات وبحيرة وحدائق زهرية.',
-      primary: 'theme-oasis.webp',
-      assets: ['theme-oasis.webp', ...SCENERY_ASSETS]
+      primary: 'theme-oasis.webp', hero: 'theme-oasis-hero.webp',
+      assets: ['theme-oasis.webp', 'theme-oasis-hero.webp', ...SCENERY_ASSETS]
     },
     abyss: {
       id: 'abyss', name: 'العالم البلوري', emoji: '💎',
       description: 'شلال متدفق وجبال زرقاء ومياه فيروزية وطبقات زجاجية.',
-      primary: 'theme-abyss.webp',
-      assets: ['theme-abyss.webp', ...SCENERY_ASSETS]
+      primary: 'theme-abyss.webp', hero: 'theme-abyss-hero.webp',
+      assets: ['theme-abyss.webp', 'theme-abyss-hero.webp', ...SCENERY_ASSETS]
     }
   };
 
@@ -266,6 +266,8 @@
     const blob = await getPackBlob(id, chosenFile);
     if (!blob) return false;
     const wallpaperUrl = getObjectUrlFor(id, chosenFile, blob);
+    const heroBlob = await getPackBlob(id, pack.hero || chosenFile);
+    const heroUrl = heroBlob ? getObjectUrlFor(id, pack.hero || chosenFile, heroBlob) : wallpaperUrl;
     const yPosition = id === 'glow' ? 'center 58%' : id === 'oasis' ? 'center 50%' : 'center 42%';
     backdrop.classList.add('alwaha-theme-backdrop-active');
     backdrop.dataset.theme = id;
@@ -276,7 +278,7 @@
     backdrop.style.setProperty('background-position', 'center center,center center', 'important');
     backdrop.style.setProperty('background-size', 'cover,cover', 'important');
     backdrop.style.setProperty('background-repeat', 'no-repeat,no-repeat', 'important');
-    root.style.setProperty('--wa-theme-hero-image', 'url("' + wallpaperUrl + '")');
+    root.style.setProperty('--wa-theme-hero-image', 'url("' + heroUrl + '")');
     root.style.setProperty('--wa-theme-hero-position', yPosition);
     activeSeasonFile = file || '';
     safeStorageSet('alwaha_theme_season', file || '');
