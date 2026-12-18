@@ -348,3 +348,15 @@ body[data-alwaha-theme="abyss"] .bottom-nav-bar .main-home{order:5!important;}
  body[data-alwaha-theme] .bottom-nav-bar .nav-item i{font-size:17px!important;}
  body[data-alwaha-theme] .bottom-nav-bar .nav-item span{font-size:8px!important;}
 }
+
+
+/* Prevent duplicate home shortcuts while keeping one route for each action. */
+body:not([data-alwaha-theme]) #home-section .alwaha-home-feature-grid{display:none!important;}
+
+/* Oasis uses its feature grid for the assistant; the dock keeps chat instead of duplicating it. */
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .assistant-nav{display:none!important;}
+body[data-alwaha-theme="oasis"] .bottom-nav-bar .chat{display:flex!important;}
+
+/* Abyss keeps the market feature tile; remove its duplicate from the dashboard quick row. */
+body[data-alwaha-theme="abyss"] #alwaha-home-reference-dashboard .alwaha-home-dashboard-quick button[onclick*="market-section"]{display:none!important;}
+body[data-alwaha-theme="abyss"] #alwaha-home-reference-dashboard .alwaha-home-dashboard-quick{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
