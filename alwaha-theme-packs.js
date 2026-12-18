@@ -511,7 +511,7 @@
     updateCards,
     cycleTheme: async () => {
       const current = safeStorageGet('alwaha_theme', 'default');
-      const order = ['default', 'glow', 'oasis', 'abyss'];
+      const order = ['default', 'glow'];
       const start = Math.max(0, order.indexOf(current));
       for (let offset = 1; offset <= order.length; offset += 1) {
         const next = order[(start + offset) % order.length];
@@ -519,7 +519,7 @@
         const meta = await getInstalled(next).catch(() => null);
         if (meta) return await activateFromPicker(next);
       }
-      toast('نزّل أحد الثيمات الثلاثة من مكتبة المظاهر أولاً.', 'info');
+      toast('نزّل ثيم جنّات من مكتبة المظاهر أولاً.', 'info');
       window.openAlwahaThemeLibrary?.();
       return false;
     },
