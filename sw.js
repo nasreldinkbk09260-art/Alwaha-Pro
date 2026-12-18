@@ -1,5 +1,5 @@
 // Profile editor and registration layout update 2026-11-17.
-const CACHE_NAME = 'alwaha-pro-v3.0.4-reference-home-theme-packs-20261218-v1';
+const CACHE_NAME = 'alwaha-pro-v3.0.4-four-optional-themes-20261218-v1';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -19,11 +19,15 @@ const PRECACHE_ASSETS = [
   './alwaha-kids-room.js',
   './alwaha-smart-assistant.js',
   './alwaha-theme-packs.js',
-  './alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218',
+  './alwaha-theme-packs.js?v=3.0.4-four-theme-library-20261218',
   './alwaha-update-checker.js',
   './alwaha-update-checker.js?v=3.0.4-beta-distribution-repo-20261129',
   './alwaha-theme-system.css',
   './alwaha-theme-system.css?v=3.0.4-reference-glass-themes-20261218',
+  './alwaha-theme-reference-layouts.js',
+  './alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218',
+  './alwaha-theme-reference-layouts.css',
+  './alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218',
   './production-polish.js?v=3.0.4-ringtone-default-saffron-20261120',
   './alwaha-profile-editor.js?v=3.0.4-dev',
   './alwaha-call-feedback.js?v=3.0.4-audio-reels-20261120',
@@ -128,6 +132,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  // Optional theme atlas files are fetched only after the user explicitly selects
+  // Download. The theme manager then stores them in per-device IndexedDB.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/assets/themes/theme-')) {
+    event.respondWith(fetch(request));
+    return;
+  }
   // Cache public Supabase images only; never cache signed URLs, API results, or private objects.
   const publicStorageOrigin = 'https://kjuixjdtqwcsnxefftrt.supabase.co';
   const isPublicStorageImage = url.origin === publicStorageOrigin &&
