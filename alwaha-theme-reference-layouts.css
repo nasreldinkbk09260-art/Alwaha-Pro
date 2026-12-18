@@ -287,7 +287,6 @@ body[data-alwaha-theme] .alwaha-home-season-card.season-spring{background-image:
 
 
 /* Final reference-screen composition: five live navigation actions per visual world. */
-body:not([data-alwaha-theme]) .alwaha-home-feature.feature-home{display:none!important;}
 
 /* WAHJ: five feature tiles and the night-glass five-item dock. */
 body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-market,
@@ -350,8 +349,11 @@ body[data-alwaha-theme="abyss"] .bottom-nav-bar .main-home{order:5!important;}
 }
 
 
-/* Prevent duplicate home shortcuts while keeping one route for each action. */
-body:not([data-alwaha-theme]) #home-section .alwaha-home-feature-grid{display:none!important;}
+/* The built-in app keeps its original five shortcuts; reference-only extras stay inside add-on themes. */
+body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) .alwaha-home-feature.feature-assistant,
+body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) .alwaha-home-feature.feature-home,
+body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) #alwaha-home-reference-dashboard,
+body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) #alwaha-home-theme-promo{display:none!important;}
 
 /* Oasis uses its feature grid for the assistant; the dock keeps chat instead of duplicating it. */
 body[data-alwaha-theme="oasis"] .bottom-nav-bar .assistant-nav{display:none!important;}
