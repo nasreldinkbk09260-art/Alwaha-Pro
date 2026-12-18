@@ -79,6 +79,16 @@ for (const wallpaper of ['theme-glow.webp','theme-oasis.webp','theme-abyss.webp'
   if (!packs.includes(wallpaper)) throw new Error('Theme wallpaper missing from downloadable pack: ' + wallpaper);
   if (sw.includes(wallpaper)) throw new Error('Optional wallpaper must not be automatically precached: ' + wallpaper);
 }
+
+for (const hero of ['theme-glow-hero.webp','theme-oasis-hero.webp','theme-abyss-hero.webp']) {
+  const source = fs.readFileSync('assets/themes/' + hero);
+  if (source.length < 1000 || source.subarray(0,4).toString('ascii') !== 'RIFF' ||
+      source.subarray(8,12).toString('ascii') !== 'WEBP') {
+    throw new Error('Invalid local WebP theme hero: ' + hero);
+  }
+  if (!packs.includes(hero)) throw new Error('Theme hero missing from downloadable pack: ' + hero);
+  if (sw.includes(hero)) throw new Error('Optional hero must not be automatically precached: ' + hero);
+}
 for (const file of ['bg-nebula.webp','bg-aurora.webp','bg-underwater.webp','bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp']) {
   if (!fs.existsSync('assets/backgrounds/' + file)) throw new Error('Missing bundled scenery asset: ' + file);
   if (!sw.includes("'./assets/backgrounds/" + file + "'")) throw new Error('Existing scenery asset must remain available offline: ' + file);
@@ -127,4 +137,4 @@ if (context.changeAppTheme('default',false)!=='default' || Object.prototype.hasO
 if (context.changeAppTheme('not-installed',false)!=='default' || stored.get('alwaha_theme')!=='default') {
   throw new Error('Invalid theme fallback to built-in default failed.');
 }
-console.log('THEME_RUNTIME_AUDIT=PASS (built-in default, 3 optional themes, registry, local WebP wallpaper isolation, layout handlers, persistence, legacy migration, fixed host chrome)');
+console.log('THEME_RUNTIME_AUDIT=PASS (built-in default, 3 optional themes, registry, local WebP wallpaper and hero isolation, local previews, layout handlers, persistence, legacy migration, fixed host chrome)');
