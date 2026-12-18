@@ -1,5 +1,5 @@
 BEGIN;
-INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES ('97000000-0000-4000-8000-000000000001','promotion-pause-owner@example.invalid','{"username":"promotion_pause_owner"}'::jsonb) ON CONFLICT(id) DO NOTHING;
+INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES ('97000000-0000-4000-8000-000000000001','promotion-pause-owner@example.invalid','{"username":"promotion_pause_owner","alwaha_terms_version":"2026-11-15","alwaha_privacy_version":"2026-11-15"}'::jsonb) ON CONFLICT(id) DO NOTHING;
 INSERT INTO public.products(id,seller_id,title,price,category,description,location_label,status,promoted_until) VALUES (970001,'97000000-0000-4000-8000-000000000001','Promotion pause CI listing','100','CI','Disposable test listing','CI','active',NULL) ON CONFLICT(id) DO NOTHING;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','97000000-0000-4000-8000-000000000001',true);
