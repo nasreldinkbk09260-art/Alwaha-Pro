@@ -261,50 +261,8 @@ body.alwaha-data-saver[data-alwaha-theme] #alwaha-theme-backdrop{filter:brightne
 /* The built-in default is intentionally untouched by this reference-layout sheet. */
 
 
-/* Built-in default: keep the installed Alwaha-Pro home and navigation unchanged. */
-body:not([data-alwaha-theme]) .alwaha-home-menu,
-body:not([data-alwaha-theme]) .alwaha-home-theme-cycle,
-body:not([data-alwaha-theme]) .alwaha-home-search,
-body:not([data-alwaha-theme]) #alwaha-home-reference-dashboard,
-body:not([data-alwaha-theme]) #alwaha-home-theme-promo,
-body:not([data-alwaha-theme]) .alwaha-home-feature.feature-assistant,
-body:not([data-alwaha-theme]) .bottom-nav-bar .assistant-nav,
-body:not([data-alwaha-theme]) .bottom-nav-bar .create-nav{display:none!important;}
-body:not([data-alwaha-theme]) .alwaha-home-header{
- display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;gap:9px!important;
-}
-body:not([data-alwaha-theme]) .alwaha-home-header-start,
-body:not([data-alwaha-theme]) .alwaha-home-header-tools{display:contents!important;}
-body:not([data-alwaha-theme]) .alwaha-home-header-indicator{grid-column:1!important;grid-row:1!important;}
-body:not([data-alwaha-theme]) .alwaha-home-brand{grid-column:2!important;grid-row:1!important;}
-body:not([data-alwaha-theme]) .alwaha-home-settings{grid-column:3!important;grid-row:1!important;}
-body:not([data-alwaha-theme]) .alwaha-home-theme-strip{display:none!important;}
-body:not([data-alwaha-theme]) .alwaha-home-season-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
-body:not([data-alwaha-theme]) .alwaha-home-season-card{height:61px!important;}
-body:not([data-alwaha-theme]) .alwaha-home-season-card.season-waterfall,
-body:not([data-alwaha-theme]) .alwaha-home-season-card.season-city{display:none!important;}
-body:not([data-alwaha-theme]) .alwaha-home-season-card.season-spring{order:1!important;}
-body:not([data-alwaha-theme]) .alwaha-home-season-card.season-summer{order:2!important;}
-body:not([data-alwaha-theme]) .alwaha-home-season-card.season-autumn{order:3!important;}
-body:not([data-alwaha-theme]) .alwaha-home-season-card.season-winter{order:4!important;}
-body:not([data-alwaha-theme]) .alwaha-home-feature-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;}
-body:not([data-alwaha-theme]) .bottom-nav-bar{min-height:60px!important;padding:5px!important;}
-
 /* Only installed add-on themes expose the new dashboard and reference navigation. */
 body[data-alwaha-theme="glow"] .alwaha-home-search{display:none!important;}
-
-/* The home theme strip is a lightweight entry to the three optional downloads;
-   the built-in default itself still requires no package installation. */
-body:not([data-alwaha-theme]) .alwaha-home-theme-card.theme-glow{
- background:linear-gradient(145deg,rgba(59,50,179,.83),rgba(10,31,91,.90)),url('./assets/backgrounds/bg-nebula.webp') center/cover!important;
-}
-body:not([data-alwaha-theme]) .alwaha-home-theme-card.theme-oasis{
- background:linear-gradient(145deg,rgba(13,129,117,.80),rgba(15,47,91,.82)),url('./assets/backgrounds/bg-aurora.webp') center/cover!important;
-}
-body:not([data-alwaha-theme]) .alwaha-home-theme-card.theme-abyss{
- background:linear-gradient(145deg,rgba(12,83,168,.83),rgba(34,27,112,.91)),url('./assets/backgrounds/bg-underwater.webp') center/cover!important;
-}
-
 
 /* Each optional SVG wallpaper is a real device-local image, not a flattened app screenshot. */
 body[data-alwaha-theme="glow"] .alwaha-home-hero{
