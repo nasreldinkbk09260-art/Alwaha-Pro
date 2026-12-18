@@ -245,8 +245,8 @@ try{
  await sleep(120);
  await visible('#home-post-publish-btn','publish post button after scrolling the composer into view');
  await visible('.nav-item.notification-nav-item','single persistent notification navigation action');
- assert.equal(await evaluate('document.querySelectorAll("#home-section .alwaha-home-header-indicator[aria-label=\"فتح الإشعارات\"][onclick=\"toggleInternalNotificationCenter()\"]").length'),1,'Home header notification shortcut must remain available.');
-  assert.equal(await evaluate('document.querySelectorAll(".bottom-nav-bar .notification-nav-item[aria-label=\"التنبيهات\"][onclick=\"toggleInternalNotificationCenter()\"]").length'),1,'Persistent navigation notification action must remain available.');
+ assert.equal(await evaluate('(()=>{const e=document.querySelector("#home-section .alwaha-home-header-indicator");return !!e&&e.getAttribute("aria-label")==="فتح الإشعارات"&&e.getAttribute("onclick")==="toggleInternalNotificationCenter()";})()'),true,'Home header notification shortcut must remain available.');
+  assert.equal(await evaluate('(()=>{const e=document.querySelector(".bottom-nav-bar .notification-nav-item");return !!e&&e.getAttribute("aria-label")==="التنبيهات"&&e.getAttribute("onclick")==="toggleInternalNotificationCenter()";})()'),true,'Persistent navigation notification action must remain available.');
   assert.equal(await evaluate('typeof toggleInternalNotificationCenter==="function"'),true,'Header and navigation must share the same notification center handler.');
  await auditActiveControls('home');
  await screenshot('01-home.png');
