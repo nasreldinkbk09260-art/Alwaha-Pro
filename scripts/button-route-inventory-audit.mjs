@@ -67,7 +67,7 @@ for(const b of buttons){
   need(!!b.label,'Button #'+b.index+' at line '+b.line+' has no accessible name (id='+b.id+').');
   // Disabled controls are intentionally presentation-only (for example, theme previews).
   // They still require an explicit type and accessible name, but have no action to route.
-  if(/\\sdisabled(?:\\s|>)/i.test(b.open)) continue;
+  if(/\sdisabled(?:\s|>)/i.test(b.open)) continue;
   if(b.onclick){
     inlineCount++;
     const calls=[...b.onclick.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]).filter(name=>!ignored.has(name));
