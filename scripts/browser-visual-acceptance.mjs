@@ -236,7 +236,8 @@ try{
   assert.equal(deferred,true,'defer choice is persisted and reminder is postponed');
  }
  await screenshot('00-startup-after-privacy.png');
- assert.equal(await evaluate('document.querySelectorAll(".bottom-nav-bar .nav-item").length'),7,'Seven primary navigation actions must be present.');
+ assert.equal(await evaluate('document.querySelectorAll(".bottom-nav-bar .nav-item:not(.assistant-nav):not(.create-nav)").length'),7,'Seven primary navigation actions must be present.');
+  assert.equal(await evaluate('document.querySelectorAll(".bottom-nav-bar .assistant-nav, .bottom-nav-bar .create-nav").length'),2,'Assistant and create must remain available as two supplemental navigation actions.');
  await visible('.bottom-nav-bar','primary navigation');
  await visible('.nav-item.main-home','home navigation button');
  await visible('#home-post-textarea','home post composer');
