@@ -40,13 +40,13 @@ for gradle_file in sorted(set(gradle_files)):
     inserted = 0
 
     for line in lines:
-        match = re.match(r"^(\\s*)mavenCentral\\(\\)\\s*(?://.*)?(?:\\r?\\n)?$", line)
+        match = re.match(r"^(\s*)mavenCentral\(\)\s*(?://.*)?(?:\r?\n)?$", line)
         if match:
             found += 1
             previous = output[-1].strip() if output else ""
             if previous != MARKER:
                 indent = match.group(1)
-                newline = "\\n" if line.endswith("\\n") else ""
+                newline = "\n" if line.endswith("\n") else ""
                 output.append(indent + MARKER + newline)
                 inserted += 1
         output.append(line)
