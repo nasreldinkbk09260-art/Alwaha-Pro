@@ -9,6 +9,7 @@ on:
     paths:
       - 'admin-app/**'
       - 'supabase/functions/admin-api/**'
+      - 'scripts/harden-android-manifest.py'
       - '.github/workflows/build-admin-apk.yml'
   workflow_dispatch:
 permissions:
@@ -29,10 +30,10 @@ jobs:
           deno-version: v2.x
       - name: Type-check authenticated admin API
         run: deno check --node-modules-dir=auto supabase/functions/admin-api/index.ts
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
           java-version: 21
@@ -58,6 +59,13 @@ jobs:
           set -euo pipefail
           npx cap add android
           npx cap sync android
+      - name: Harden admin Android release manifest
+        working-directory: admin-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ../scripts/harden-android-manifest.py --self-test
+          python3 ../scripts/harden-android-manifest.py android/app/src/main/AndroidManifest.xml
       - name: Configure signing, target API and app identity
         working-directory: admin-app
         env:

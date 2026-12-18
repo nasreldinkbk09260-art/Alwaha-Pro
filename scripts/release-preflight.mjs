@@ -7,6 +7,15 @@ const updateChecker=read('alwaha-update-checker.mjs'), updateEntry=read('scripts
 if(!html.includes('alwaha-update-checker.js?v=3.0.4-beta-distribution-repo-20261129')||!read('sw.js').includes("'./alwaha-update-checker.js'")||!updateEntry.includes("@capacitor/app")||!updateChecker.includes("releases?per_page=20")||!updateChecker.includes("Alwaha-Pro-Distribution")||!updateChecker.includes("Alwaha-Pro-Android.apk")||!updateChecker.includes("appStateChange")||!updateChecker.includes("window.open(url")||!updateAudit.includes('UPDATE_CHECKER_AUDIT=PASS'))fail('Public beta update checker or regression audit is incomplete.');
 if(!pkg.scripts?.['audit:update'])fail('Update checker audit is not registered.');
 const pagesWorkflow=read('.github/workflows/build-apk-aab-release.yml');
+const androidManifestHardener=read('scripts/harden-android-manifest.py');
+const adminAndroidWorkflow=read('.github/workflows/build-admin-apk.yml');
+for(const flag of ["allowBackup": "false","usesCleartextTraffic": "false","debuggable": "false"]){
+  if(!androidManifestHardener.includes(flag))fail('Android manifest hardening flag missing: '+flag);
+}
+if(!pagesWorkflow.includes('python3 scripts/harden-android-manifest.py android/app/src/main/AndroidManifest.xml')||
+   !adminAndroidWorkflow.includes('python3 ../scripts/harden-android-manifest.py android/app/src/main/AndroidManifest.xml')||
+   !adminAndroidWorkflow.includes('python3 ../scripts/harden-android-manifest.py --self-test'))fail('Both Android release workflows must run the same manifest hardening script and self-test.');
+
 const cloudflareWebJob=pagesWorkflow.slice(pagesWorkflow.indexOf('  verify-web-build:'));
 if(!pagesWorkflow.includes('DISTRIBUTION_REPO_TOKEN')||!pagesWorkflow.includes('Alwaha-Pro-Distribution')||
    !pagesWorkflow.includes('security-history-scan:')||!pagesWorkflow.includes('gitleaks/gitleaks:v8.24.2')||

@@ -685,6 +685,13 @@ jobs:
           print('Android permissions validated.')
           PY
 
+      - name: Harden public Android release manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/harden-android-manifest.py --self-test
+          python3 scripts/harden-android-manifest.py android/app/src/main/AndroidManifest.xml
+
       - name: Keep the supplied app icon
         shell: bash
         run: |
