@@ -74,7 +74,7 @@ const securityDefinerTest=read('supabase/tests/20261113040000_security_definer_a
 const securityDefinerAudit=read('scripts/security-definer-audit.mjs');
 const triggerDefinerMigration=read('supabase/migrations/20261113050000_trigger_definer_empty_search_path.sql');
 const triggerDefinerTest=read('supabase/tests/20261113050000_trigger_definer_empty_search_path.sql');
-const localVault=read('alwaha-local-vault.js'), experience=read('alwaha-experience.js'), modalShell=read('alwaha-modal-shell.js'), kidsRoom=read('alwaha-kids-room.js');
+const localVault=read('alwaha-local-vault.js'), experience=read('alwaha-experience.js'), modalShell=read('alwaha-modal-shell.js'), kidsRoom=read('alwaha-kids-room.js'), themeReferenceLayouts=read('alwaha-theme-reference-layouts.js');
 const localNetworkPlugin=read('scripts/android/AlwahaLocalNetworkPlugin.java');
 if(!localVault.includes("appVersion:'3.0.4'"))fail('Encrypted backup metadata must record the final app version 3.0.4.');
 for(const id of ['home-section','market-section','chat-section','reels-section','profile-section']){if(!html.includes(`id="${id}"`))fail(`Missing main section: ${id}`);if(!html.includes(`showSection('${id}'`))fail(`Missing navigation handler for ${id}`);}
@@ -123,7 +123,8 @@ if(fs.statSync(path.join(process.cwd(),'icon.png')).size<1000)fail('icon.png une
 if (!html.includes('async function toggleAlwahaLocalChatMode()') || !html.includes('data-alwaha-mesh-toggle') || html.includes('async function openAlwahaLocalDiscovery()') || html.includes('data-connect-address')) fail('One-tap conversation/market mesh controls must exist without exposing device discovery lists.');
 if (!html.includes("sendToAccount(peerId,{type:'direct-text'") || !html.includes("sendFileToAccount(peerId,file,kind,{type:'direct'})") || !html.includes("sendToAccount(currentMarketPeerId,{type:'market-text'")) fail('Local encrypted chat and media transport entry points are missing.');
 const declaredFunctions=new Set([...html.matchAll(/\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]));
-for (const source of [localVault,experience,kidsRoom]) for (const match of source.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|[A-Za-z_$][\w$]*\s*=>)/g)) declaredFunctions.add(match[1]);
+for (const source of [localVault,experience,kidsRoom,themeReferenceLayouts]) for (const match of source.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|[A-Za-z_$][\w$]*\s*=>)/g)) declaredFunctions.add(match[1]);
+for (const match of themeReferenceLayouts.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_$][\w$]*)\s*;/g)) declaredFunctions.add(match[1]);
 if(kidsRoom.includes('window.toggleAlwahaKidsMode=open')) declaredFunctions.add('toggleAlwahaKidsMode');
 for (const match of html.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?function\b/g)) declaredFunctions.add(match[1]);
 for(const name of ['setAlwahaRingtoneEnabled','playAlwahaCallRingtone','previewAlwahaCallRingtone','stopAlwahaCallRingtone','setAlwahaRingtoneChoice'])if(new RegExp('window\\.'+name+'\\s*=').test(polish))declaredFunctions.add(name);
