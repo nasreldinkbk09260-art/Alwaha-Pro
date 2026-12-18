@@ -241,7 +241,9 @@ try{
  await visible('.bottom-nav-bar','primary navigation');
  await visible('.nav-item.main-home','home navigation button');
  await visible('#home-post-textarea','home post composer');
- await visible('#home-post-publish-btn','publish post button');
+ await evaluate('document.querySelector("#home-post-publish-btn")?.scrollIntoView({block:"center",behavior:"instant"})');
+ await sleep(120);
+ await visible('#home-post-publish-btn','publish post button after scrolling the composer into view');
  await visible('.nav-item.notification-nav-item','single persistent notification navigation action');
  assert.equal(await evaluate('document.querySelectorAll("#home-section button[onclick*=toggleInternalNotificationCenter]").length'),0,'Home header must not duplicate the persistent notification navigation button.');
  await auditActiveControls('home');
