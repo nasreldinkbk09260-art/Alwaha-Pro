@@ -604,6 +604,7 @@ img,video,canvas{max-width:100%}
     <script src="./alwaha-push-config.js" defer></script>
     <script src="./alwaha-push-notifications.js" defer></script>
     <script src="./alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218" defer></script>
+    <script src="./alwaha-theme-reference-layouts.js?v=3.0.4-reference-layouts-20261218" defer></script>
 </head>
 <body>
 
@@ -651,14 +652,21 @@ img,video,canvas{max-width:100%}
     <!-- 1. قسم الرئيسية -->
     <section id="home-section" class="app-section active-section">
         <div id="alwaha-home-premium" class="alwaha-home-premium" aria-label="واجهة Alwaha-Pro الرئيسية">
-            <header class="alwaha-home-header">
-                <span class="alwaha-home-header-indicator" aria-hidden="true"><i class="fa-solid fa-bell"></i><span class="alwaha-home-live-dot"></span></span>
+            <header class="alwaha-home-header" aria-label="رأس تطبيق الواحة">
+                <div class="alwaha-home-header-start">
+                    <button type="button" class="alwaha-home-header-action alwaha-home-menu" aria-label="المزيد والملف الشخصي" onclick="showSection('profile-section',document.querySelector('.profile-me'))"><i class="fa-solid fa-bars"></i></button>
+                    <button type="button" class="alwaha-home-header-indicator" aria-label="فتح الإشعارات" onclick="toggleInternalNotificationCenter()"><i class="fa-solid fa-bell"></i><span class="alwaha-home-live-dot"></span><span id="alwaha-home-notification-badge" class="alwaha-home-notification-badge" hidden></span></button>
+                </div>
                 <div class="alwaha-home-brand">
                     <img src="./icon.png" alt="شعار Alwaha-Pro" width="48" height="48">
                     <div><strong>Alwaha-Pro</strong><span>التواصل أسهل وأجمل</span></div>
                 </div>
-                <button type="button" class="alwaha-home-header-action alwaha-home-settings" aria-label="الضبط والمظهر" onclick="openSubProfileView('sub-prof-settings')"><i class="fa-solid fa-sliders"></i></button>
+                <div class="alwaha-home-header-tools">
+                    <button type="button" class="alwaha-home-header-action alwaha-home-theme-cycle" aria-label="تبديل ثيم الواحة" title="تبديل الثيم" onclick="window.AlwahaThemePacks?.cycleTheme()"><i class="fa-solid fa-moon"></i></button>
+                    <button type="button" class="alwaha-home-header-action alwaha-home-settings" aria-label="الضبط والمظهر" title="الضبط والمظهر" onclick="openSubProfileView('sub-prof-settings')"><i class="fa-solid fa-gear"></i></button>
+                </div>
             </header>
+            <button type="button" id="alwaha-home-search" class="alwaha-home-search" aria-label="البحث عن أصدقاء أو محتوى" onclick="openAlwahaHomeSearch()"><i class="fa-solid fa-magnifying-glass"></i><span>ابحث عن أصدقائك أو محتوى...</span><i class="fa-solid fa-arrow-left"></i></button>
 
             <section class="alwaha-home-hero" aria-label="مرحباً بك في عالم الواحة">
                 <div class="alwaha-home-hero-copy">
@@ -686,16 +694,35 @@ img,video,canvas{max-width:100%}
                 </div>
             </section>
 
-            <section class="alwaha-home-seasons" aria-label="خلفيات ومواسم الواحة">
-                <div class="alwaha-home-section-heading"><strong>مواسم الواحة</strong><span id="alwaha-season-active">الخلفية الأساسية</span></div>
+            <section class="alwaha-home-seasons" aria-label="مشاهد الواحة">
+                <div class="alwaha-home-section-heading"><strong>اكتشف مشاهد الواحة</strong><span id="alwaha-season-active">المشهد الحالي</span></div>
                 <div class="alwaha-home-season-cards">
-                    <button type="button" class="alwaha-home-season-card season-spring" data-season-file="bg-spring.webp" aria-label="عرض خلفية الربيع"><strong>الربيع</strong><span>✿</span></button>
-                    <button type="button" class="alwaha-home-season-card season-summer" data-season-file="bg-summer.webp" aria-label="عرض خلفية الصيف"><strong>الصيف</strong><span>☀</span></button>
-                    <button type="button" class="alwaha-home-season-card season-autumn" data-season-file="bg-autumn.webp" aria-label="عرض خلفية الخريف"><strong>الخريف</strong><span>🍂</span></button>
-                    <button type="button" class="alwaha-home-season-card season-winter" data-season-file="bg-winter.webp" aria-label="عرض خلفية الشتاء"><strong>الشتاء</strong><span>❄</span></button>
+                    <button type="button" class="alwaha-home-season-card season-waterfall" data-season-file="home-story-waterfall.webp" aria-label="تفعيل مشهد الطبيعة"><strong>الطبيعة</strong><span>🌿</span></button>
+                    <button type="button" class="alwaha-home-season-card season-city" data-season-file="home-story-city.webp" aria-label="تفعيل مشهد المدينة"><strong>المدينة</strong><span>🏙️</span></button>
+                    <button type="button" class="alwaha-home-season-card season-summer" data-season-file="home-story-summer.webp" aria-label="تفعيل مشهد الصيف"><strong>الصيف</strong><span>☀</span></button>
+                    <button type="button" class="alwaha-home-season-card season-winter" data-season-file="home-story-winter.webp" aria-label="تفعيل مشهد الشتاء"><strong>الشتاء</strong><span>❄</span></button>
+                    <button type="button" class="alwaha-home-season-card season-autumn" data-season-file="home-story-autumn.webp" aria-label="تفعيل مشهد الخريف"><strong>الخريف</strong><span>🍂</span></button>
+                    <button type="button" class="alwaha-home-season-card season-spring" data-season-file="home-story-spring.webp" aria-label="تفعيل مشهد الربيع"><strong>الربيع</strong><span>🌸</span></button>
                 </div>
             </section>
         </div>
+
+        <section id="alwaha-home-reference-dashboard" aria-label="لوحة الواحة السريعة">
+            <div class="alwaha-home-dashboard-status">
+                <div class="alwaha-home-dashboard-network"><i class="fa-solid fa-wifi"></i><span id="alwaha-home-network-state">جارٍ فحص الاتصال…</span></div>
+                <div class="alwaha-home-dashboard-alerts"><i class="fa-solid fa-bell"></i><strong id="alwaha-home-dashboard-count">0</strong><span>تنبيهات</span></div>
+            </div>
+            <div class="alwaha-home-dashboard-quick">
+                <button type="button" onclick="toggleInternalNotificationCenter()"><i class="fa-solid fa-star"></i><span>المفضلة والتنبيهات</span></button>
+                <button type="button" onclick="openSubProfileView('sub-prof-device-suite')"><i class="fa-solid fa-folder-open"></i><span>الملفات والأدوات</span></button>
+                <button type="button" onclick="openSubProfileView('sub-prof-settings')"><i class="fa-solid fa-sliders"></i><span>الإعدادات</span></button>
+                <button type="button" onclick="showSection('market-section',document.querySelector('.market-center'))"><i class="fa-solid fa-store"></i><span>السوق</span></button>
+            </div>
+        </section>
+        <section id="alwaha-home-theme-promo" aria-label="استكشاف الثيمات">
+            <div><strong>ثيمات مميزة</strong><span>اختر العالم البصري الذي يناسبك</span></div>
+            <button type="button" onclick="openSubProfileView('sub-prof-settings')">استكشف الآن <i class="fa-solid fa-arrow-left"></i></button>
+        </section>
 
         <div id="alwaha-home-legacy-heading" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h2 style="font-size:18px; color:#00ffff; margin:0;"><i class="fa-solid fa-house-chimney"></i> الرئيسية</h2>
@@ -744,6 +771,7 @@ img,video,canvas{max-width:100%}
             <button type="button" class="alwaha-home-feature feature-reels" onclick="showSection('reels-section',document.querySelector('.reels'))"><i class="fa-solid fa-clapperboard"></i><strong>الريلز</strong><small>مقاطع قصيرة</small></button>
             <button type="button" class="alwaha-home-feature feature-chat" onclick="showSection('chat-section',document.querySelector('.chat'))"><i class="fa-solid fa-comments"></i><strong>الدردشات</strong><small>تواصل بحرية</small></button>
             <button type="button" class="alwaha-home-feature feature-market" onclick="showSection('market-section',document.querySelector('.market-center'))"><i class="fa-solid fa-store"></i><strong>السوق</strong><small>تسوّق بذكاء</small></button>
+            <button type="button" class="alwaha-home-feature feature-assistant" onclick="document.getElementById('alwaha-smart-assistant-action')?.click()"><i class="fa-solid fa-wand-magic-sparkles"></i><strong>مساعد الواحة</strong><small>اقتراحات ذكية</small></button>
         </nav>
         <section id="alwaha-smart-assistant" aria-label="مساعد الواحة السياقي" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;margin:0 0 15px;border:1px solid rgba(103,232,249,.28);border-radius:14px;background:linear-gradient(125deg,rgba(18,44,64,.42),rgba(16,25,45,.28));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
             <div style="min-width:0;">
@@ -1396,6 +1424,8 @@ img,video,canvas{max-width:100%}
         <button type="button" class="nav-item games-nav" aria-label="الألعاب الجماعية" title="الشطرنج وليدو وحرب الورق" onclick="showSection('games-section', this)"><i class="fa-solid fa-gamepad"></i><span>الألعاب</span></button>
         <button type="button" class="nav-item profile-me" aria-label="حسابي" onclick="showSection('profile-section', this)"><i class="fa-solid fa-user"></i><span>حسابي</span></button>
         <button type="button" class="nav-item notification-nav-item" aria-label="التنبيهات" onclick="toggleInternalNotificationCenter()"><i class="fa-solid fa-bell"></i><span>تنبيهات</span><span id="notification-badge-nav" class="alwaha-notification-badge" style="display:none;"></span></button>
+        <button type="button" id="alwaha-nav-assistant" class="nav-item assistant-nav" aria-label="مساعد الواحة" onclick="document.getElementById('alwaha-smart-assistant-action')?.click()"><i class="fa-solid fa-robot"></i><span>المساعد</span></button>
+        <button type="button" id="alwaha-nav-create" class="nav-item create-nav" aria-label="إنشاء منشور" onclick="focusHomePostComposer()"><i class="fa-solid fa-plus"></i><span>إنشاء</span></button>
     </nav>
 
     <!-- محرك JavaScript الموحد والكامل المربوط بالسحابة -->
