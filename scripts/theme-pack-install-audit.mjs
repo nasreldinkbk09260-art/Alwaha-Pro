@@ -98,6 +98,13 @@ check('reference script connects search, composer and live dashboard controls',
   refJs.includes('notification-badge-nav') &&
   refJs.includes('navigator.onLine'));
 
+check('theme card previews remain separate from dedicated download controls',
+  optionalThemes.every(id => html.includes('data-theme-preview="' + id + '"') &&
+    html.includes('data-theme-pack-download="' + id + '"')) &&
+  packs.includes("closest?.('[data-theme-pack-action], [data-theme-pack-download]')") &&
+  packs.includes("document.querySelector('[data-theme-pack-download=\"' + id + '\"]')") &&
+  packs.includes("getPackBlob(id, PACKS[id].primary)"));
+
 check('theme controls expose install progress and current state accessibly',
   packs.includes('data-theme-pack-status') &&
   packs.includes('data-theme-pack-action') &&
@@ -125,10 +132,10 @@ check('theme manager never touches Supabase or user records',
   !packs.includes('market_transactions'));
 
 check('reference layouts and pack manager are required by app and web build',
-  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218') &&
-  html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218') &&
-  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218'") &&
-  serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218'") &&
+  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v2') &&
+  html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2') &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v2'") &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2'") &&
   build.includes("'alwaha-theme-reference-layouts.css'") &&
   build.includes("'alwaha-theme-reference-layouts.js'"));
 
