@@ -683,14 +683,8 @@ img,video,canvas{max-width:100%}
             <section class="alwaha-home-theme-strip" aria-label="الثيمات القابلة للتنزيل">
                 <div class="alwaha-home-section-heading"><strong>اختر عالمك</strong><span>تنزيل محلي مرة واحدة</span></div>
                 <div class="alwaha-home-theme-cards">
-                    <button type="button" class="alwaha-home-theme-card theme-glow" onclick="window.AlwahaThemePacks?.activateFromPicker('glow')" aria-label="تنزيل وتفعيل ثيم وهج الواحة">
-                        <span class="alwaha-home-theme-symbol">✨</span><strong>وهج الواحة</strong><small data-home-theme-status="glow">اضغط للتنزيل</small>
-                    </button>
-                    <button type="button" class="alwaha-home-theme-card theme-oasis" onclick="window.AlwahaThemePacks?.activateFromPicker('oasis')" aria-label="تنزيل وتفعيل ثيم حدائق الواحة">
-                        <span class="alwaha-home-theme-symbol">🌸</span><strong>حدائق الواحة</strong><small data-home-theme-status="oasis">اضغط للتنزيل</small>
-                    </button>
-                    <button type="button" class="alwaha-home-theme-card theme-abyss" onclick="window.AlwahaThemePacks?.activateFromPicker('abyss')" aria-label="تنزيل وتفعيل ثيم العالم البلوري">
-                        <span class="alwaha-home-theme-symbol">💎</span><strong>العالم البلوري</strong><small data-home-theme-status="abyss">اضغط للتنزيل</small>
+                    <button type="button" class="alwaha-home-theme-card theme-glow" onclick="window.AlwahaThemePacks?.activateFromPicker('glow')" aria-label="تنزيل وتفعيل ثيم جنّات">
+                        <span class="alwaha-home-theme-symbol">🌺</span><strong>جنّات</strong><small data-home-theme-status="glow">اضغط للتنزيل</small>
                     </button>
                 </div>
             </section>
@@ -698,12 +692,12 @@ img,video,canvas{max-width:100%}
             <section class="alwaha-home-seasons" aria-label="خلفيات ومواسم الواحة">
                 <div class="alwaha-home-section-heading"><strong>اكتشف مشاهد الواحة</strong><span id="alwaha-season-active">المشهد الحالي</span></div>
                 <div class="alwaha-home-season-cards">
-                    <button type="button" class="alwaha-home-season-card season-waterfall" data-season-file="bg-underwater.webp" aria-label="تفعيل مشهد الشلالات"><strong>الطبيعة</strong><span>🌿</span></button>
-                    <button type="button" class="alwaha-home-season-card season-city" data-season-file="bg-aurora.webp" aria-label="تفعيل مشهد الشفق"><strong>المدينة</strong><span>🏙️</span></button>
-                    <button type="button" class="alwaha-home-season-card season-summer" data-season-file="bg-summer.webp" aria-label="تفعيل مشهد الصيف"><strong>الصيف</strong><span>☀</span></button>
-                    <button type="button" class="alwaha-home-season-card season-winter" data-season-file="bg-winter.webp" aria-label="تفعيل مشهد الشتاء"><strong>الشتاء</strong><span>❄</span></button>
-                    <button type="button" class="alwaha-home-season-card season-autumn" data-season-file="bg-autumn.webp" aria-label="تفعيل مشهد الخريف"><strong>الخريف</strong><span>🍂</span></button>
-                    <button type="button" class="alwaha-home-season-card season-spring" data-season-file="bg-spring.webp" aria-label="تفعيل مشهد الربيع"><strong>الربيع</strong><span>🌸</span></button>
+                    <button type="button" class="alwaha-home-season-card season-waterfall" data-season-file="theme-glow.webp" aria-label="تفعيل مشهد الحدائق"><strong>الحدائق</strong><span>🌺</span></button>
+                    <button type="button" class="alwaha-home-season-card season-city" data-season-file="theme-glow-hero.webp" aria-label="تفعيل مشهد المدينة"><strong>المدينة</strong><span>🏙️</span></button>
+                    <button type="button" class="alwaha-home-season-card season-summer" data-season-file="bg-aurora.webp" aria-label="تفعيل مشهد الشفق"><strong>الشفق</strong><span>🌌</span></button>
+                    <button type="button" class="alwaha-home-season-card season-winter" data-season-file="bg-moonlit.webp" aria-label="تفعيل مشهد القمر"><strong>ليلة القمر</strong><span>🌙</span></button>
+                    <button type="button" class="alwaha-home-season-card season-autumn" data-season-file="bg-nebula.webp" aria-label="تفعيل المشهد البنفسجي"><strong>المجرة</strong><span>✨</span></button>
+                    <button type="button" class="alwaha-home-season-card season-spring" data-season-file="bg-underwater.webp" aria-label="تفعيل مشهد الأعماق"><strong>الأعماق</strong><span>🌊</span></button>
                 </div>
             </section>
         </div>
@@ -1111,17 +1105,9 @@ img,video,canvas{max-width:100%}
     <div class="alwaha-theme-pack-actions"><button type="button" data-theme-reset-default onclick="changeAppTheme('default')">العودة إلى الافتراضي</button></div>
   </article>
   <article class="alwaha-theme-pack-card" data-theme-pack-card="glow">
-    <button type="button" class="alwaha-theme-choice" data-theme-choice="glow" disabled aria-label="معاينة ثيم وهج الواحة" aria-pressed="false"><span class="theme-choice-icon">✨</span><span class="theme-choice-preview" data-theme-preview="glow" aria-hidden="true" hidden></span><span class="theme-choice-copy"><span class="theme-choice-name">وهج الواحة</span><span class="theme-choice-description">مشهد ليلي فاخر، زجاج مضيء، قصص أفقية وبطاقات نيون.</span><span class="theme-choice-state">يتطلب التنزيل أولاً</span></span></button>
-    <p class="alwaha-theme-pack-status" data-theme-pack-status="glow">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-download="glow">تنزيل الثيم وحفظه محلياً</button><button type="button" data-theme-pack-remove="glow" disabled>حذف الملفات</button></div>
-  </article>
-  <article class="alwaha-theme-pack-card" data-theme-pack-card="oasis">
-    <button type="button" class="alwaha-theme-choice" data-theme-choice="oasis" disabled aria-label="معاينة ثيم حدائق الواحة" aria-pressed="false"><span class="theme-choice-icon">🌸</span><span class="theme-choice-preview" data-theme-preview="oasis" aria-hidden="true" hidden></span><span class="theme-choice-copy"><span class="theme-choice-name">حدائق الواحة</span><span class="theme-choice-description">حدائق وجبال وبحيرات وبطاقات زجاجية بتخطيط 3×2.</span><span class="theme-choice-state">يتطلب التنزيل أولاً</span></span></button>
-    <p class="alwaha-theme-pack-status" data-theme-pack-status="oasis">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-download="oasis">تنزيل الثيم وحفظه محلياً</button><button type="button" data-theme-pack-remove="oasis" disabled>حذف الملفات</button></div>
-  </article>
-  <article class="alwaha-theme-pack-card" data-theme-pack-card="abyss">
-    <button type="button" class="alwaha-theme-choice" data-theme-choice="abyss" disabled aria-label="معاينة ثيم العالم البلوري" aria-pressed="false"><span class="theme-choice-icon">💎</span><span class="theme-choice-preview" data-theme-preview="abyss" aria-hidden="true" hidden></span><span class="theme-choice-copy"><span class="theme-choice-name">العالم البلوري</span><span class="theme-choice-description">لوحة زجاجية زرقاء، بحث سريع، شلالات واختصارات ولوحات معلومات.</span><span class="theme-choice-state">يتطلب التنزيل أولاً</span></span></button>
-    <p class="alwaha-theme-pack-status" data-theme-pack-status="abyss">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-download="abyss">تنزيل الثيم وحفظه محلياً</button><button type="button" data-theme-pack-remove="abyss" disabled>حذف الملفات</button></div>
-  </article>
+     <button type="button" class="alwaha-theme-choice" data-theme-choice="glow" disabled aria-label="معاينة ثيم جنّات" aria-pressed="false"><span class="theme-choice-icon">🌺</span><span class="theme-choice-preview" data-theme-preview="glow" aria-hidden="true" hidden></span><span class="theme-choice-copy"><span class="theme-choice-name">جنّات</span><span class="theme-choice-description">عالم بصري غامر من الحدائق والبحيرات والمدينة المضيئة، مع زجاج فاخر وألوان متوهجة.</span><span class="theme-choice-state">يتطلب التنزيل أولاً</span></span></button>
+     <p class="alwaha-theme-pack-status" data-theme-pack-status="glow">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-download="glow">تنزيل جنّات وحفظه محلياً</button><button type="button" data-theme-pack-remove="glow" disabled>حذف الملفات</button></div>
+   </article>
 </div>
 
         <div style="margin:8px 0 18px;padding:12px;border:1px solid #8bf4ff33;border-radius:12px;background:#8bf4ff08;"><label style="display:flex;gap:9px;align-items:center;color:#d8e9f7;font-size:12px;margin-bottom:10px;"><input id="alwaha-call-ringtone-enabled" type="checkbox" checked onchange="setAlwahaRingtoneEnabled(this.checked)"> تفعيل رنة الواحة الحصرية للمكالمات الواردة</label><label for="alwaha-ringtone-choice" style="display:block;color:#c9ddec;font-size:11px;margin:8px 0 5px;">اختيار نغمة المكالمة</label><select id="alwaha-ringtone-choice" aria-label="اختيار نغمة المكالمة" style="width:100%;background:#0c1420;color:#fff;border:1px solid #8bf4ff44;border-radius:9px;padding:10px;margin-bottom:9px;font-size:12px;"><option value="marimba_bloom">Marimba Bloom — النغمة الافتراضية المشرقة الهادئة</option><option value="saffron_tide">Saffron Tide — نغمة بديلة هادئة</option></select><button type="button" class="btn-action" style="width:100%;background:linear-gradient(110deg,#00d9b3,#83d7ff);color:#071722;padding:10px;border-radius:10px;font-size:12px;" onclick="previewAlwahaCallRingtone()"><i class="fa-solid fa-music"></i> تجربة رنة الواحة الحديثة</button><div style="font-size:10px;color:#8ba3ba;margin-top:8px;line-height:1.7;">رنة أصلية مولّدة داخل التطبيق بإيقاع مبهج ولمسات إيقاعية أفريقية. استقبال الرنين يتطلب أن يكون التطبيق نشطًا؛ التنبيه أثناء الإغلاق الكامل يحتاج إشعارات أصلية.</div></div>
@@ -1682,13 +1668,11 @@ img,video,canvas{max-width:100%}
         };
         [
             {id:'default',name:'الافتراضي — Alwaha-Pro',emoji:'🏠',description:'واجهة التطبيق الأصلية، متاحة دائماً دون تنزيل.'},
-            {id:'glow',name:'وهج الواحة',emoji:'✨',description:'مشهد ليلي فاخر وبطاقات زجاجية مضيئة.'},
-            {id:'oasis',name:'حدائق الواحة',emoji:'🌸',description:'حدائق وجبال وبحيرات وتخطيط بطاقات 3×2.'},
-            {id:'abyss',name:'العالم البلوري',emoji:'💎',description:'لوحة زرقاء زجاجية وشلالات ولوحات معلومات.'}
+            {id:'glow',name:'جنّات',emoji:'🌺',description:'عالم بصري غامر من الحدائق والبحيرات والمدينة المضيئة.'}
         ].forEach(window.registerAlwahaTheme);
 
         function changeAppTheme(themeName, showToast = true) {
-            const legacyThemeMap = { nature:'oasis', spring:'oasis', summer:'oasis', autumn:'oasis', tech:'abyss', winter:'abyss', soft:'default', nebula:'glow', cosmic:'glow' };
+            const legacyThemeMap = { nature:'glow', spring:'glow', summer:'glow', autumn:'glow', tech:'glow', winter:'glow', oasis:'glow', abyss:'glow', nebula:'glow', cosmic:'glow', soft:'default' };
             const requested = String(themeName || 'default').trim().toLowerCase();
             const normalized = legacyThemeMap[requested] || requested;
             const themeRegistry = window.AlwahaThemeRegistry || {};
