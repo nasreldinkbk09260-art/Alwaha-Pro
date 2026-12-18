@@ -1,5 +1,5 @@
 // Profile editor and registration layout update 2026-11-17.
-const CACHE_NAME = 'alwaha-pro-v3.0.4-beta-push-foundation-20261212-v3';
+const CACHE_NAME = 'alwaha-pro-v3.0.4-reference-home-theme-packs-20261218-v1';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -18,9 +18,12 @@ const PRECACHE_ASSETS = [
   './alwaha-runtime-guard.js',
   './alwaha-kids-room.js',
   './alwaha-smart-assistant.js',
+  './alwaha-theme-packs.js',
+  './alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218',
   './alwaha-update-checker.js',
   './alwaha-update-checker.js?v=3.0.4-beta-distribution-repo-20261129',
   './alwaha-theme-system.css',
+  './alwaha-theme-system.css?v=3.0.4-reference-glass-themes-20261218',
   './production-polish.js?v=3.0.4-ringtone-default-saffron-20261120',
   './alwaha-profile-editor.js?v=3.0.4-dev',
   './alwaha-call-feedback.js?v=3.0.4-audio-reels-20261120',
@@ -46,6 +49,12 @@ const PRECACHE_ASSETS = [
   './assets/sounds/message_chime.wav',
   './assets/sounds/notification_chime.wav',
   './assets/backgrounds/bg-nebula.webp',
+  './assets/backgrounds/bg-aurora.webp',
+  './assets/backgrounds/bg-underwater.webp',
+  './assets/backgrounds/bg-spring.webp',
+  './assets/backgrounds/bg-summer.webp',
+  './assets/backgrounds/bg-autumn.webp',
+  './assets/backgrounds/bg-winter.webp',
   './assets/vendor/fontawesome/css/all.min.css',
   './assets/vendor/supabase/supabase.js',
   './assets/vendor/cairo/300.css',

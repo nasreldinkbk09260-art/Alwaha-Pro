@@ -600,9 +600,10 @@ img,video,canvas{max-width:100%}
 .alwaha-notification-badge{position:absolute;top:-5px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:12px;background:#ff315d;color:#fff;font-size:9px;line-height:17px;font-weight:900;text-align:center;box-shadow:0 1px 5px #0009}
 .notification-nav-item{position:relative}
 </style>
-    <link rel="stylesheet" href="./alwaha-theme-system.css?v=3.0.4-dev">
+    <link rel="stylesheet" href="./alwaha-theme-system.css?v=3.0.4-reference-glass-themes-20261218">
     <script src="./alwaha-push-config.js" defer></script>
     <script src="./alwaha-push-notifications.js" defer></script>
+    <script src="./alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218" defer></script>
 </head>
 <body>
 
@@ -615,8 +616,8 @@ img,video,canvas{max-width:100%}
             <h3 style="margin:0 0 10px 0; color:#fff; font-size:16px;">مغادرة التطبيق؟</h3>
             <p style="color:#aaa; font-size:12px; margin-bottom:20px; line-height:1.7;">هل أنت متأكد من أنك تريد مغادرة واحة المحترفين؟</p>
             <div style="display:flex; gap:10px;">
-                <button class="btn-action btn-glow-pink" style="flex:1; padding:10px; font-size:12px;" onclick="confirmExitApp()">خروج</button>
-                <button class="btn-action btn-glow-cyan" style="flex:1; padding:10px; font-size:12px;" onclick="closeExitConfirmationModal()">إلغاء</button>
+                <button type="button" class="btn-action btn-glow-pink" style="flex:1; padding:10px; font-size:12px;" onclick="confirmExitApp()">خروج</button>
+                <button type="button" class="btn-action btn-glow-cyan" style="flex:1; padding:10px; font-size:12px;" onclick="closeExitConfirmationModal()">إلغاء</button>
             </div>
         </div>
     </div>
@@ -649,7 +650,54 @@ img,video,canvas{max-width:100%}
 
     <!-- 1. قسم الرئيسية -->
     <section id="home-section" class="app-section active-section">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <div id="alwaha-home-premium" class="alwaha-home-premium" aria-label="واجهة Alwaha-Pro الرئيسية">
+            <header class="alwaha-home-header">
+                <span class="alwaha-home-header-indicator" aria-hidden="true"><i class="fa-solid fa-bell"></i><span class="alwaha-home-live-dot"></span></span>
+                <div class="alwaha-home-brand">
+                    <img src="./icon.png" alt="شعار Alwaha-Pro" width="48" height="48">
+                    <div><strong>Alwaha-Pro</strong><span>التواصل أسهل وأجمل</span></div>
+                </div>
+                <button type="button" class="alwaha-home-header-action alwaha-home-settings" aria-label="الضبط والمظهر" onclick="openSubProfileView('sub-prof-settings')"><i class="fa-solid fa-sliders"></i></button>
+            </header>
+
+            <section class="alwaha-home-hero" aria-label="مرحباً بك في عالم الواحة">
+                <div class="alwaha-home-hero-copy">
+                    <span class="alwaha-home-kicker">مجتمعك • سوقك • أصدقاؤك</span>
+                    <h1>مرحباً بك في عالم الواحة</h1>
+                    <p>تواصل، شارك، واكتشف تجربة أكثر جمالاً كل يوم.</p>
+                    <button type="button" class="alwaha-home-hero-cta" onclick="openAlwahaHeroDiscovery()">استكشف الواحة <i class="fa-solid fa-arrow-left"></i></button>
+                </div>
+                <div class="alwaha-home-hero-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="alwaha-home-hero-pagination" aria-hidden="true"><i class="active"></i><i></i><i></i><i></i></div>
+            </section>
+
+            <section class="alwaha-home-theme-strip" aria-label="الثيمات القابلة للتنزيل">
+                <div class="alwaha-home-section-heading"><strong>اختر عالمك</strong><span>تنزيل محلي مرة واحدة</span></div>
+                <div class="alwaha-home-theme-cards">
+                    <button type="button" class="alwaha-home-theme-card theme-default" onclick="window.AlwahaThemePacks?.activateFromPicker('default')" aria-label="تنزيل وتفعيل ثيم وهج الواحة">
+                        <span class="alwaha-home-theme-symbol">✨</span><strong>وهج الواحة</strong><small data-home-theme-status="default">اضغط للتنزيل</small>
+                    </button>
+                    <button type="button" class="alwaha-home-theme-card theme-oasis" onclick="window.AlwahaThemePacks?.activateFromPicker('oasis')" aria-label="تنزيل وتفعيل ثيم حدائق الواحة">
+                        <span class="alwaha-home-theme-symbol">🌸</span><strong>حدائق الواحة</strong><small data-home-theme-status="oasis">اضغط للتنزيل</small>
+                    </button>
+                    <button type="button" class="alwaha-home-theme-card theme-abyss" onclick="window.AlwahaThemePacks?.activateFromPicker('abyss')" aria-label="تنزيل وتفعيل ثيم العالم البلوري">
+                        <span class="alwaha-home-theme-symbol">💎</span><strong>العالم البلوري</strong><small data-home-theme-status="abyss">اضغط للتنزيل</small>
+                    </button>
+                </div>
+            </section>
+
+            <section class="alwaha-home-seasons" aria-label="خلفيات ومواسم الواحة">
+                <div class="alwaha-home-section-heading"><strong>مواسم الواحة</strong><span id="alwaha-season-active">الخلفية الأساسية</span></div>
+                <div class="alwaha-home-season-cards">
+                    <button type="button" class="alwaha-home-season-card season-spring" data-season-file="bg-spring.webp" aria-label="عرض خلفية الربيع"><strong>الربيع</strong><span>✿</span></button>
+                    <button type="button" class="alwaha-home-season-card season-summer" data-season-file="bg-summer.webp" aria-label="عرض خلفية الصيف"><strong>الصيف</strong><span>☀</span></button>
+                    <button type="button" class="alwaha-home-season-card season-autumn" data-season-file="bg-autumn.webp" aria-label="عرض خلفية الخريف"><strong>الخريف</strong><span>🍂</span></button>
+                    <button type="button" class="alwaha-home-season-card season-winter" data-season-file="bg-winter.webp" aria-label="عرض خلفية الشتاء"><strong>الشتاء</strong><span>❄</span></button>
+                </div>
+            </section>
+        </div>
+
+        <div id="alwaha-home-legacy-heading" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h2 style="font-size:18px; color:#00ffff; margin:0;"><i class="fa-solid fa-house-chimney"></i> الرئيسية</h2>
 
         </div>
@@ -664,7 +712,7 @@ img,video,canvas{max-width:100%}
                 </div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
-              <button id="install-app-btn-main" class="btn-action" style="display:none;background:#00ff88;color:#000;padding:8px 14px;border-radius:20px;font-size:11px;" onclick="promptAppInstallation()">
+              <button type="button" id="install-app-btn-main" class="btn-action" style="display:none;background:#00ff88;color:#000;padding:8px 14px;border-radius:20px;font-size:11px;" onclick="promptAppInstallation()">
                 <i class="fa-solid fa-download"></i> تثبيت الآن
               </button>
             </div>
@@ -672,7 +720,7 @@ img,video,canvas{max-width:100%}
 
         <div id="internal-notification-center" style="display:none; background:rgba(20,20,30,0.95); border:1px solid #00ffff; border-radius:10px; margin-bottom:15px; overflow:hidden;"></div>
 
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px; margin-bottom:20px;">
+        <div id="alwaha-home-composer" class="alwaha-home-composer">
             <label for="home-post-textarea" style="display:block;color:#b9ccdd;font-size:11px;margin:0 0 6px;">اكتب منشورك أو سؤالك</label>
             <textarea id="home-post-textarea" maxlength="20000" placeholder="بماذا تفكر، أو ما هو سؤالك التقني اليوم؟" class="keyboard-target" style="width:100%; background:transparent; border:none; color:#fff; resize:vertical; min-height:70px; max-height:220px; font-size:13px; outline:none;"></textarea>
             <div id="home-post-image-preview-wrap" style="display:none;position:relative;margin:8px 0 10px;">
@@ -689,6 +737,14 @@ img,video,canvas{max-width:100%}
             </div>
         </div>
 
+
+        <nav class="alwaha-home-feature-grid" aria-label="اختصارات الواحة">
+            <button type="button" class="alwaha-home-feature feature-games" onclick="showSection('games-section',document.querySelector('.games-nav'))"><i class="fa-solid fa-gamepad"></i><strong>الألعاب</strong><small>متعة وتحديات</small></button>
+            <button type="button" class="alwaha-home-feature feature-profile" onclick="showSection('profile-section',document.querySelector('.profile-me'))"><i class="fa-solid fa-user"></i><strong>الملف الشخصي</strong><small>إدارة حسابك</small></button>
+            <button type="button" class="alwaha-home-feature feature-reels" onclick="showSection('reels-section',document.querySelector('.reels'))"><i class="fa-solid fa-clapperboard"></i><strong>الريلز</strong><small>مقاطع قصيرة</small></button>
+            <button type="button" class="alwaha-home-feature feature-chat" onclick="showSection('chat-section',document.querySelector('.chat'))"><i class="fa-solid fa-comments"></i><strong>الدردشات</strong><small>تواصل بحرية</small></button>
+            <button type="button" class="alwaha-home-feature feature-market" onclick="showSection('market-section',document.querySelector('.market-center'))"><i class="fa-solid fa-store"></i><strong>السوق</strong><small>تسوّق بذكاء</small></button>
+        </nav>
         <section id="alwaha-smart-assistant" aria-label="مساعد الواحة السياقي" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;margin:0 0 15px;border:1px solid rgba(103,232,249,.28);border-radius:14px;background:linear-gradient(125deg,rgba(18,44,64,.42),rgba(16,25,45,.28));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
             <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;color:#8bf4ff;font-size:11px;font-weight:800;margin-bottom:4px;"><i class="fa-solid fa-wand-magic-sparkles"></i> مساعد الواحة</div>
@@ -708,9 +764,9 @@ img,video,canvas{max-width:100%}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h2 style="font-size:18px; color:#ffd700; margin:0;"><i class="fa-solid fa-store"></i> سوق Alwaha-Pro</h2>
             <div style="display:flex; gap:8px;">
-                <button class="btn-action" style="background:rgba(255,255,255,0.05); color:#00ffff; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('buy')">تسوّق</button>
-                <button class="btn-action" style="background:rgba(255,255,255,0.05); color:#ffd700; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('sell')">بيع سلعة</button>
-                <button class="btn-action" style="background:rgba(255,255,255,0.05); color:#00ff88; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('my-items')">سلعي</button>
+                <button type="button" class="btn-action" style="background:rgba(255,255,255,0.05); color:#00ffff; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('buy')">تسوّق</button>
+                <button type="button" class="btn-action" style="background:rgba(255,255,255,0.05); color:#ffd700; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('sell')">بيع سلعة</button>
+                <button type="button" class="btn-action" style="background:rgba(255,255,255,0.05); color:#00ff88; padding:6px 10px; border-radius:8px; font-size:11px;" onclick="switchMarketSubView('my-items')">سلعي</button>
                 <button type="button" class="btn-action" id="market-conversations-open" onclick="openMarketConversationsPage()" style="background:linear-gradient(135deg,#17354a,#214b54);color:#8bf4ff;padding:6px 10px;border-radius:8px;font-size:11px;border:1px solid #8bf4ff55;"><i class="fa-solid fa-comments"></i> محادثات السوق</button>
             </div>
         </div>
@@ -774,7 +830,7 @@ img,video,canvas{max-width:100%}
             </div>
             <div style="margin-bottom:15px;">
                 <label style="font-size:11px; color:#aaa; display:block; margin-bottom:5px;">صور المنتج</label>
-                <button class="btn-action" style="background:rgba(0,255,255,0.1); color:#00ffff; border:1px dashed #00ffff; padding:8px 12px; border-radius:6px; font-size:11px;" onclick="handleMarketMultiImages()">
+                <button type="button" class="btn-action" style="background:rgba(0,255,255,0.1); color:#00ffff; border:1px dashed #00ffff; padding:8px 12px; border-radius:6px; font-size:11px;" onclick="handleMarketMultiImages()">
                     <i class="fa-solid fa-cloud-arrow-up"></i> رفع صور المنتج
                 </button>
                 <div id="prod-images-preview-container" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
@@ -794,13 +850,13 @@ img,video,canvas{max-width:100%}
         <div id="chat-main-lobby-wrapper">
             <h2 style="font-size:18px; color:#00ff88; margin-bottom:15px;"><i class="fa-solid fa-comments"></i> مركز المحادثات والتواصل</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;">
-                <button class="btn-action" style="flex:1 1 46%;background:rgba(39,174,120,.12);border:1px solid #27ae7855;padding:10px;border-radius:8px;color:#a8ffd7;font-size:12px;" onclick="expandChatSubWindow('friends')">
+                <button type="button" class="btn-action" style="flex:1 1 46%;background:rgba(39,174,120,.12);border:1px solid #27ae7855;padding:10px;border-radius:8px;color:#a8ffd7;font-size:12px;" onclick="expandChatSubWindow('friends')">
                     <i class="fa-solid fa-user-group"></i> الأصدقاء والمتابعون <span id="chat-social-counts" style="font-weight:900;">—</span>
                 </button>
-                <button class="btn-action" style="flex:1 1 46%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;color:#00ff88;font-size:12px;" onclick="expandChatSubWindow('recent')">
+                <button type="button" class="btn-action" style="flex:1 1 46%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;color:#00ff88;font-size:12px;" onclick="expandChatSubWindow('recent')">
                     <i class="fa-solid fa-clock-rotate-left"></i> المحادثات السابقة
                 </button>
-                <button class="btn-action" style="flex:1 1 100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;color:#00ffff;font-size:12px;" onclick="expandChatSubWindow('all-users')">
+                <button type="button" class="btn-action" style="flex:1 1 100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:10px;border-radius:8px;color:#00ffff;font-size:12px;" onclick="expandChatSubWindow('all-users')">
                     <i class="fa-solid fa-users"></i> دليل المستخدمين
                 </button>
             </div>
@@ -809,13 +865,13 @@ img,video,canvas{max-width:100%}
 
         <div id="recent-tab" class="chat-tab-content" style="display:none;">
             <div class="chat-sub-topbar">
-                <button class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <button type="button" class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <strong style="color:#00ff88;font-size:13px;">المحادثات السابقة</strong>
             </div>
         </div>
         <div id="friends-tab" class="chat-tab-content" style="display:none;">
             <div class="chat-sub-topbar">
-                <button class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <button type="button" class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <strong style="color:#a8ffd7;font-size:13px;">الأصدقاء والمتابعون</strong>
             </div>
             <div id="chat-social-count-cards" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;"></div>
@@ -826,7 +882,7 @@ img,video,canvas{max-width:100%}
         </div>
         <div id="all-users-tab" class="chat-tab-content" style="display:none;">
             <div class="chat-sub-topbar">
-                <button class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <button type="button" class="subview-back-btn" onclick="collapseChatSubWindows()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <strong style="color:#00ffff;font-size:13px;">دليل المستخدمين</strong>
             </div>
             <input type="search" id="chat-search-users-input" name="alwaha-chat-user-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالاسم أو رقم الهاتف..." oninput="searchUsersByPhoneOrName(this.value)" class="keyboard-target" style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:10px; border-radius:8px; color:#fff; font-size:12px; margin-bottom:15px; outline:none;">
@@ -882,15 +938,15 @@ img,video,canvas{max-width:100%}
             <video id="localVideo" autoplay muted playsinline class="local-preview"></video>
         </div>
         <div class="chat-call-controls">
-            <button id="startCallBtn" class="btn-call"><i class="fa-solid fa-phone"></i> بدء مكالمة</button>
-            <button id="acceptCallBtn" class="btn-accept" style="display:none;"><i class="fa-solid fa-phone"></i> قبول</button>
-            <button id="declineCallBtn" class="btn-decline" style="display:none;"><i class="fa-solid fa-phone-slash"></i> رفض</button>
-            <button id="muteBtn" class="btn-mute" style="display:none;"><i class="fa-solid fa-microphone"></i> كتم الصوت</button>
+            <button type="button" id="startCallBtn" class="btn-call"><i class="fa-solid fa-phone"></i> بدء مكالمة</button>
+            <button type="button" id="acceptCallBtn" class="btn-accept" style="display:none;"><i class="fa-solid fa-phone"></i> قبول</button>
+            <button type="button" id="declineCallBtn" class="btn-decline" style="display:none;"><i class="fa-solid fa-phone-slash"></i> رفض</button>
+            <button type="button" id="muteBtn" class="btn-mute" style="display:none;"><i class="fa-solid fa-microphone"></i> كتم الصوت</button>
             <button id="speakerRouteBtn" type="button" class="btn-mute" style="display:none;" onclick="toggleCallSpeaker()" aria-pressed="false"><i class="fa-solid fa-ear-listen"></i> تشغيل مكبر الصوت</button>
-            <button id="cameraMuteBtn" class="btn-mute" style="display:none;" onclick="toggleCallCamera()"><i class="fa-solid fa-video"></i> إيقاف الكاميرا</button>
-            <button id="cameraSwitchBtn" class="btn-mute" style="display:none;" onclick="switchCallCamera()"><i class="fa-solid fa-camera-rotate"></i> تبديل الكاميرا</button>
+            <button type="button" id="cameraMuteBtn" class="btn-mute" style="display:none;" onclick="toggleCallCamera()"><i class="fa-solid fa-video"></i> إيقاف الكاميرا</button>
+            <button type="button" id="cameraSwitchBtn" class="btn-mute" style="display:none;" onclick="switchCallCamera()"><i class="fa-solid fa-camera-rotate"></i> تبديل الكاميرا</button>
             <button id="kidsModeBtn" type="button" class="btn-mute" style="display:none;" onclick="toggleAlwahaKidsMode()" aria-pressed="false" title="فتح غرفة الأطفال أثناء مكالمة الفيديو"><i class="fa-solid fa-wand-magic-sparkles"></i> غرفة الأطفال</button>
-            <button id="endCallBtn" class="btn-hangup" style="display:none;"><i class="fa-solid fa-phone-slash"></i> إنهاء المكالمة</button>
+            <button type="button" id="endCallBtn" class="btn-hangup" style="display:none;"><i class="fa-solid fa-phone-slash"></i> إنهاء المكالمة</button>
         </div>
         <audio id="localAudio" autoplay muted playsinline></audio>
         <audio id="remoteAudio" autoplay playsinline></audio>
@@ -907,42 +963,42 @@ img,video,canvas{max-width:100%}
         </div>
 
         <div class="profile-options-menu-list" style="display:flex; flex-direction:column; gap:10px;">
-            <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" id="profile-register-menu-item" onclick="openSubProfileView('sub-prof-register')">
+            <button type="button" class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;;width:100%;margin:0;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer;appearance:none;-webkit-appearance:none;" id="profile-register-menu-item" onclick="openSubProfileView('sub-prof-register')">
                 <span style="font-size:13px; color:#00ff88;"><i class="fa-solid fa-user-plus"></i> إنشاء حساب جديد</span>
                 <i class="fa-solid fa-chevron-left" style="font-size:11px; color:#aaa;"></i>
-            </div>
-            <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" id="profile-login-menu-item" onclick="openSubProfileView('sub-prof-login')">
+            </button>
+            <button type="button" class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;;width:100%;margin:0;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer;appearance:none;-webkit-appearance:none;" id="profile-login-menu-item" onclick="openSubProfileView('sub-prof-login')">
                 <span style="font-size:13px; color:#00ffff;"><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</span>
                 <i class="fa-solid fa-chevron-left" style="font-size:11px; color:#aaa;"></i>
-            </div>
-            <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" onclick="openSubProfileView('sub-prof-recovery')">
+            </button>
+            <button type="button" class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;;width:100%;margin:0;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer;appearance:none;-webkit-appearance:none;" onclick="openSubProfileView('sub-prof-recovery')">
                 <span style="font-size:13px; color:#ffd700;"><i class="fa-solid fa-shield-halved"></i> استعادة كلمة المرور بالبريد</span>
                 <i class="fa-solid fa-chevron-left" style="font-size:11px; color:#aaa;"></i>
-            </div>
-            <div id="alwaha-password-change-menu-item" class="profile-menu-btn" style="background:rgba(139,244,255,.06); padding:12px; border-radius:8px; display:none; justify-content:space-between; align-items:center; border:1px solid #8bf4ff22;" onclick="openSubProfileView('sub-prof-password-change')" aria-hidden="true">
+            </button>
+            <button type="button" id="alwaha-password-change-menu-item" class="profile-menu-btn" style="background:rgba(139,244,255,.06); padding:12px; border-radius:8px; display:none; justify-content:space-between; align-items:center; border:1px solid #8bf4ff22;;width:100%;margin:0;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer;appearance:none;-webkit-appearance:none;" onclick="openSubProfileView('sub-prof-password-change')" aria-hidden="true">
                 <span style="font-size:13px; color:#8bf4ff;"><i class="fa-solid fa-key"></i> تغيير كلمة المرور من داخل الحساب</span>
                 <i class="fa-solid fa-chevron-left" style="font-size:11px; color:#aaa;"></i>
-            </div>
+            </button>
             <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(139,244,255,.06);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #8bf4ff22;color:#8bf4ff;font:inherit;text-align:right;" onclick="showAlwahaPrivacyNotice()"><span style="font-size:13px;"><i class="fa-solid fa-shield-halved"></i> معلومات الخصوصية والأذونات</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <button type="button" id="profile-free-network-toggle" class="profile-menu-btn" data-alwaha-mesh-toggle aria-pressed="false" style="width:100%;background:rgba(39,174,120,.12);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="toggleAlwahaLocalChatMode()" aria-label="تشغيل أو إيقاف الشبكة الحرة المحلية"><span style="font-size:13px;"><i class="fa-solid fa-route"></i> تشغيل / إيقاف الشبكة الحرة</span><i class="fa-solid fa-power-off" style="font-size:11px;color:#a8ffd7;"></i></button>
             <button type="button" id="profile-push-toggle" class="profile-menu-btn" style="width:100%;background:rgba(139,244,255,.06);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #8bf4ff22;color:#8bf4ff;font:inherit;text-align:right;" onclick="window.AlwahaPushNotifications?.toggleFromProfile?.()" aria-label="تفعيل أو إيقاف إشعارات هذا الجهاز"><span style="font-size:13px;"><i class="fa-solid fa-bell"></i> <span data-push-toggle-label>إشعارات هذا الجهاز</span></span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <small id="profile-push-status" style="display:block;padding:0 12px 8px;color:#9fb6c9;font-size:10px;">إشعارات الجهاز غير مهيأة بعد.</small>
             <button type="button" id="profile-free-network-manager" class="profile-menu-btn" style="width:100%;background:rgba(39,174,120,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #27ae7855;color:#b6f6d8;font:inherit;text-align:right;" onclick="openAlwahaFreeNetworkManager()" aria-label="فتح شاشة إدارة الشبكة الحرة"><span style="font-size:13px;"><i class="fa-solid fa-sliders"></i> إدارة الشبكة الحرة وحالتها</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
             <button type="button" class="profile-menu-btn" style="width:100%;background:rgba(103,232,249,.08);padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;border:1px solid #67e8f944;color:#9befff;font:inherit;text-align:right;" onclick="openAlwahaSupportTicket()"><span style="font-size:13px;"><i class="fa-solid fa-headset"></i> إرسال شكوى أو اقتراح</span><i class="fa-solid fa-chevron-left" style="font-size:11px;color:#aaa;"></i></button>
-            <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" onclick="openSubProfileView('sub-prof-privacy')">
+            <button type="button" class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;;width:100%;margin:0;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer;appearance:none;-webkit-appearance:none;" onclick="openSubProfileView('sub-prof-privacy')">
                 <span style="font-size:13px; color:#ff00ff;"><i class="fa-solid fa-user-gear"></i> إعدادات الخصوصية والاسم</span>
                 <i class="fa-solid fa-chevron-left" style="font-size:11px; color:#aaa;"></i>
-            </div>
-            <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" onclick="openSubProfileView('sub-prof-verify')">
+            </button>
+            <button type="button" class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;;width:100%;margin:0;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer;appearance:none;-webkit-appearance:none;" onclick="openSubProfileView('sub-prof-verify')">
                 <span style="font-size:13px; color:#38bdf8;"><i class="fa-solid fa-circle-check"></i> طلب توثيق الحساب (العلامة الزرقاء)</span>
                 <i class="fa-solid fa-chevron-left" style="font-size:11px; color:#aaa;"></i>
-            </div>
-            <div class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;" onclick="openSubProfileView('sub-prof-settings')">
+            </button>
+            <button type="button" class="profile-menu-btn" style="background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;;width:100%;margin:0;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer;appearance:none;-webkit-appearance:none;" onclick="openSubProfileView('sub-prof-settings')">
                 <span style="font-size:13px; color:#e2e8f0;"><i class="fa-solid fa-gear"></i> الضبط والخلفيات</span>
                 <i class="fa-solid fa-chevron-left" style="font-size:11px; color:#aaa;"></i>
-            </div>
-            <button id="alwaha-delete-account-button" class="btn-action" style="display:none;width:100%;margin-top:4px;background:rgba(255,130,90,.10);color:#ffc0a8;border:1px solid #ff9a7955;padding:12px;border-radius:12px;font-size:12px;" onclick="deleteMyAlwahaAccount()" aria-hidden="true"><i class="fa-solid fa-user-xmark"></i> حذف حسابي وبياناتي</button>
-            <button id="alwaha-logout-button" class="btn-action" style="display:none;width:100%;margin-top:4px;background:rgba(255,0,85,.12);color:#ff8fa5;border:1px solid #ff6688;padding:12px;border-radius:12px;font-size:12px;" onclick="signOutAlwaha()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+            </button>
+            <button type="button" id="alwaha-delete-account-button" class="btn-action" style="display:none;width:100%;margin-top:4px;background:rgba(255,130,90,.10);color:#ffc0a8;border:1px solid #ff9a7955;padding:12px;border-radius:12px;font-size:12px;" onclick="deleteMyAlwahaAccount()" aria-hidden="true"><i class="fa-solid fa-user-xmark"></i> حذف حسابي وبياناتي</button>
+            <button type="button" id="alwaha-logout-button" class="btn-action" style="display:none;width:100%;margin-top:4px;background:rgba(255,0,85,.12);color:#ff8fa5;border:1px solid #ff6688;padding:12px;border-radius:12px;font-size:12px;" onclick="signOutAlwaha()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
             <button type="button" id="alwaha-device-suite-menu-button" class="profile-menu-btn" style="width:100%;background:linear-gradient(120deg,rgba(20,184,166,.13),rgba(59,130,246,.12));padding:13px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;border:1px solid #8bf4ff55;color:#a9f7ff;font:inherit;text-align:right;" onclick="openSubProfileView('sub-prof-device-suite')">
                 <span style="font-size:13px;"><i class="fa-solid fa-sliders"></i> مساحة الواحة وإعدادات التجربة</span>
                 <i class="fa-solid fa-chevron-left" style="font-size:11px;color:#9ddce8;"></i>
@@ -960,7 +1016,7 @@ img,video,canvas{max-width:100%}
         <div style="text-align:center; margin-bottom:15px;">
             <img id="reg-avatar-preview" src="icon.png" style="width:70px; height:70px; border-radius:50%; object-fit:cover; border:2px dashed #00ff88; margin-bottom:8px;">
             <div>
-                <button class="btn-action" style="background:rgba(0,255,136,0.1); color:#00ff88; border:1px solid #00ff88; padding:5px 12px; border-radius:15px; font-size:11px;" onclick="handleRegisterAvatarPick()">
+                <button type="button" class="btn-action" style="background:rgba(0,255,136,0.1); color:#00ff88; border:1px solid #00ff88; padding:5px 12px; border-radius:15px; font-size:11px;" onclick="handleRegisterAvatarPick()">
                     <i class="fa-solid fa-image"></i> اختيار صورة شخصية
                 </button>
             </div>
@@ -988,7 +1044,7 @@ img,video,canvas{max-width:100%}
             <input id="reg-terms-consent" type="checkbox" required style="flex:0 0 auto;margin-top:5px;">
             <span>أوافق على <a href="./official/terms.html" target="_blank" rel="noopener noreferrer" style="color:#8bf4ff;text-decoration:underline;">شروط الاستخدام</a> و<a href="./official/privacy.html" target="_blank" rel="noopener noreferrer" style="color:#8bf4ff;text-decoration:underline;">سياسة الخصوصية</a>، وأفهم أن سجلات السوق اللازمة للضمان قد يحتفظ بها بعد حذف الحساب وفق سياسة الاحتفاظ.</span>
         </label>
-        <button class="btn-action" style="width:100%; background:#00ff88; color:#000; padding:12px; border-radius:8px; font-size:13px;" id="profile-register-submit" onclick="handleNewUserRegistrationSubmit()">تسجيل الحساب</button>
+        <button type="button" class="btn-action" style="width:100%; background:#00ff88; color:#000; padding:12px; border-radius:8px; font-size:13px;" id="profile-register-submit" onclick="handleNewUserRegistrationSubmit()">تسجيل الحساب</button>
     </div>
 
     <div id="sub-prof-login" class="sub-profile-view-box">
@@ -1016,10 +1072,19 @@ img,video,canvas{max-width:100%}
 
         <h4 style="color:#aaa;font-size:13px;margin:0 0 8px;">مظاهر بصرية قابلة للتوسع للتطبيق بالكامل</h4>
 <p style="color:#a9bfd2;font-size:10px;line-height:1.8;margin:0 0 12px;">اختر المظهر المناسب، ويمكن إضافة مظاهر جديدة وتخصيص ألوانها وخلفياتها دون تقييد قائمة التطوير. الخلفيات التي تُضاف إلى الأصول المحلية يمكن تجهيزها للعمل دون اتصال.</p>
-<div class="alwaha-theme-grid" style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:20px;">
-<button type="button" class="alwaha-theme-choice" data-theme-choice="oasis" aria-label="تفعيل ثيم الواحة الغامرة" aria-pressed="false" style="background:linear-gradient(125deg,rgba(111,230,196,.22),rgba(7,30,39,.94));" onclick="changeAppTheme('oasis')"><span class="theme-choice-icon">🌿</span><span class="theme-choice-copy"><span class="theme-choice-name">الواحة الغامرة</span><span class="theme-choice-description">طيف زمردي عميق وطبقات زجاجية وإضاءة هادئة</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
-<button type="button" class="alwaha-theme-choice" data-theme-choice="abyss" aria-label="تفعيل ثيم العالم الزجاجي" aria-pressed="false" style="background:linear-gradient(125deg,rgba(93,180,255,.24),rgba(6,23,43,.95));" onclick="changeAppTheme('abyss')"><span class="theme-choice-icon">🌊</span><span class="theme-choice-copy"><span class="theme-choice-name">العالم الزجاجي</span><span class="theme-choice-description">طيف أزرق كوني وواجهات زجاجية بتدرجات ضوئية</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
-<button type="button" class="alwaha-theme-choice" data-theme-choice="default" aria-label="تفعيل ثيم الواحة الأصلي المطوّر" aria-pressed="false" style="background:linear-gradient(125deg,rgba(236,120,177,.18),rgba(16,8,19,.96));" onclick="changeAppTheme('default')"><span class="theme-choice-icon">✨</span><span class="theme-choice-copy"><span class="theme-choice-name">الواحة الأصلية المطوّرة</span><span class="theme-choice-description">الطابع الداكن المعروف مع وضوح وتباين وترتيب أفضل</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
+<div class="alwaha-theme-grid alwaha-theme-pack-grid" style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:20px;">
+<article class="alwaha-theme-pack-card" data-theme-pack-card="default">
+<button type="button" class="alwaha-theme-choice" data-theme-choice="default" data-theme-pack-action="default" aria-label="تفعيل ثيم وهج الواحة" aria-pressed="false"><span class="theme-choice-icon">✨</span><span class="theme-choice-copy"><span class="theme-choice-name">وهج الواحة</span><span class="theme-choice-description">واجهة زرقاء بنفسجية بطبقات زجاجية وإضاءة تفاعلية.</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
+<p class="alwaha-theme-pack-status" data-theme-pack-status="default">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-action="default">تنزيل وحفظ على الجهاز</button><button type="button" data-theme-pack-remove="default" disabled>حذف الملفات</button></div>
+</article>
+<article class="alwaha-theme-pack-card" data-theme-pack-card="oasis">
+<button type="button" class="alwaha-theme-choice" data-theme-choice="oasis" data-theme-pack-action="oasis" aria-label="تفعيل ثيم حدائق الواحة" aria-pressed="false"><span class="theme-choice-icon">🌸</span><span class="theme-choice-copy"><span class="theme-choice-name">حدائق الواحة</span><span class="theme-choice-description">طبيعة نابضة وحدائق ومواسم ملوّنة مع واجهات زجاجية.</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
+<p class="alwaha-theme-pack-status" data-theme-pack-status="oasis">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-action="oasis">تنزيل وحفظ على الجهاز</button><button type="button" data-theme-pack-remove="oasis" disabled>حذف الملفات</button></div>
+</article>
+<article class="alwaha-theme-pack-card" data-theme-pack-card="abyss">
+<button type="button" class="alwaha-theme-choice" data-theme-choice="abyss" data-theme-pack-action="abyss" aria-label="تفعيل ثيم العالم البلوري" aria-pressed="false"><span class="theme-choice-icon">💎</span><span class="theme-choice-copy"><span class="theme-choice-name">العالم البلوري</span><span class="theme-choice-description">أزرق سماوي عميق وتوهجات بنفسجية وبطاقات مضيئة.</span><span class="theme-choice-state">اضغط للتفعيل</span></span></button>
+<p class="alwaha-theme-pack-status" data-theme-pack-status="abyss">غير منزّل على الجهاز</p><div class="alwaha-theme-pack-actions"><button type="button" data-theme-pack-action="abyss">تنزيل وحفظ على الجهاز</button><button type="button" data-theme-pack-remove="abyss" disabled>حذف الملفات</button></div>
+</article>
 </div>
 
 
@@ -1044,7 +1109,7 @@ img,video,canvas{max-width:100%}
           <div style="color:#829cb1;font-size:10px;line-height:1.7;">تُحفظ تفضيلاتك على هذا الجهاز. الصوتين لا يُحمّلان إلا عند التجربة أو ورود اتصال.</div>
         </div>
 <h4 style="color:#aaa; font-size:12px; margin-bottom:10px;">متقدم</h4>
-        <button class="btn-action" style="width:100%; background:rgba(255,0,85,0.1); color:#ff0055; border:1px solid #ff0055; padding:12px; border-radius:8px; font-size:13px;" onclick="clearAppCacheKeepData()">
+        <button type="button" class="btn-action" style="width:100%; background:rgba(255,0,85,0.1); color:#ff0055; border:1px solid #ff0055; padding:12px; border-radius:8px; font-size:13px;" onclick="clearAppCacheKeepData()">
             <i class="fa-solid fa-broom"></i> تنظيف الكاش وتسريع التطبيق
         </button>
     </div>
@@ -1165,7 +1230,7 @@ img,video,canvas{max-width:100%}
         <input type="email" id="recovery-email-input" autocomplete="email" inputmode="email" placeholder="البريد الإلكتروني المرتبط بالحساب" class="keyboard-target" style="width:100%; background:rgba(0,0,0,0.3); border:1px solid #444; padding:10px; border-radius:8px; color:#fff; font-size:12px; margin-bottom:10px;">
         <p id="recovery-native-notice" style="display:none;color:#ffd98a;font-size:11px;line-height:1.8;margin:0 0 12px;">سنرسل رابطًا آمنًا إلى بريدك. افتحه في المتصفح لتعيين كلمة مرور جديدة، ثم عُد إلى التطبيق وسجّل الدخول.</p>
         <p id="recovery-web-notice" style="color:#a8bacd;font-size:10px;line-height:1.7;margin:0 0 12px;">على نسخة الويب، سنرسل رابطًا إلى بريدك لفتح نموذج تعيين كلمة مرور جديدة.</p>
-        <button id="recovery-submit-button" class="btn-action" style="width:100%; background:#ffd700; color:#000; padding:12px; border-radius:8px; font-size:13px;" onclick="sendPasswordRecoveryEmail()">إرسال رابط استعادة كلمة المرور</button>
+        <button type="button" id="recovery-submit-button" class="btn-action" style="width:100%; background:#ffd700; color:#000; padding:12px; border-radius:8px; font-size:13px;" onclick="sendPasswordRecoveryEmail()">إرسال رابط استعادة كلمة المرور</button>
     </div>
 
     <div id="sub-prof-password-change" class="sub-profile-view-box">
@@ -1196,12 +1261,12 @@ img,video,canvas{max-width:100%}
     <div id="sub-prof-password-reset" class="sub-profile-view-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h3 style="color:#ffd700; font-size:16px; margin:0;">تعيين كلمة مرور جديدة</h3>
-            <button class="btn-action" style="background:transparent; color:#fff; font-size:16px;" onclick="closeSubProfileView('sub-prof-password-reset')" aria-label="إغلاق نموذج تعيين كلمة المرور" title="إغلاق نموذج تعيين كلمة المرور"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="btn-action" style="background:transparent; color:#fff; font-size:16px;" onclick="closeSubProfileView('sub-prof-password-reset')" aria-label="إغلاق نموذج تعيين كلمة المرور" title="إغلاق نموذج تعيين كلمة المرور"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <p style="color:#a8bacd;font-size:11px;line-height:1.8;margin:0 0 12px;">أدخل كلمة مرور جديدة من 8 إلى 128 حرفًا، ثم أكدها لإكمال استعادة الحساب.</p>
         <input type="password" id="password-reset-new" autocomplete="new-password" placeholder="كلمة المرور الجديدة" class="keyboard-target" style="width:100%;background:rgba(0,0,0,.3);border:1px solid #444;padding:11px;border-radius:8px;color:#fff;font-size:13px;margin-bottom:10px;">
         <input type="password" id="password-reset-confirm" autocomplete="new-password" placeholder="تأكيد كلمة المرور الجديدة" class="keyboard-target" style="width:100%;background:rgba(0,0,0,.3);border:1px solid #444;padding:11px;border-radius:8px;color:#fff;font-size:13px;margin-bottom:14px;">
-        <button id="password-reset-submit" class="btn-action" style="width:100%;background:#ffd700;color:#000;padding:12px;border-radius:8px;font-size:13px;" onclick="submitPasswordRecoveryUpdate()">حفظ كلمة المرور الجديدة</button>
+        <button type="button" id="password-reset-submit" class="btn-action" style="width:100%;background:#ffd700;color:#000;padding:12px;border-radius:8px;font-size:13px;" onclick="submitPasswordRecoveryUpdate()">حفظ كلمة المرور الجديدة</button>
     </div>
 
     <div id="sub-prof-privacy" class="sub-profile-view-box">
@@ -1218,7 +1283,7 @@ img,video,canvas{max-width:100%}
             <input type="checkbox" id="privacy-hide-phone-chk">
             <label for="privacy-hide-phone-chk" style="font-size:12px; color:#ccc;">إخفاء رقم الهاتف عن الآخرين</label>
         </div>
-        <button class="btn-action" style="width:100%; background:#ff00ff; color:#fff; padding:12px; border-radius:8px; font-size:13px;" onclick="savePrivacyProfileUpdates()">حفظ الإعدادات</button>
+        <button type="button" class="btn-action" style="width:100%; background:#ff00ff; color:#fff; padding:12px; border-radius:8px; font-size:13px;" onclick="savePrivacyProfileUpdates()">حفظ الإعدادات</button>
     </div>
 
     <div id="sub-prof-verify" class="sub-profile-view-box">
@@ -1258,7 +1323,7 @@ img,video,canvas{max-width:100%}
     <section id="reels-section" class="app-section">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h2 style="font-size:18px; color:#ff0055; margin:0;"><i class="fa-solid fa-clapperboard"></i> ريلز Alwaha-Pro</h2>
-            <button class="btn-action" style="background:rgba(255,0,85,0.2); color:#ff0055; border:1px solid #ff0055; padding:6px 12px; border-radius:20px; font-size:11px;" onclick="toggleFloatingAddMenu()">
+            <button type="button" class="btn-action" style="background:rgba(255,0,85,0.2); color:#ff0055; border:1px solid #ff0055; padding:6px 12px; border-radius:20px; font-size:11px;" onclick="toggleFloatingAddMenu()">
                 <i class="fa-solid fa-plus"></i> إضافة محتوى
             </button>
         </div>
@@ -1269,15 +1334,15 @@ img,video,canvas{max-width:100%}
     <div id="pro-camera-modal" class="pro-camera-modal">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
             <h3 style="color:#00ffff; margin:0; font-size:16px;"><i class="fa-solid fa-camera"></i> الكاميرا الذكية</h3>
-            <button class="btn-action" style="background:transparent; color:#fff; font-size:16px;" onclick="closeProfessionalCameraView()" aria-label="إغلاق الكاميرا الذكية" title="إغلاق الكاميرا الذكية"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="btn-action" style="background:transparent; color:#fff; font-size:16px;" onclick="closeProfessionalCameraView()" aria-label="إغلاق الكاميرا الذكية" title="إغلاق الكاميرا الذكية"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="camera-view-box" style="height:60vh; background:#000; border-radius:12px; border:1px solid #00ffff; margin-bottom:15px; display:flex; justify-content:center; align-items:center;">
             <span style="color:#00ffff; font-size:12px;"><i class="fa-solid fa-video fa-2x"></i><br><br>جاري تهيئة الكاميرا المباشرة...</span>
         </div>
         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-            <button class="btn-action" style="background:rgba(255,255,255,0.1); color:#00ff88; padding:9px 12px; border-radius:8px; font-size:11px;" onclick="triggerFaceBeautyEnhancement()" aria-label="تحسين الإضاءة والنعومة" title="تأثير مباشر للمعاينة والصورة"><i class="fa-solid fa-wand-magic-sparkles"></i> تحسين الإضاءة والنعومة</button>
-            <button class="btn-action" style="background:rgba(255,255,255,0.1); color:#ffd700; padding:9px 12px; border-radius:8px; font-size:11px;" onclick="triggerAnimeAiConverterFilter()" aria-label="فلتر ألوان فني" title="فلتر ألوان مباشر، وليس تحويل ذكاء اصطناعي"><i class="fa-solid fa-user-ninja"></i> فلتر ألوان فني</button>
-            <button class="btn-action" style="background:rgba(255,255,255,0.1); color:#00ffff; padding:9px 12px; border-radius:8px; font-size:11px;" onclick="captureCameraFrame()"><i class="fa-solid fa-camera-retro"></i> التقاط</button>
+            <button type="button" class="btn-action" style="background:rgba(255,255,255,0.1); color:#00ff88; padding:9px 12px; border-radius:8px; font-size:11px;" onclick="triggerFaceBeautyEnhancement()" aria-label="تحسين الإضاءة والنعومة" title="تأثير مباشر للمعاينة والصورة"><i class="fa-solid fa-wand-magic-sparkles"></i> تحسين الإضاءة والنعومة</button>
+            <button type="button" class="btn-action" style="background:rgba(255,255,255,0.1); color:#ffd700; padding:9px 12px; border-radius:8px; font-size:11px;" onclick="triggerAnimeAiConverterFilter()" aria-label="فلتر ألوان فني" title="فلتر ألوان مباشر، وليس تحويل ذكاء اصطناعي"><i class="fa-solid fa-user-ninja"></i> فلتر ألوان فني</button>
+            <button type="button" class="btn-action" style="background:rgba(255,255,255,0.1); color:#00ffff; padding:9px 12px; border-radius:8px; font-size:11px;" onclick="captureCameraFrame()"><i class="fa-solid fa-camera-retro"></i> التقاط</button>
             <button type="button" class="btn-action" style="background:rgba(255,255,255,0.1); color:#38bdf8; padding:9px 12px; border-radius:8px; font-size:11px;" onclick="switchCameraLens()"><i class="fa-solid fa-repeat"></i> تبديل الكاميرا</button>
             <button type="button" id="reel-record-start-btn" class="btn-action" style="background:rgba(255,0,85,.16);color:#ff9ab4;border:1px solid #ff0055;padding:9px 12px;border-radius:8px;font-size:11px;" onclick="startReelRecording()"><i class="fa-solid fa-circle"></i> تسجيل فيديو</button>
             <button type="button" id="reel-record-stop-btn" class="btn-action" style="display:none;background:rgba(255,215,0,.12);color:#ffd86b;border:1px solid #ffd86b;padding:9px 12px;border-radius:8px;font-size:11px;" onclick="stopReelRecording()"><i class="fa-solid fa-stop"></i> إنهاء التسجيل</button>
@@ -1401,7 +1466,7 @@ img,video,canvas{max-width:100%}
         async function registerAlwahaServiceWorker() {
             if (!('serviceWorker' in navigator)) return;
             try {
-                const registration = await navigator.serviceWorker.register('./sw.js?v=3.0.4-user-requests-20261120', { scope: './', updateViaCache: 'none' });
+                const registration = await navigator.serviceWorker.register('./sw.js?v=3.0.4-reference-home-theme-packs-20261218', { scope: './', updateViaCache: 'none' });
                 registration.update().catch(() => {});
                 registration.addEventListener('updatefound', () => {
                     const worker = registration.installing;
@@ -3053,7 +3118,7 @@ function closeInternalNotificationCenter() {
                 </section>`;
             }
             if(requestId!==notificationRenderRequestId || !center.classList.contains('alwaha-notifications-open'))return;
-            center.innerHTML = `<div class="alwaha-notification-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #333;color:#00ffff;font-size:12px;"><strong>🔔 مركز التنبيهات</strong><div style="display:flex;gap:6px;"><button class="btn-action" style="background:rgba(255,255,255,.05);color:#00ff88;padding:6px 9px;border-radius:8px;font-size:9px;" onclick="markAllNotificationsRead()">تعليم الكل كمقروء</button><button class="btn-action" style="background:transparent;color:#fff;padding:4px 8px;font-size:18px;" onclick="closeInternalNotificationCenter()" aria-label="إغلاق">×</button></div></div><div style="padding:8px 10px;color:#9fb4c8;font-size:10px;line-height:1.7;">${offlineView?'نسخة محلية مشفّرة لآخر التنبيهات والطلبات التي حُمّلت على هذا الجهاز. القراءة هنا محلية فقط حتى عودة الاتصال.':'طلبات الصداقة والرسائل والمتابعات والتفاعلات والتحديثات الخاصة بحسابك تظهر هنا.'}</div>${directFriendRequestHtml}${parts}${adminHtml}</div>`;
+            center.innerHTML = `<div class="alwaha-notification-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #333;color:#00ffff;font-size:12px;"><strong>🔔 مركز التنبيهات</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-action" style="background:rgba(255,255,255,.05);color:#00ff88;padding:6px 9px;border-radius:8px;font-size:9px;" onclick="markAllNotificationsRead()">تعليم الكل كمقروء</button><button type="button" class="btn-action" style="background:transparent;color:#fff;padding:4px 8px;font-size:18px;" onclick="closeInternalNotificationCenter()" aria-label="إغلاق">×</button></div></div><div style="padding:8px 10px;color:#9fb4c8;font-size:10px;line-height:1.7;">${offlineView?'نسخة محلية مشفّرة لآخر التنبيهات والطلبات التي حُمّلت على هذا الجهاز. القراءة هنا محلية فقط حتى عودة الاتصال.':'طلبات الصداقة والرسائل والمتابعات والتفاعلات والتحديثات الخاصة بحسابك تظهر هنا.'}</div>${directFriendRequestHtml}${parts}${adminHtml}</div>`;
 
         }
 
@@ -3511,9 +3576,9 @@ async function alwahaUiDeadline(promise, milliseconds=1200, fallback=[]) {
                         <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px;"><span style="color:#ffd700;font-weight:bold;"><i class="fa-solid fa-user-circle"></i> ${escapeHtml(post.author_name || 'مستخدم')}</span><span style="background:rgba(255,255,255,.05);padding:2px 6px;border-radius:4px;font-size:10px;color:#aaa;">${escapeHtml(post.post_type || 'عام')}</span></div>
                         <p style="font-size:13px;line-height:1.4;color:#fff;white-space:pre-wrap;">${escapeHtml(post.content || '')}</p>${imageMarkup}
                         <div style="display:flex;gap:8px;margin-top:10px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px;">
-                            <button class="btn-action ${liked ? 'liked' : ''}" style="background:transparent;color:${liked ? '#ff0055' : '#fff'};padding:4px 8px;font-size:12px;flex:1;" id="like-btn-${escapeJs(id)}" onclick="togglePostLike('${escapeJs(id)}')"><i class="fa-solid fa-heart" style="color:#ff0055;"></i> إعجاب (<span id="like-count-${escapeJs(id)}">${count}</span>)</button>
-                            <button class="btn-action" style="background:transparent;color:#fff;padding:4px 8px;font-size:12px;flex:1;" onclick="openCommentsModal('${escapeJs(id)}','post')"><i class="fa-solid fa-comment" style="color:#00ffff;"></i> تعليق (<span id="comment-count-${escapeJs(id)}">0</span>)</button>
-                            <button class="btn-action" style="background:transparent;color:#fff;padding:4px 8px;font-size:12px;flex:1;" onclick="shareTextContent('منشور Alwaha-Pro','${escapeJs((post.content || '').slice(0,160))}')"><i class="fa-solid fa-share" style="color:#00ff88;"></i> مشاركة</button>
+                            <button type="button" class="btn-action ${liked ? 'liked' : ''}" style="background:transparent;color:${liked ? '#ff0055' : '#fff'};padding:4px 8px;font-size:12px;flex:1;" id="like-btn-${escapeJs(id)}" onclick="togglePostLike('${escapeJs(id)}')"><i class="fa-solid fa-heart" style="color:#ff0055;"></i> إعجاب (<span id="like-count-${escapeJs(id)}">${count}</span>)</button>
+                            <button type="button" class="btn-action" style="background:transparent;color:#fff;padding:4px 8px;font-size:12px;flex:1;" onclick="openCommentsModal('${escapeJs(id)}','post')"><i class="fa-solid fa-comment" style="color:#00ffff;"></i> تعليق (<span id="comment-count-${escapeJs(id)}">0</span>)</button>
+                            <button type="button" class="btn-action" style="background:transparent;color:#fff;padding:4px 8px;font-size:12px;flex:1;" onclick="shareTextContent('منشور Alwaha-Pro','${escapeJs((post.content || '').slice(0,160))}')"><i class="fa-solid fa-share" style="color:#00ff88;"></i> مشاركة</button>
                         </div>${ownerActions}${moderationActions}</div>`;
                 }).join('');
                 void loadHomePostCommentCounts(container, requestId);
@@ -4886,6 +4951,13 @@ async function renderCachedDirectConversationList(holder,user,cached){
  holder.innerHTML=items.map(item=>`<button type="button" class="profile-menu-btn" onclick="openTargetUserDirectChat('${escapeJs(item.name)}','','${escapeJs(item.peerId)}')" style="width:100%;margin-bottom:8px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);padding:10px;border:0;border-radius:8px;color:#fff;text-align:right;"><img src="${escapeHtml(item.avatar)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;"><span style="flex:1;min-width:0;"><strong style="display:block;font-size:11px;">${escapeHtml(item.name)} ${item.verified?'<i class="fa-solid fa-circle-check" style="color:#00ffff;font-size:10px;"></i>':''}</strong><span style="display:block;color:#9fb1c8;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.preview)}</span></span><span style="font-size:9px;color:#777;">${item.createdAt?new Date(item.createdAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):''}</span></button>`).join('')+'<div style="padding:7px;text-align:center;color:#ffd88b;font-size:9px;">نسخة محلية مشفّرة؛ الإرسال والمزامنة السحابية متوقفان دون اتصال.</div>';
 }
 
+function activateDirectConversationRow(event){
+ const key=event?.key;
+ if(key!=='Enter'&&key!==' ')return;
+ event.preventDefault();
+ event.currentTarget?.click();
+}
+
 async function renderConversationsList(){
  const holder=document.getElementById('conversations-list');if(!holder)return;
  const me=await requireAuthenticatedUser('سجل الدخول أولاً لعرض المحادثات.');if(!me)return;
@@ -4917,11 +4989,30 @@ async function renderConversationsList(){
  for(const row of rows){const pid=String(row.sender_id===me.id?row.receiver_id:row.sender_id);if(seen.has(pid))continue;seen.add(pid);conv.push({pid,u:peers.get(pid)||{},last:row});}
  holder.innerHTML=conv.map(c=>{
   const name=[c.u.first_name||'',c.u.last_name||''].join(' ').trim()||('محادثة محفوظة · '+c.pid.slice(0,8));
-  return `<div class="profile-menu-btn" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);padding:10px;border-radius:8px;cursor:pointer;" onclick="openTargetUserDirectChat('${escapeJs(name)}','${escapeJs(c.u.identifier||'')}','${escapeJs(c.pid)}')"><img src="${escapeHtml(c.u.avatar_url||'icon.png')}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;"><div style="flex:1;min-width:0;"><div style="font-weight:bold;color:#fff;font-size:12px;">${escapeHtml(name)} ${c.u.is_verified?'<i class="fa-solid fa-circle-check" style="color:#00ffff;font-size:10px;"></i>':''}</div><div style="font-size:10px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.last.message||'')}</div></div><span style="font-size:9px;color:#777;">${new Date(c.last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span></div>`;
+  return `<div role="button" tabindex="0" onkeydown="activateDirectConversationRow(event)" class="profile-menu-btn" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);padding:10px;border-radius:8px;cursor:pointer;outline-offset:3px;" onclick="openTargetUserDirectChat('${escapeJs(name)}','${escapeJs(c.u.identifier||'')}','${escapeJs(c.pid)}')"><img src="${escapeHtml(c.u.avatar_url||'icon.png')}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;"><div style="flex:1;min-width:0;"><div style="font-weight:bold;color:#fff;font-size:12px;">${escapeHtml(name)} ${c.u.is_verified?'<i class="fa-solid fa-circle-check" style="color:#00ffff;font-size:10px;"></i>':''}</div><div style="font-size:10px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.last.message||'')}</div></div><span style="font-size:9px;color:#777;">${new Date(c.last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span></div>`;
  }).join('');
 }
 
-        class VoiceCall {
+        function createAlwahaCallSessionId() {
+    const cryptoApi = globalThis.crypto;
+    if (typeof cryptoApi?.randomUUID === 'function') {
+        try {
+            const generated = String(cryptoApi.randomUUID());
+            if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(generated)) return generated;
+        } catch (_) {}
+    }
+    const bytes = new Uint8Array(16);
+    let secureRandom = false;
+    if (typeof cryptoApi?.getRandomValues === 'function') {
+        try { cryptoApi.getRandomValues(bytes); secureRandom = true; } catch (_) {}
+    }
+    if (!secureRandom) for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+}
+class VoiceCall {
             constructor({ signaling, localAudioEl, remoteAudioEl, localVideoEl = null, remoteVideoEl = null, mediaType = 'audio', onState }) {
                 this.signaling = signaling;
                 this.localAudio = localAudioEl;
@@ -5532,7 +5623,7 @@ async function renderConversationsList(){
                     if(market&&(!conversationId||String(currentMarketPeerId||'')!==String(peerId)))throw new Error('يجب فتح محادثة السوق الموثقة مع هذا البائع قبل الاتصال المحلي.');
                     this.mode=mode;this.localOnly=true;this.conversationId=market?conversationId:null;this.mediaType=mediaType==='video'?'video':'audio';
                     this.roomPeerReady=true;this.peerId=peerId;this.pendingRoomSignals=[];this.pendingRoomSignalsToSend=[];
-                    const sessionId=crypto.randomUUID();await this.createRoom(peerId,sessionId,this.conversationId);
+                    const sessionId=createAlwahaCallSessionId();await this.createRoom(peerId,sessionId,this.conversationId);
                     const localAudio=document.getElementById('localAudio'),remoteAudio=document.getElementById('remoteAudio'),localVideo=document.getElementById('localVideo'),remoteVideo=document.getElementById('remoteVideo');
                     this.call=new VoiceCall({signaling:{send:payload=>this.sendRoom(payload),localOnly:true},localAudioEl:localAudio,remoteAudioEl:remoteAudio,localVideoEl:localVideo,remoteVideoEl:remoteVideo,mediaType:this.mediaType,onState:state=>this.handleCallState(state)});
                     await this.call.startOutgoing();
@@ -5545,7 +5636,7 @@ async function renderConversationsList(){
                 }else if(!(await hasAcceptedAlwahaFriendship(peerId)))throw new Error('لا يمكن الاتصال قبل قبول طلب الصداقة.');
                 this.mode=mode;this.conversationId=market?conversationId:null;this.mediaType=mediaType==='video'?'video':'audio';this.roomPeerReady=false;this.pendingRoomSignalsToSend=[];this.peerId=peerId;
                 await this.ensureInbox();if(!this.myId)throw new Error('تعذر تحديد حسابك لإجراء المكالمة.');
-                const sessionId=crypto?.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random()}`;
+                const sessionId=createAlwahaCallSessionId();
                 await this.createRoom(peerId,sessionId,this.conversationId);
                 const localAudio=document.getElementById('localAudio'),remoteAudio=document.getElementById('remoteAudio'),localVideo=document.getElementById('localVideo'),remoteVideo=document.getElementById('remoteVideo');
                 this.call=new VoiceCall({signaling:{send:payload=>this.sendRoom(payload)},localAudioEl:localAudio,remoteAudioEl:remoteAudio,localVideoEl:localVideo,remoteVideoEl:remoteVideo,mediaType:this.mediaType,onState:state=>this.handleCallState(state)});
@@ -7410,6 +7501,14 @@ function triggerAnimeAiConverterFilter() {
         window.alwahaSectionHistory = window.alwahaSectionHistory || [];
         window.alwahaModalHistory = window.alwahaModalHistory || [];
 
+        function openAlwahaHeroDiscovery() {
+            showSection('market-section', document.querySelector('.market-center'));
+            const search = document.getElementById('market-search-input');
+            if (search) window.setTimeout(() => {
+                try { search.focus({ preventScroll: true }); } catch { search.focus(); }
+            }, 180);
+        }
+
         function showSection(id, element, options = {}) {
             const current = document.querySelector('.app-section.active-section')?.id
                 || document.querySelector('.app-section[style*="display: block"]')?.id
@@ -7992,7 +8091,7 @@ function triggerAnimeAiConverterFilter() {
  const me=await requireAuthenticatedUser('سجّل الدخول أولًا لإرسال شكوى أو اقتراح.');if(!me)return;
  let modal=document.getElementById('alwaha-support-ticket-modal');
  if(!modal){modal=document.createElement('div');modal.id='alwaha-support-ticket-modal';modal.style.cssText='position:fixed;inset:0;z-index:2147483001;background:rgba(3,8,18,.94);display:flex;align-items:center;justify-content:center;padding:14px;';
- modal.innerHTML='<section role="dialog" aria-modal="true" style="width:min(100%,460px);max-height:90dvh;overflow:auto;background:#101827;border:1px solid #67e8f966;border-radius:18px;padding:18px;color:#fff;"><h2 style="color:#9befff">دعم الواحة</h2><p>أرسل مشكلة أو اقتراحًا. سيصل الطلب إلى لوحة الإدارة.</p><p style="font-size:12px;color:#a8bacd;">للتواصل العام: <a href=\"mailto:AlwahaPro.app@gmail.com\" style=\"color:#9befff;\">AlwahaPro.app@gmail.com</a>. لا ترسل كلمة المرور أو رموز التحقق.</p><label for="alwaha-support-category">نوع الطلب</label><select id="alwaha-support-category" style="width:100%;padding:11px;background:#081322;color:#fff"><option value="bug">خلل فني أو زر لا يعمل</option><option value="account">الحساب أو تسجيل الدخول</option><option value="performance">البطء أو استهلاك البيانات</option><option value="messaging">الرسائل والمحادثات</option><option value="calls">المكالمات والصوت</option><option value="marketplace">سوق الواحة</option><option value="suggestion">اقتراح تطوير</option><option value="other">أخرى</option></select><label for="alwaha-support-subject">عنوان مختصر</label><input id="alwaha-support-subject" maxlength="120" style="width:100%;padding:11px;background:#081322;color:#fff"><label for="alwaha-support-description">اشرح ما حدث</label><textarea id="alwaha-support-description" maxlength="2400" rows="5" style="width:100%;padding:11px;background:#081322;color:#fff"></textarea><p style="color:#ffd2a8;font-size:11px;line-height:1.8">لا تكتب كلمة المرور أو رمز التحقق أو بيانات الدفع أو محتوى محادثة خاصة. لا توجد مرفقات. بلاغات سلامة الأطفال تُرسل من زر «إبلاغ» على الحساب أو المحتوى.</p><button id="alwaha-support-submit" onclick="submitAlwahaSupportTicket()">إرسال الطلب</button><button onclick="loadMyAlwahaSupportTickets()">طلباتي السابقة</button><button onclick="closeAlwahaSupportTicket()">إغلاق</button><div id="alwaha-support-history" class="hidden"></div></section>';
+ modal.innerHTML='<section role="dialog" aria-modal="true" style="width:min(100%,460px);max-height:90dvh;overflow:auto;background:#101827;border:1px solid #67e8f966;border-radius:18px;padding:18px;color:#fff;"><h2 style="color:#9befff">دعم الواحة</h2><p>أرسل مشكلة أو اقتراحًا. سيصل الطلب إلى لوحة الإدارة.</p><p style="font-size:12px;color:#a8bacd;">للتواصل العام: <a href=\"mailto:AlwahaPro.app@gmail.com\" style=\"color:#9befff;\">AlwahaPro.app@gmail.com</a>. لا ترسل كلمة المرور أو رموز التحقق.</p><label for="alwaha-support-category">نوع الطلب</label><select id="alwaha-support-category" style="width:100%;padding:11px;background:#081322;color:#fff"><option value="bug">خلل فني أو زر لا يعمل</option><option value="account">الحساب أو تسجيل الدخول</option><option value="performance">البطء أو استهلاك البيانات</option><option value="messaging">الرسائل والمحادثات</option><option value="calls">المكالمات والصوت</option><option value="marketplace">سوق الواحة</option><option value="suggestion">اقتراح تطوير</option><option value="other">أخرى</option></select><label for="alwaha-support-subject">عنوان مختصر</label><input id="alwaha-support-subject" maxlength="120" style="width:100%;padding:11px;background:#081322;color:#fff"><label for="alwaha-support-description">اشرح ما حدث</label><textarea id="alwaha-support-description" maxlength="2400" rows="5" style="width:100%;padding:11px;background:#081322;color:#fff"></textarea><p style="color:#ffd2a8;font-size:11px;line-height:1.8">لا تكتب كلمة المرور أو رمز التحقق أو بيانات الدفع أو محتوى محادثة خاصة. لا توجد مرفقات. بلاغات سلامة الأطفال تُرسل من زر «إبلاغ» على الحساب أو المحتوى.</p><button type="button" id="alwaha-support-submit" onclick="submitAlwahaSupportTicket()">إرسال الطلب</button><button type="button" onclick="loadMyAlwahaSupportTickets()">طلباتي السابقة</button><button type="button" onclick="closeAlwahaSupportTicket()">إغلاق</button><div id="alwaha-support-history" class="hidden"></div></section>';
  modal.addEventListener('click',e=>{if(e.target===modal)closeAlwahaSupportTicket()});document.body.appendChild(modal)}
  modal.style.display='flex';document.body.classList.add('modal-active')
 }
@@ -8103,25 +8202,25 @@ async function openPublicUserProfile(targetId){
   }
   const name=([u.first_name||'',u.last_name||''].join(' ').trim()||'عضو في الواحة'),self=me.id===u.id;
   const interactionBlocked=!!(safetyStatus&&(safetyStatus.blockedByMe||safetyStatus.blockedMe));
-  let friendControl='<button class="btn-action" style="background:#a8ffd7;color:#102033;padding:9px 13px;border-radius:18px" onclick="requestFriendFromProfile(\''+escapeJs(u.id)+'\')"><i class="fa-solid fa-user-plus"></i> إضافة صديق</button>';
+  let friendControl='<button type="button" class="btn-action" style="background:#a8ffd7;color:#102033;padding:9px 13px;border-radius:18px" onclick="requestFriendFromProfile(\''+escapeJs(u.id)+'\')"><i class="fa-solid fa-user-plus"></i> إضافة صديق</button>';
   if(req?.status==='accepted')friendControl='<span style="color:#a8ffd7;font-size:12px;padding:8px">✓ صديقان</span>';
   else if(req?.status==='pending'&&req.requester_id===me.id)friendControl='<span style="color:#ffe7a3;font-size:11px;padding:8px">طلب الصداقة قيد الانتظار</span>';
-  else if(req?.status==='pending'&&req.target_id===me.id)friendControl='<button class="btn-action" style="background:#a8ffd7;color:#102033;padding:9px 13px;border-radius:18px" onclick="respondProfileFriendRequest(\''+escapeJs(req.id)+'\',\'accepted\',\''+escapeJs(u.id)+'\')">قبول الصداقة</button>';
+  else if(req?.status==='pending'&&req.target_id===me.id)friendControl='<button type="button" class="btn-action" style="background:#a8ffd7;color:#102033;padding:9px 13px;border-radius:18px" onclick="respondProfileFriendRequest(\''+escapeJs(req.id)+'\',\'accepted\',\''+escapeJs(u.id)+'\')">قبول الصداقة</button>';
   let modal=document.getElementById('alwaha-public-profile-modal');
   if(!modal){modal=document.createElement('div');modal.id='alwaha-public-profile-modal';modal.style.cssText='position:fixed;inset:0;z-index:99999998;background:rgba(3,8,18,.9);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:16px;';document.body.appendChild(modal)}
   const avatar=u.avatar_url||getDefaultAvatar(u.gender||''),joined=u.created_at?new Date(u.created_at).toLocaleDateString('ar-EG'):'غير متاح';
-  const followControl=self?'':'<button class="btn-action" style="background:'+(isFollowing?'#283849':'#8bf4ff')+';color:'+(isFollowing?'#fff':'#102033')+';padding:9px 13px;border-radius:18px" onclick="toggleUserFollow(\''+escapeJs(u.id)+'\')"><i class="fa-solid '+(isFollowing?'fa-user-check':'fa-user-plus')+'"></i> '+(isFollowing?'إلغاء المتابعة':'متابعة')+'</button>';
-  const messageControl=self?'':'<button class="btn-action" style="background:rgba(255,255,255,.08);color:#fff;padding:9px 13px;border:1px solid #8bf4ff55;border-radius:18px" onclick="closePublicUserProfile();openTargetUserDirectChat(\''+escapeJs(name)+'\',\'\',\''+escapeJs(u.id)+'\')"><i class="fa-solid fa-paper-plane"></i> مراسلة</button>';
+  const followControl=self?'':'<button type="button" class="btn-action" style="background:'+(isFollowing?'#283849':'#8bf4ff')+';color:'+(isFollowing?'#fff':'#102033')+';padding:9px 13px;border-radius:18px" onclick="toggleUserFollow(\''+escapeJs(u.id)+'\')"><i class="fa-solid '+(isFollowing?'fa-user-check':'fa-user-plus')+'"></i> '+(isFollowing?'إلغاء المتابعة':'متابعة')+'</button>';
+  const messageControl=self?'':'<button type="button" class="btn-action" style="background:rgba(255,255,255,.08);color:#fff;padding:9px 13px;border:1px solid #8bf4ff55;border-radius:18px" onclick="closePublicUserProfile();openTargetUserDirectChat(\''+escapeJs(name)+'\',\'\',\''+escapeJs(u.id)+'\')"><i class="fa-solid fa-paper-plane"></i> مراسلة</button>';
   const safeFriend=self||offlineView||interactionBlocked||!safetyReady?'':friendControl;
   const safeFollow=self||offlineView||interactionBlocked||!safetyReady?'':followControl;
   const safeMessage=self||interactionBlocked||(!safetyReady&&!paired)?(offlineView?'<span style="color:#ffd88b;font-size:10px;">يلزم توثيق الجهاز لبدء مراسلة محلية</span>':''):messageControl;
   const blockControl=self||offlineView||!safetyReady?'':safetyStatus.blockedByMe
-    ?'<button class="btn-action" style="background:#30465b;color:#fff;padding:9px 13px;border-radius:18px" onclick="setAlwahaUserBlock(\''+escapeJs(u.id)+'\',false)">إلغاء الحظر</button>'
+    ?'<button type="button" class="btn-action" style="background:#30465b;color:#fff;padding:9px 13px;border-radius:18px" onclick="setAlwahaUserBlock(\''+escapeJs(u.id)+'\',false)">إلغاء الحظر</button>'
     :safetyStatus.blockedMe?'<span style="color:#ffbf9f;font-size:11px;padding:8px">هذا العضو حظرك</span>'
-    :'<button class="btn-action" style="background:#4c1524;color:#fecdd3;padding:9px 13px;border-radius:18px" onclick="setAlwahaUserBlock(\''+escapeJs(u.id)+'\',true)">حظر</button>';
-  const reportControl=self||offlineView?'':'<button class="btn-action" style="background:#26364f;color:#fff;padding:9px 13px;border-radius:18px" onclick="reportAlwahaContent(\'user\',\''+escapeJs(u.id)+'\')"><i class="fa-solid fa-flag"></i> إبلاغ</button>';
+    :'<button type="button" class="btn-action" style="background:#4c1524;color:#fecdd3;padding:9px 13px;border-radius:18px" onclick="setAlwahaUserBlock(\''+escapeJs(u.id)+'\',true)">حظر</button>';
+  const reportControl=self||offlineView?'':'<button type="button" class="btn-action" style="background:#26364f;color:#fff;padding:9px 13px;border-radius:18px" onclick="reportAlwahaContent(\'user\',\''+escapeJs(u.id)+'\')"><i class="fa-solid fa-flag"></i> إبلاغ</button>';
   const offlineNote=offlineView?'<div role="status" style="margin-top:12px;padding:8px;border-radius:9px;background:#ffffff08;color:#ffd88b;font-size:9px;line-height:1.7;">نسخة ملف محفوظة محليًا ومشفّرة. إجراءات الصداقة والمتابعة والحظر والبلاغات تحتاج اتصالاً؛ المراسلة المحلية متاحة للأجهزة الموثّقة فقط.</div>':'';
-  modal.innerHTML='<div role="dialog" aria-modal="true" style="width:min(100%,410px);max-height:88vh;overflow:auto;background:#101827;border:1px solid #8bf4ff66;border-radius:22px;padding:22px;text-align:center;box-shadow:0 20px 70px #0009"><button class="btn-action" style="float:left;background:transparent;color:#fff;font-size:23px" onclick="closePublicUserProfile()" aria-label="إغلاق">×</button><img src="'+escapeHtml(avatar)+'" alt="الصورة الشخصية" style="width:94px;height:94px;border-radius:50%;object-fit:cover;border:2px solid #8bf4ff;margin:8px auto 12px;display:block"><h2 style="color:#fff;font-size:20px;margin:6px 0">'+escapeHtml(name)+(u.is_verified?' <i class="fa-solid fa-circle-check" style="color:#8bf4ff" aria-label="موثق"></i>':'')+'</h2><div style="font-size:11px;color:#9fb1c6;margin:8px 0">@'+escapeHtml(u.username||'member')+'</div><div style="font-size:11px;color:#9fb1c6;margin:8px 0 18px">عضو في الواحة منذ '+escapeHtml(joined)+'</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0">'+safeFollow+safeFriend+safeMessage+blockControl+reportControl+'</div>'+offlineNote+'<div style="font-size:10px;color:#75879d;margin-top:16px">بيانات التواصل الشخصية لا تظهر هنا.</div></div>';
+  modal.innerHTML='<div role="dialog" aria-modal="true" style="width:min(100%,410px);max-height:88vh;overflow:auto;background:#101827;border:1px solid #8bf4ff66;border-radius:22px;padding:22px;text-align:center;box-shadow:0 20px 70px #0009"><button type="button" class="btn-action" style="float:left;background:transparent;color:#fff;font-size:23px" onclick="closePublicUserProfile()" aria-label="إغلاق">×</button><img src="'+escapeHtml(avatar)+'" alt="الصورة الشخصية" style="width:94px;height:94px;border-radius:50%;object-fit:cover;border:2px solid #8bf4ff;margin:8px auto 12px;display:block"><h2 style="color:#fff;font-size:20px;margin:6px 0">'+escapeHtml(name)+(u.is_verified?' <i class="fa-solid fa-circle-check" style="color:#8bf4ff" aria-label="موثق"></i>':'')+'</h2><div style="font-size:11px;color:#9fb1c6;margin:8px 0">@'+escapeHtml(u.username||'member')+'</div><div style="font-size:11px;color:#9fb1c6;margin:8px 0 18px">عضو في الواحة منذ '+escapeHtml(joined)+'</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0">'+safeFollow+safeFriend+safeMessage+blockControl+reportControl+'</div>'+offlineNote+'<div style="font-size:10px;color:#75879d;margin-top:16px">بيانات التواصل الشخصية لا تظهر هنا.</div></div>';
   modal.style.display='flex';document.body.classList.add('modal-active');
 }
 function closePublicUserProfile(){const modal=document.getElementById('alwaha-public-profile-modal');if(modal)modal.style.display='none';document.body.classList.remove('modal-active');}

@@ -230,6 +230,9 @@ if (!html.includes('waitForIceGathering(timeoutMs = 10000)') || !html.includes('
 if (!html.includes("supabaseClient.rpc('can_review_marketplace_product'")) fail('Marketplace buyer eligibility must be checked by the privacy-safe RPC.');
 
 
+const themePacks = read('alwaha-theme-packs.js');
+const themePackInstallAudit = read('scripts/theme-pack-install-audit.mjs');
+const homeVisualAudit = read('scripts/home-visual-audit.mjs');
 const approvedThemes=[...html.matchAll(/data-theme-choice="([^"]+)"/g)].map(m=>m[1]);
 if(approvedThemes.length<3||new Set(approvedThemes).size!==approvedThemes.length||!['default','oasis','abyss'].every(x=>approvedThemes.includes(x))||!html.includes('window.registerAlwahaTheme')||!html.includes('window.AlwahaThemeRegistry'))fail('Baseline themes must remain and the registry must allow additional unique themes.');
 if(!themeCss.includes('--wa-accent')||!themeCss.includes('body[data-alwaha-theme="oasis"] #alwaha-theme-backdrop')||!themeCss.includes('body[data-alwaha-theme="abyss"] #alwaha-theme-backdrop')||!html.includes('alwaha-theme-backdrop'))fail('Integrated premium theme palettes/backdrop are incomplete.');
@@ -266,7 +269,15 @@ if(!workflow.includes('npm run audit:profile') || pkg.scripts?.['audit:profile']
 if(!profileSecurityMigration.includes('DROP POLICY IF EXISTS users_delete_own') || !profileSecurityMigration.includes('REVOKE DELETE ON TABLE public.users') || !profileSecurityMigration.includes('REVOKE UPDATE (hide_email,hide_phone)') || !profileSecurityMigration.includes("status = 'pending'") || !profileSecurityMigration.includes('reviewed_by IS NULL')) fail('Profile account and verification insert hardening migration is incomplete.');
 if(!profileSecurityTest.includes('has_table_privilege') || !profileSecurityTest.includes('has_column_privilege') || !sharedCiBootstrap.includes('CREATE TABLE public.users') || !profileSecurityFixture.includes('CREATE TABLE public.verification_requests')) fail('Profile security SQL regression fixture or assertions are missing.');
 if(!read('scripts/ci-validate-supabase-sql.sh').includes('20261110001000_profile_account_security_hardening.sql') || !read('scripts/ci-validate-supabase-sql.sh').includes('profile-security-ci-bootstrap.sql')) fail('Profile security migration is not covered by disposable PostgreSQL CI.');
-if(!workflow.includes('npm run audit:themes') || pkg.scripts?.['audit:themes']!=='node scripts/theme-runtime-test.mjs') fail('Theme runtime audit is not wired into release CI.');
+if(!workflow.includes('npm run audit:themes') ||
+   pkg.scripts?.['audit:themes']!=='node scripts/theme-runtime-test.mjs && node scripts/theme-pack-install-audit.mjs' ||
+   !workflow.includes('npm run audit:home') ||
+   pkg.scripts?.['audit:home']!=='node scripts/home-section-acceptance.mjs && node scripts/home-visual-audit.mjs' ||
+   !themePackInstallAudit.includes('THEME_PACK_INSTALL_AUDIT=') ||
+   !homeVisualAudit.includes('HOME_VISUAL_AUDIT=') ||
+   !themePacks.includes("DB_NAME = 'alwaha-theme-packs-v1'") ||
+   !themePacks.includes('indexedDB.open(DB_NAME, DB_VERSION)') ||
+   !versionedScript('alwaha-theme-packs.js')) fail('Offline theme-pack install/restore or home visual acceptance is not wired into release CI.');
 if(!workflow.includes('npm run audit:field-repair') || pkg.scripts?.['audit:field-repair']!=='node scripts/field-repair-audit.mjs') fail('Field repair regression audit is not wired into release CI.');
 if(!fs.existsSync('scripts/adaptive-video-quality-runtime-test.mjs') || !workflow.includes('npm run audit:adaptive-video-quality') || pkg.scripts?.['audit:adaptive-video-quality']!=='node scripts/adaptive-video-quality-runtime-test.mjs') fail('Adaptive video quality feedback regression audit is missing or not wired into release CI.');
 if(!workflow.includes('npm audit --audit-level=high')) fail('Dependency vulnerability audit is not wired into release CI.');
@@ -299,6 +310,7 @@ const androidArtifactUpload=buildWorkflowSection.slice(buildWorkflowSection.inde
 if(!workflow.includes("  pull_request:\n    branches:\n      - main")||buildWorkflowSection.includes('Verify published distribution assets')||!androidArtifactUpload.includes("if: github.ref == 'refs/heads/main'")||!publishReleaseSection.includes('curl --fail --location --silent --show-error')||!verifyWebHeader.includes('- security-history-scan')||verifyWebHeader.includes('if: github.ref ==')||!verifyWebSection.includes('Verify public website links to the distribution release list')||!verifyWebSection.includes('Build final web application')||!verifyWebSection.includes('dist/')||verifyWebSection.includes('uses: actions/upload-artifact@'))fail('Distribution migration CI must validate PRs without exposing Android/web build artifacts; main-only publication stays separately gated.');
 
 if(!read('scripts/ci-validate-supabase-sql.sh').includes('20261121042759_alwaha_mesh_public_keys.sql')||!read('scripts/ci-validate-supabase-sql.sh').includes('supabase/tests/20261121042759_alwaha_mesh_public_keys.sql'))fail('Alwaha Mesh public-key directory migration and regression are not included in disposable PostgreSQL CI.');
+if(!sqlCi.includes('20261217181014_user_presence_postgrest_upsert_privileges.sql')||!sqlCi.includes('supabase/tests/20261217181014_user_presence_postgrest_upsert_privileges.sql'))fail('PostgREST user-presence upsert grant migration and RLS regression are missing from disposable PostgreSQL CI.');
 const supportTicketIndexMigration=read('supabase/migrations/20261118050000_support_tickets_assigned_to_index.sql');
 const supportTicketIndexTest=read('supabase/tests/20261118050000_support_tickets_assigned_to_index.sql');
 if(!supportTicketIndexMigration.includes('ON public.support_tickets (assigned_to)')||!supportTicketIndexTest.includes('support_tickets_assigned_to_idx')||!sqlCi.includes('20261118050000_support_tickets_assigned_to_index.sql'))fail('Support-ticket assignment index or its SQL regression test is missing from release CI.');

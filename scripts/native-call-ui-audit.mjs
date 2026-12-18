@@ -20,6 +20,7 @@ const checks=[
  ['caller and callee have bounded no-answer timers',html.includes('scheduleCallTimeout(this.sessionId,35000)')&&html.includes('scheduleCallTimeout(payload.sessionId,30000,payload)')],
  ['market call results use a separate market inbox channel and result event',html.includes('webrtc-market-call-result')&&html.includes('market-call-inbox-')&&html.includes('const market=mode')],
  ['busy, no-answer and unavailable outcomes preserve market routing',html.includes("'busy',payload.mode==='market'?'market':'online'")&&html.includes("'no-answer',this.mode")&&html.includes("'unavailable','market'")],
+ ['persistent call session IDs are valid UUID v4 on older WebViews',html.includes('function createAlwahaCallSessionId()')&&html.includes('cryptoApi?.getRandomValues')&&html.includes('const sessionId=createAlwahaCallSessionId();')],
  ['call results validate recipient, peer and session identity',html.includes('payload.to!==this.myId||payload.from!==this.peerId')&&html.includes('payload.sessionId!==this.sessionId')],
  ['market/friend call signaling has an executable VM regression test',fs.existsSync('scripts/call-signaling-runtime-test.mjs')&&fs.readFileSync('package.json','utf8').includes('call-signaling-runtime-test.mjs')],
  ['local voice/video WebRTC disables public STUN/TURN and uses host ICE only',html.includes("this.signaling?.localOnly ? { iceServers: [], iceCandidatePoolSize: 0 }")],

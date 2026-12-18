@@ -4,7 +4,7 @@ const read=(file)=>{if(!fs.existsSync(file))throw new Error('Missing UI source: 
 const sourceFiles=[
   'index.html','production-polish.js','compatibility.js','games.js',
   'alwaha-experience.js','alwaha-modal-shell.js','alwaha-kids-room.js',
-  'alwaha-local-vault.js','alwaha-smart-assistant.js','alwaha-profile-editor.js',
+  'alwaha-local-vault.js','alwaha-smart-assistant.js','alwaha-profile-editor.js','alwaha-theme-packs.js',
   'scripts/native-back-handler.mjs'
 ];
 const sources=new Map(sourceFiles.map(file=>[file,read(file)]));
@@ -46,7 +46,7 @@ const buttons=[...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button\s*>/gi)].map((
     }
     return '';
   };
-  const onclick=attr('onclick'),type=attr('type')||'button';
+  const onclick=attr('onclick'),explicitType=attr('type'),type=explicitType||'button';
   const label=attr('aria-label')||attr('title')||full
     .replace(/<script[\s\S]*?<\/script>/gi,' ')
     .replace(/<style[\s\S]*?<\/style>/gi,' ')
@@ -54,13 +54,14 @@ const buttons=[...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button\s*>/gi)].map((
     .replace(/&nbsp;|&#160;/gi,' ').replace(/&times;/gi,'×')
     .replace(/\s+/g,' ').trim();
   const line=html.slice(0,m.index).split('\n').length;
-  return {index:index+1,full,open,id:attr('id'),type,onclick,label,line};
+  return {index:index+1,full,open,id:attr('id'),type,explicitType,onclick,label,line};
 });
 const failures=[];
 let inlineCount=0,formCount=0,boundCount=0;
 const need=(condition,message)=>{if(!condition)failures.push(message);};
 
 for(const b of buttons){
+  need(['button','submit'].includes(String(b.explicitType||'').toLowerCase()),'Button #'+b.index+' at line '+b.line+' must declare an explicit type="button" or type="submit".');
   need(!!b.label,'Button #'+b.index+' at line '+b.line+' has no accessible name (id='+b.id+').');
   if(b.onclick){
     inlineCount++;
@@ -116,6 +117,19 @@ for(const b of buttons){
     else if(b.id==='alwaha-free-network-toggle')need(html.includes("byId('alwaha-free-network-toggle').addEventListener('click',async()=>")&&html.includes('await toggleAlwahaLocalChatMode()'),'Free network manager start/stop action must route through the existing lifecycle handler.');
     else if(b.id==='alwaha-free-network-refresh')need(html.includes("byId('alwaha-free-network-refresh').addEventListener('click',()=>{void refresh();})"),'Free network manager refresh action must be bound.');
     else if(b.id==='alwaha-free-network-consent')need(html.includes("byId('alwaha-free-network-consent').addEventListener('click',async()=>")&&html.includes('await openAlwahaMeshBridgeConsentSettings()'),'Free network manager consent action must route through the existing consent flow.');
+    else if(text.includes('data-theme-pack-action='))need(
+      sources.get('alwaha-theme-packs.js').includes("closest?.('[data-theme-pack-action]')") &&
+      sources.get('alwaha-theme-packs.js').includes('void activateFromPicker(action.dataset.themePackAction)') &&
+      html.includes('alwaha-theme-packs.js?v=3.0.4-offline-theme-packs-20261218'),
+      'Theme install/apply button must route through the bundled theme-pack manager.');
+    else if(text.includes('data-theme-pack-remove='))need(
+      sources.get('alwaha-theme-packs.js').includes("closest?.('[data-theme-pack-remove]')") &&
+      sources.get('alwaha-theme-packs.js').includes('void removePack(remove.dataset.themePackRemove)'),
+      'Theme removal button must route through the local pack deletion handler.');
+    else if(text.includes('data-season-file='))need(
+      sources.get('alwaha-theme-packs.js').includes("closest?.('[data-season-file]')") &&
+      sources.get('alwaha-theme-packs.js').includes('void previewSeason(season.dataset.seasonFile)'),
+      'Season card must route through the locally stored wallpaper preview handler.');
     else need(false,'Unclassified button without inline handler: #'+b.index+' at line '+b.line+' id='+b.id+'.');
   }
 }
@@ -127,6 +141,39 @@ for(const m of eventAttributes){
     if(!ignored.has(name))need(definitions.has(name),'Inline event refers to undefined handler '+name+': '+expr.slice(0,120));
   }
 }
+
+const profileMenuRoutes=['sub-prof-register','sub-prof-login','sub-prof-recovery','sub-prof-password-change','sub-prof-privacy','sub-prof-verify','sub-prof-settings'];
+const mainButtonTags=[...html.matchAll(/<button\b[^>]*>/gi)].map(m=>m[0]);
+for(const view of profileMenuRoutes){
+  const action='onclick="openSubProfileView(\''+view+'\')"';
+  const nativeButton=mainButtonTags.some(tag=>tag.includes(action)&&/\btype="button"/i.test(tag));
+  const legacyDiv=[...html.matchAll(/<div\b[^>]*>/gi)].some(m=>m[0].includes(action));
+  need(nativeButton,'Profile navigation '+view+' must use a native button.');
+  need(!legacyDiv,'Profile navigation '+view+' must not remain a clickable div.');
+}
+need(html.includes('role="button" tabindex="0"')&&html.includes('onkeydown="activateDirectConversationRow(event)"')&&html.includes('function activateDirectConversationRow(event)')&&html.includes("if(key!=='Enter'&&key!==' ')")&&html.includes('event.currentTarget?.click()'),
+  'Online direct-conversation rows must support Enter and Space keyboard activation through a named handler.');
+
+const adminHtml=read('admin-app/index.html');
+const adminButtons=[...adminHtml.matchAll(/<button\b[^>]*>/gi)].map(m=>m[0]);
+const invalidAdminTypes=adminButtons.filter(tag=>{
+  const match=tag.match(/\btype\s*=\s*["']([^"']+)["']/i);
+  return !match||!['button','submit'].includes(match[1].toLowerCase());
+});
+need(adminButtons.length>=40,'Admin button inventory unexpectedly shrank; review its parser.');
+need(invalidAdminTypes.length===0,'Every admin dashboard button must explicitly declare type="button" or type="submit".');
+const adminDirectIds=['logout','refreshRequests','refreshReports','loadMoreReports','refreshSupport','loadMoreSupport','refreshUsers','refreshDevelopment','exportAuditCsv','refreshAudit','loadMoreAudit','purgeTestMedia','downloadManagementBackup','reloadManagementConfig','saveManagementVisualConfig','formatManagementConfig','saveManagementConfig','saveStaffRole'];
+for(const id of adminDirectIds)
+  need(adminHtml.includes("$('"+id+"').addEventListener('click'"),'Admin button #'+id+' must have an explicit click listener.');
+need(adminHtml.includes("$('loginForm').addEventListener('submit'")&&adminHtml.includes("$('developmentTaskForm').addEventListener('submit'"),
+  'Admin login and development forms must retain explicit submit handlers.');
+need(adminHtml.includes("document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click'"),
+  'Admin navigation tabs must use a delegated tab route.');
+for(const [host,selector] of [['supportList','data-ticket-action'],['developmentTaskList','data-task-status'],['usersList','data-user-execute'],['reportsList','data-report-id'],['requestsList','data-id']]){
+  need(adminHtml.includes("$('"+host+"').addEventListener('click'")&&adminHtml.includes(selector),
+    'Admin dynamic action '+selector+' must have a delegated handler on '+host+'.');
+}
+
 need(buttons.length>=200,'Static button inventory unexpectedly shrank below 200; review parser or source changes.');
 need(inlineCount+formCount+boundCount===buttons.length,'Button route categories do not sum to the complete inventory.');
 if(failures.length){
@@ -134,7 +181,9 @@ if(failures.length){
   console.error('BUTTON_ROUTE_INVENTORY=FAIL ('+failures.length+' failures; '+buttons.length+' buttons)');
   process.exit(1);
 }
-console.log('PASS: every static button has an accessible name.');
+console.log('PASS: every static button has an accessible name and explicit type.');
+console.log('PASS: profile navigation and conversation rows are keyboard-accessible.');
+console.log('PASS: admin buttons have explicit types and direct/delegated routes ('+adminButtons.length+' controls).');
 console.log('PASS: every inline button handler resolves to a declared function.');
 console.log('PASS: every form submit button maps to its owning form submit handler.');
 console.log('PASS: all non-inline call, assistant, consent, radio, video and marketplace controls have explicit event bindings.');
