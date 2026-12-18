@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 ../scripts/gradle-maven-mirror-runtime-test.py
-      - name: Configure Google-hosted Maven Central mirror
+      - name: Configure alternate official Maven Central HTTPS endpoint
         working-directory: admin-app
         run: |
           set -euo pipefail
