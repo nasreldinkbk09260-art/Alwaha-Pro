@@ -14,7 +14,7 @@ const checks = [];
 const check = (name, condition) => checks.push([name, Boolean(condition)]);
 
 const optionalThemes = ['glow', 'oasis', 'abyss'];
-const wallpaperFiles = ['theme-glow.svg','theme-oasis.svg','theme-abyss.svg'];
+const wallpaperFiles = ['theme-glow.webp','theme-oasis.webp','theme-abyss.webp'];
 const sceneryFiles = [
   'bg-nebula.webp','bg-aurora.webp','bg-underwater.webp',
   'bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp'
@@ -36,10 +36,13 @@ check('default selection returns to original UI without downloading',
   packs.includes("window.changeAppTheme('default', false)") &&
   packs.includes("await applyWallpaper('default')"));
 
-check('each optional theme has a valid local SVG wallpaper and all three are registered',
-  wallpaperFiles.every(file => fs.existsSync('assets/themes/' + file) &&
-    read('assets/themes/' + file).startsWith('<svg')) &&
-  optionalThemes.every(id => packs.includes("primary: 'theme-" + id + ".svg'")));
+check('each optional theme has a valid local WebP wallpaper and all three are registered',
+  wallpaperFiles.every(file => {
+    const bytes = fs.readFileSync('assets/themes/' + file);
+    return bytes.length > 1000 && bytes.subarray(0,4).toString('ascii') === 'RIFF' &&
+      bytes.subarray(8,12).toString('ascii') === 'WEBP';
+  }) &&
+  optionalThemes.every(id => packs.includes("primary: 'theme-" + id + ".webp'")));
 
 check('optional SVG wallpapers are excluded from automatic install precache',
   wallpaperFiles.every(file => !serviceWorker.includes(file)) &&
