@@ -245,7 +245,7 @@ if (!gradleMirrorRuntimeTest.includes('GRADLE_MAVEN_CENTRAL_ENDPOINT_TEST=PASS')
     !pagesWorkflow.includes('--max-workers=2') ||
     !adminBuildWorkflow.includes('--max-workers=2') ||
     !pagesWorkflow.includes('for attempt in 1 2 3') ||
-    !adminBuildWorkflow.includes('for attempt in 1 2 3')) fail('Android and admin Gradle builds must use a alternate official Maven Central endpoint, canonical fallback, bounded workers, and bounded retries.');
+    !adminBuildWorkflow.includes('for attempt in 1 2 3')) fail('Android and admin Gradle builds must use an alternate official Maven Central endpoint, canonical fallback, bounded workers, and bounded retries.');
 const themePackInstallAudit = read('scripts/theme-pack-install-audit.mjs');
 const homeVisualAudit = read('scripts/home-visual-audit.mjs');
 const approvedThemes=[...html.matchAll(/data-theme-choice="([^"]+)"/g)].map(m=>m[1]);
