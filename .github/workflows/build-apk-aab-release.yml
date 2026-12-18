@@ -559,7 +559,7 @@ jobs:
           ALWAHA_PUSH_BACKEND_READY: ${{ secrets.ALWAHA_PUSH_BACKEND_READY }}
         run: |
           set -euo pipefail
-          if [[ -n "${GOOGLE_SERVICES_JSON:-}" && "${ALWAHA_PUSH_BACKEND_READY:-}" == "true" ]]; then && "${ALWAHA_PUSH_BACKEND_READY:-}" == "true" ]]; then
+          if [[ -n "${GOOGLE_SERVICES_JSON:-}" && "${ALWAHA_PUSH_BACKEND_READY:-}" == "true" ]]; then
             GOOGLE_SERVICES_JSON="$GOOGLE_SERVICES_JSON" python3 <<'PY'
           import json, os
           from pathlib import Path
