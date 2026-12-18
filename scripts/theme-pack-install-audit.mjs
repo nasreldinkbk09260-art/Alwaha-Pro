@@ -30,7 +30,7 @@ check('built-in default is always selectable and has a return button',
 check('only the three optional themes are downloadable packs',
   optionalThemes.every(id => packs.includes(id + ': {')) &&
   !/\bdefault\s*:\s*\{/.test(packs) &&
-  optionalThemes.every(id => html.includes('data-theme-pack-action="' + id + '"')));
+  optionalThemes.every(id => html.includes('data-theme-pack-download="' + id + '"')));
 
 check('default selection returns to original UI without downloading',
   packs.includes("if (id === 'default')") &&
@@ -140,9 +140,9 @@ check('the built-in default retains its original five home shortcuts and hides o
   refCss.includes('body:not([data-alwaha-theme="glow"]):not([data-alwaha-theme="oasis"]):not([data-alwaha-theme="abyss"]) #alwaha-home-theme-promo'));
 
 check('reference layouts and pack manager are required by app and web build',
-  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v4') &&
+  html.includes('alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v5') &&
   html.includes('alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2') &&
-  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v4'") &&
+  serviceWorker.includes("'./alwaha-theme-reference-layouts.css?v=3.0.4-four-world-layouts-20261218-v5'") &&
   serviceWorker.includes("'./alwaha-theme-reference-layouts.js?v=3.0.4-four-world-layouts-20261218-v2'") &&
   build.includes("'alwaha-theme-reference-layouts.css'") &&
   build.includes("'alwaha-theme-reference-layouts.js'"));
