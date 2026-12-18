@@ -39,7 +39,7 @@
 
     document.querySelectorAll('[data-theme-choice]').forEach(button => {
       const selected = button.dataset.themeChoice === id;
-      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      if (button.getAttribute('aria-pressed') !== (selected ? 'true' : 'false')) button.setAttribute('aria-pressed', selected ? 'true' : 'false');
       const state = button.querySelector('.theme-choice-state');
       if (state && button.dataset.themeChoice === 'default') state.textContent = selected ? 'المظهر النشط' : 'متاح دائماً';
     });
@@ -66,16 +66,17 @@
     if (typeof window.showSection === 'function') {
       window.showSection('chat-section', document.querySelector('.chat'));
     }
-    const lobby = document.getElementById('chat-main-lobby-wrapper');
-    const allUsers = document.getElementById('all-users-tab');
-    const recent = document.getElementById('recent-tab');
-    const friends = document.getElementById('friends-tab');
-    if (lobby) lobby.style.display = 'none';
-    if (recent) recent.style.display = 'none';
-    if (friends) friends.style.display = 'none';
-    if (allUsers) {
-      allUsers.style.display = 'block';
-      allUsers.classList.add('active');
+    if (typeof window.expandChatSubWindow === 'function') {
+      window.expandChatSubWindow('all-users');
+    } else {
+      const lobby = document.getElementById('chat-main-lobby-wrapper');
+      const allUsers = document.getElementById('all-users-tab');
+      const recent = document.getElementById('recent-tab');
+      const friends = document.getElementById('friends-tab');
+      if (lobby) lobby.style.display = 'none';
+      if (recent) recent.style.display = 'none';
+      if (friends) friends.style.display = 'none';
+      if (allUsers) allUsers.style.display = 'block';
     }
     const field = document.getElementById('chat-search-users-input');
     if (field) {
@@ -131,6 +132,9 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleSync(); });
   document.addEventListener('DOMContentLoaded', sync, { once: true });
   if (document.readyState !== 'loading') sync();
-  const observer = new MutationObserver(scheduleSync);
-  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'aria-hidden'] });
+  const badgeObserverTarget = document.getElementById('notification-badge-nav');
+  if (badgeObserverTarget && typeof MutationObserver === 'function') {
+    const observer = new MutationObserver(scheduleSync);
+    observer.observe(badgeObserverTarget, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+  }
 })();
