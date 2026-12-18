@@ -13,12 +13,11 @@ const pkg = JSON.parse(read('package.json'));
 const checks = [];
 const check = (name, condition) => checks.push([name, Boolean(condition)]);
 
-const optionalThemes = ['glow', 'oasis', 'abyss'];
-const wallpaperFiles = ['theme-glow.webp','theme-oasis.webp','theme-abyss.webp'];
-const heroFiles = ['theme-glow-hero.webp','theme-oasis-hero.webp','theme-abyss-hero.webp'];
+const optionalThemes = ['glow'];
+const wallpaperFiles = ['theme-glow.webp'];
+const heroFiles = ['theme-glow-hero.webp'];
 const sceneryFiles = [
-  'bg-nebula.webp','bg-aurora.webp','bg-underwater.webp',
-  'bg-spring.webp','bg-summer.webp','bg-autumn.webp','bg-winter.webp'
+  'bg-nebula.webp','bg-aurora.webp','bg-underwater.webp','bg-moonlit.webp'
 ];
 
 check('built-in default is always selectable and has a return button',
@@ -27,7 +26,7 @@ check('built-in default is always selectable and has a return button',
   html.includes('العودة إلى الافتراضي') &&
   !html.includes('data-theme-pack-action="default"'));
 
-check('only the three optional themes are downloadable packs',
+check('only Jannat is a downloadable add-on beside the built-in default',
   optionalThemes.every(id => packs.includes(id + ': {')) &&
   !/\bdefault\s*:\s*\{/.test(packs) &&
   optionalThemes.every(id => html.includes('data-theme-pack-download="' + id + '"')));
@@ -37,7 +36,7 @@ check('default selection returns to original UI without downloading',
   packs.includes("window.changeAppTheme('default', false)") &&
   packs.includes("await applyWallpaper('default')"));
 
-check('each optional theme has a valid local WebP wallpaper and all three are registered',
+check('Jannat has one valid detailed local WebP wallpaper and is registered',
   wallpaperFiles.every(file => {
     const bytes = fs.readFileSync('assets/themes/' + file);
     return bytes.length > 1000 && bytes.subarray(0,4).toString('ascii') === 'RIFF' &&
@@ -45,7 +44,7 @@ check('each optional theme has a valid local WebP wallpaper and all three are re
   }) &&
   optionalThemes.every(id => packs.includes("primary: 'theme-" + id + ".webp'")));
 
-check('each optional theme includes its matching local hero banner and visual preview slot',
+check('Jannat includes its matching local hero banner and visual preview slot',
   heroFiles.every(file => {
     const bytes = fs.readFileSync('assets/themes/' + file);
     return bytes.length > 1000 && bytes.subarray(0,4).toString('ascii') === 'RIFF' &&
@@ -81,11 +80,10 @@ check('downloads validate MIME type and bounded file and pack size',
   packs.includes("!/^image\\//i.test(blob.type || '')") &&
   packs.includes('totalBytes > MAX_PACK_BYTES'));
 
-check('all seasonal and scenery images exist and remain offline-capable',
-  sceneryFiles.every(file => fs.existsSync('assets/backgrounds/' + file) &&
-    serviceWorker.includes("'./assets/backgrounds/" + file + "'")));
+check('all Jannat scenery files exist, are bundled, and are included in the local download pack',
+  sceneryFiles.every(file => fs.existsSync('assets/backgrounds/' + file) && packs.includes(file)));
 
-check('each theme has a distinct full-app layout with matching locally downloaded hero and story styling',
+check('Jannat has a full-app layout with matching locally downloaded hero and story styling',
   optionalThemes.every(id => refCss.includes('body[data-alwaha-theme="' + id + '"]')) &&
   refCss.includes('--wa-theme-hero-image') &&
   refCss.includes('season-waterfall') &&
@@ -131,7 +129,7 @@ check('theme manager never touches Supabase or user records',
   !packs.includes('service_role') &&
   !packs.includes('market_transactions'));
 
-check('the built-in default retains its original five home shortcuts and hides only optional dashboard extras',
+check('the built-in default retains its original five home shortcuts and its original home presentation',
   !refCss.includes('body:not([data-alwaha-theme]) .bottom-nav-bar') &&
   !refCss.includes('body:not([data-alwaha-theme]) .alwaha-home-header') &&
   !refCss.includes('body:not([data-alwaha-theme]) #home-section .alwaha-home-feature-grid') &&
