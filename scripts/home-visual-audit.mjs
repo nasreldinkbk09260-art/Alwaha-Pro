@@ -51,6 +51,11 @@ check('home theme design has responsive layouts for narrow and wide Android scre
   css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'));
 check('theme design applies real visual language to cards, inputs, controls and navigation',
   css.includes('body[data-alwaha-theme] .app-section') &&
+  css.includes('body:not([data-alwaha-theme]) .app-section') &&
+  css.includes('body:not([data-alwaha-theme]) .bottom-nav-bar') &&
+  css.includes('body:not([data-alwaha-theme]) input:not([type=checkbox])') &&
+  css.includes('body:not([data-alwaha-theme]) .market-center') &&
+  css.includes('body:not([data-alwaha-theme]) #voice-call-modal') &&
   css.includes('.bottom-nav-bar:not(.alwaha-nav-floating)') &&
   css.includes('body[data-alwaha-theme] input:not([type=checkbox])') &&
   css.includes('.alwaha-home-feature') && css.includes('#alwaha-home-composer'));
