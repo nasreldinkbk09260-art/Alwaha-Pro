@@ -317,3 +317,25 @@ body:not([data-alwaha-theme]) .alwaha-home-theme-card.theme-oasis{
 body:not([data-alwaha-theme]) .alwaha-home-theme-card.theme-abyss{
  background:linear-gradient(145deg,rgba(12,83,168,.83),rgba(34,27,112,.91)),url('./assets/backgrounds/bg-underwater.webp') center/cover!important;
 }
+
+
+/* Each optional SVG wallpaper is a real device-local image, not a flattened app screenshot. */
+body[data-alwaha-theme="glow"] .alwaha-home-hero{
+ background-image:linear-gradient(90deg,rgba(3,8,34,.10),rgba(4,11,42,.52)),var(--wa-theme-hero-image,url('./assets/backgrounds/bg-nebula.webp'))!important;
+ background-size:cover,cover!important;background-position:center center,var(--wa-theme-hero-position,center 58%)!important;
+}
+body[data-alwaha-theme="oasis"] .alwaha-home-hero{
+ background-image:linear-gradient(90deg,rgba(4,30,42,.08),rgba(3,37,45,.38)),var(--wa-theme-hero-image,url('./assets/backgrounds/bg-aurora.webp'))!important;
+ background-size:cover,cover!important;background-position:center center,var(--wa-theme-hero-position,center 50%)!important;
+}
+body[data-alwaha-theme="abyss"] .alwaha-home-hero{
+ background-image:linear-gradient(90deg,rgba(2,15,42,.08),rgba(1,17,48,.40)),var(--wa-theme-hero-image,url('./assets/backgrounds/bg-underwater.webp'))!important;
+ background-size:cover,cover!important;background-position:center center,var(--wa-theme-hero-position,center 42%)!important;
+}
+body[data-alwaha-theme] .alwaha-home-season-card{background-size:cover!important;background-position:center center!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-waterfall{background-image:url('./assets/backgrounds/bg-underwater.webp')!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-city{background-image:url('./assets/backgrounds/bg-aurora.webp')!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-summer{background-image:url('./assets/backgrounds/bg-summer.webp')!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-winter{background-image:url('./assets/backgrounds/bg-winter.webp')!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-autumn{background-image:url('./assets/backgrounds/bg-autumn.webp')!important;}
+body[data-alwaha-theme] .alwaha-home-season-card.season-spring{background-image:url('./assets/backgrounds/bg-spring.webp')!important;}
