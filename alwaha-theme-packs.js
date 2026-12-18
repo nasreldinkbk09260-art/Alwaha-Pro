@@ -144,7 +144,7 @@
 
   function updateProgress(id, text, progress) {
     const status = document.querySelector('[data-theme-pack-status="' + id + '"]');
-    const action = document.querySelector('[data-theme-pack-action="' + id + '"]');
+    const action = document.querySelector('[data-theme-pack-download="' + id + '"]');
     if (status) status.textContent = text;
     document.querySelectorAll('[data-home-theme-status="' + id + '"]').forEach(node => {
       node.textContent = text;
@@ -441,10 +441,10 @@
     if (document.documentElement.dataset.alwahaThemePackBound === '1') return;
     document.documentElement.dataset.alwahaThemePackBound = '1';
     document.addEventListener('click', event => {
-      const action = event.target?.closest?.('[data-theme-pack-action]');
+      const action = event.target?.closest?.('[data-theme-pack-action], [data-theme-pack-download]');
       if (action) {
         event.preventDefault();
-        void activateFromPicker(action.dataset.themePackAction);
+        void activateFromPicker(action.dataset.themePackAction || action.dataset.themePackDownload);
         return;
       }
       const remove = event.target?.closest?.('[data-theme-pack-remove]');
