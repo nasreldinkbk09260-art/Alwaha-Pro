@@ -110,9 +110,7 @@ function normalizeManagementConfig(input: unknown) {
     return {
       type,
       label: String(row.label || defaults[index]?.label || 'وسيلة دفع').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60),
-      account_reference: String(row.account_reference || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120),
-      instructions: String(row.instructions || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 400),
-      // Payment remains server-disabled until a verified provider is implemented.
+      // Payment details and enablement remain disabled until a verified provider is implemented.
       account_reference: '',
       instructions: '',
       enabled: false,
