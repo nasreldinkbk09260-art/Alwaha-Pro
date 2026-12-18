@@ -373,3 +373,83 @@ body[data-alwaha-theme="abyss"] #alwaha-home-reference-dashboard .alwaha-home-da
 .alwaha-theme-choice:disabled .theme-choice-name,
 .alwaha-theme-choice:disabled .theme-choice-description,
 .alwaha-theme-choice:disabled .theme-choice-state{opacity:1!important;}
+
+
+/* JANNAT: immersive artwork and premium component skin.
+   The original feature tree, controls, navigation order and data bindings stay intact. */
+body[data-alwaha-theme="glow"] #alwaha-theme-backdrop.alwaha-theme-backdrop-active{
+  filter:saturate(1.22) brightness(.78) contrast(1.05)!important;
+}
+body[data-alwaha-theme="glow"] .alwaha-home-hero{
+  background-image:linear-gradient(90deg,rgba(3,8,34,.08),rgba(4,11,42,.42)),var(--wa-theme-hero-image,url('./assets/themes/theme-glow-hero.webp'))!important;
+  background-size:cover,cover!important;background-position:center center,var(--wa-theme-hero-position,center 52%)!important;
+}
+body[data-alwaha-theme="glow"] .alwaha-home-theme-card.theme-glow{
+  background:linear-gradient(145deg,rgba(10,28,86,.28),rgba(6,12,48,.66)),url('./assets/themes/theme-glow.webp') center 48%/cover!important;
+}
+body[data-alwaha-theme="glow"] .alwaha-home-season-card{background-size:cover!important;background-position:center!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-season-card.season-waterfall{background-image:linear-gradient(0deg,rgba(0,8,38,.55),transparent 82%),url('./assets/themes/theme-glow.webp')!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-season-card.season-city{background-image:linear-gradient(0deg,rgba(0,8,38,.55),transparent 82%),url('./assets/themes/theme-glow-hero.webp')!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-season-card.season-summer{background-image:linear-gradient(0deg,rgba(0,8,38,.45),transparent 82%),url('./assets/backgrounds/bg-aurora.webp')!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-season-card.season-winter{background-image:linear-gradient(0deg,rgba(0,8,38,.45),transparent 82%),url('./assets/backgrounds/bg-moonlit.webp')!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-season-card.season-autumn{background-image:linear-gradient(0deg,rgba(0,8,38,.45),transparent 82%),url('./assets/backgrounds/bg-nebula.webp')!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-season-card.season-spring{background-image:linear-gradient(0deg,rgba(0,8,38,.45),transparent 82%),url('./assets/backgrounds/bg-underwater.webp')!important;}
+
+/* Keep every original home module and every navigation destination visible. */
+body[data-alwaha-theme="glow"] #alwaha-home-search,
+body[data-alwaha-theme="glow"] .alwaha-home-theme-strip,
+body[data-alwaha-theme="glow"] .alwaha-home-seasons,
+body[data-alwaha-theme="glow"] #alwaha-home-reference-dashboard,
+body[data-alwaha-theme="glow"] #alwaha-home-theme-promo,
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-market,
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-assistant,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .main-home,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .reels,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .games-nav,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .assistant-nav,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .profile-me,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .notification-nav-item,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .create-nav,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .market-center,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .chat{display:initial!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-theme-strip{display:block!important;}
+body[data-alwaha-theme="glow"] #alwaha-home-reference-dashboard{display:grid!important;}
+body[data-alwaha-theme="glow"] #alwaha-home-theme-promo{display:flex!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-market,
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-assistant{display:flex!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .nav-item{display:flex!important;order:initial!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .create-nav{display:flex!important;order:initial!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-header,
+body[data-alwaha-theme="glow"] .alwaha-home-search,
+body[data-alwaha-theme="glow"] .alwaha-home-hero,
+body[data-alwaha-theme="glow"] .alwaha-home-theme-strip,
+body[data-alwaha-theme="glow"] .alwaha-home-seasons,
+body[data-alwaha-theme="glow"] #alwaha-home-reference-dashboard,
+body[data-alwaha-theme="glow"] #alwaha-home-theme-promo,
+body[data-alwaha-theme="glow"] #main-install-banner,
+body[data-alwaha-theme="glow"] #internal-notification-center,
+body[data-alwaha-theme="glow"] #alwaha-home-composer,
+body[data-alwaha-theme="glow"] .alwaha-home-feature-grid,
+body[data-alwaha-theme="glow"] #alwaha-smart-assistant,
+body[data-alwaha-theme="glow"] #home-posts-feed-container{order:initial!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature-grid{gap:7px!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature{min-height:88px!important;border-radius:19px!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-market{background:linear-gradient(145deg,#087be8,#0d347d)!important;}
+body[data-alwaha-theme="glow"] .alwaha-home-feature.feature-assistant{background:linear-gradient(145deg,#8b35e9,#31115e)!important;}
+body[data-alwaha-theme="glow"] .bottom-nav-bar .main-home,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .reels,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .games-nav,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .assistant-nav,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .profile-me,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .notification-nav-item,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .market-center,
+body[data-alwaha-theme="glow"] .bottom-nav-bar .chat{order:initial!important;}
+
+/* The selected theme changes visual properties, never application actions or data. */
+body[data-alwaha-theme="glow"] .app-section :is(button:not([disabled]),[role="button"],.card,.post-card,.market-card,.market-product-card,.reel-card,.game-card){
+  transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,filter .22s ease!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-alwaha-theme="glow"] .app-section :is(button,[role="button"],.card,.post-card,.market-card,.market-product-card,.reel-card,.game-card){transition:none!important;}
+}
